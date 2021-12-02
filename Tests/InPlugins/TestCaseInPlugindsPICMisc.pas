@@ -178,7 +178,7 @@ procedure TInPluginsdsPICMisc.TestGetListOfInterrupts;
 begin
   FPlugin^.LoadInputFile(Get16bitTestDataFilePath2);
   try
-    Expect(FPlugin^.GetListOfInterrupts(False, False)).ToBe(ExpectedGetListOfInterrupts2);
+    Expect(FPlugin^.GetListOfInterrupts(False, True)).ToBe(ExpectedGetListOfInterrupts2);
   finally
     FPlugin^.UnloadInputFile;
   end;
@@ -189,7 +189,7 @@ procedure TInPluginsdsPICMisc.TestGetListOfAlternateInterrupts;
 begin
   FPlugin^.LoadInputFile(Get16bitTestDataFilePath2);
   try
-    Expect(FPlugin^.GetListOfInterrupts(True, False)).ToBe(CNoContent);
+    Expect(FPlugin^.GetListOfInterrupts(True, True)).ToBe(CNoContent);
   finally
     FPlugin^.UnloadInputFile;
   end;

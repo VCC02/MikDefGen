@@ -84,7 +84,9 @@ const
   CExpectedInstructionSet: string = 'dspicv2';
 
   //Flash, XRAM, YRAM, DMA
-  CExpectedGetMemoryInfo = '__FLASH_SIZE=0x00040000' + LineEnding +
+  CExpectedGetMemoryInfo = '__FLASH_SIZE=0x00040000' + LineEnding +     //this size is larger than max - min
+                           '__FLASH_min_addr=0x200' + LineEnding +
+                           '__FLASH_max_addr=0x2ac00' + LineEnding +
                            '__XRAM_RAM_START=0x00000800' + LineEnding +
                            '__YRAM_RAM_START=0x00004800' + LineEnding +
                            '__XRAM_RAM_max_addr=0x000047FF' + LineEnding +
@@ -97,12 +99,16 @@ const
 
   //Flash, XRAM     - XRAM limits are set as attributes of <edc:GPRDataSector
   CExpectedGetMemoryInfo2 = '__FLASH_SIZE=0x00010000' + LineEnding +
+                            '__FLASH_min_addr=0x100' + LineEnding +
+                            '__FLASH_max_addr=0x00AF80' + LineEnding +
                             '__XRAM_RAM_START=0x00000800' + LineEnding +
                             '__XRAM_RAM_max_addr=0x000027FF' + LineEnding +
                             '__XRAM_RAM_SIZE=0x00002000' + LineEnding;
 
   //Flash, XRAM, DMA
   CExpectedGetMemoryInfo3 = '__FLASH_SIZE=0x00010000' + LineEnding +
+                            '__FLASH_min_addr=0x100' + LineEnding +
+                            '__FLASH_max_addr=0x00AF80' + LineEnding +
                             '__XRAM_RAM_START=0x00001000' + LineEnding +
                             '__XRAM_RAM_max_addr=0x0000DFFF' + LineEnding +
                             '__XRAM_RAM_SIZE=0x0000D000' + LineEnding +
@@ -112,6 +118,8 @@ const
 
   //Flash, XRAM, YRAM
   CExpectedGetMemoryInfo4 = '__FLASH_SIZE=0x00010000' + LineEnding +
+                            '__FLASH_min_addr=0x100' + LineEnding +
+                            '__FLASH_max_addr=0x00AF80' + LineEnding +
                             '__XRAM_RAM_START=0x00001000' + LineEnding +
                             '__YRAM_RAM_START=0x00002000' + LineEnding +
                             '__XRAM_RAM_max_addr=0x00001FFF' + LineEnding +
@@ -121,6 +129,8 @@ const
 
     //Flash, XRAM   - XRAM limits are set as attributes of <edc:DataSpace
   CExpectedGetMemoryInfo5 = '__FLASH_SIZE=0x00010000' + LineEnding +
+                            '__FLASH_min_addr=0x100' + LineEnding +
+                            '__FLASH_max_addr=0x00AF80' + LineEnding +
                             '__XRAM_RAM_START=0x00001000' + LineEnding +
                             '__XRAM_RAM_max_addr=0x0000DFFF' + LineEnding +
                             '__XRAM_RAM_SIZE=0x0000D000' + LineEnding;

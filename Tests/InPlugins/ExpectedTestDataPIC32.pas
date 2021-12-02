@@ -78,6 +78,8 @@ const
                                     'dspr2' + LineEnding;
 
   CExpectedGetMemoryInfo = '__FLASH_SIZE=0x00200000' + LineEnding +
+                           '__FLASH_min_addr=0x1d000000' + LineEnding +
+                           '__FLASH_max_addr=0x1d200000' + LineEnding +
                            'upperbootalias_min_addr=0x1fc20000' + LineEnding +
                            'upperbootalias_max_addr=0x1FC2FEFF' + LineEnding +
                            'lowerbootalias_min_addr=0x1fc00000' + LineEnding +
@@ -86,7 +88,8 @@ const
                            'lowerbootaliaslastpage_min_addr=0x1fc10000' + LineEnding +
                            'lowerbootaliaslastpage_max_addr=0x1FC13FFF' + LineEnding +
                            'FlashEraseSize=0x4000' + LineEnding +
-                           'FlashWriteLatchSize=0x0800' + LineEnding;
+                           'FlashWriteLatchSize=0x0800' + LineEnding +
+                           'RAM_max_addr=0x80000' + LineEnding;
 
 function ExpectedGetListOfInterrupts: string;
 function ExpectedGetListOfAlternateInterrupts: string;

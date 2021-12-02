@@ -152,13 +152,13 @@ end;
 
 procedure TInPluginsdsPIC.TestGetListOfInterrupts;
 begin
-  Expect(FPlugin^.GetListOfInterrupts(False, False)).ToBe(ExpectedGetListOfInterrupts);
+  Expect(FPlugin^.GetListOfInterrupts(False, True)).ToBe(ExpectedGetListOfInterrupts);
 end;
 
 
 procedure TInPluginsdsPIC.TestGetListOfAlternateInterrupts;
 begin
-  Expect(FPlugin^.GetListOfInterrupts(True, False)).ToBe(ExpectedGetListOfAlternateInterrupts);
+  Expect(FPlugin^.GetListOfInterrupts(True, True)).ToBe(ExpectedGetListOfAlternateInterrupts);
 end;
 
 
