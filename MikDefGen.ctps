@@ -1,0 +1,358 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CONFIG>
+  <ProjectSession>
+    <PathDelim Value="\"/>
+    <Version Value="12"/>
+    <BuildModes Active="Default"/>
+    <Units>
+      <Unit>
+        <Filename Value="MikDefGen.ppr"/>
+        <FRMtype Value="0"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <CursorPos Y="27"/>
+        <UsageCount Value="203"/>
+      </Unit>
+      <Unit>
+        <Filename Value="MikDefGenMainForm.pas"/>
+        <FRMtype Value="200"/>
+        <IsPartOfProject Value="True"/>
+        <ComponentName Value="frmMikDefGen"/>
+        <HasResources Value="True"/>
+        <ResourceBaseClass Value="Form"/>
+        <IsVisibleTab Value="True"/>
+        <EditorIndex Value="0"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="82"/>
+        <CursorPos X="25" Y="90"/>
+        <UsageCount Value="203"/>
+        <Loaded Value="True"/>
+        <LoadedDesigner Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="MikDefGenInPlugins.pas"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="4"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="32"/>
+        <CursorPos X="3" Y="54"/>
+        <UsageCount Value="203"/>
+        <Loaded Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="MikDefGenPluginLoader.pas"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="11"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="50"/>
+        <CursorPos X="11" Y="28"/>
+        <UsageCount Value="203"/>
+        <Loaded Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="Common\MikDefGenConsts.pas"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <CursorPos X="33" Y="13"/>
+        <UsageCount Value="202"/>
+      </Unit>
+      <Unit>
+        <Filename Value="MikDefGenModuleOutPlugins.pas"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="9"/>
+        <WindowIndex Value="0"/>
+        <CursorPos X="80" Y="8"/>
+        <UsageCount Value="204"/>
+        <Loaded Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="MikDefGenInPluginsAPI.pas"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="5"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="236"/>
+        <CursorPos X="67" Y="262"/>
+        <UsageCount Value="201"/>
+        <Loaded Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="MikDefGenModuleOutPluginsAPI.pas"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="10"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="63"/>
+        <CursorPos X="46" Y="80"/>
+        <UsageCount Value="200"/>
+        <Loaded Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="Common\PICSFRTypes.pas"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="-1"/>
+        <TopLine Value="-1"/>
+        <CursorPos X="-1" Y="-1"/>
+        <UsageCount Value="201"/>
+      </Unit>
+      <Unit>
+        <Filename Value="MikDefGenLibraryProcessor.pas"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="2"/>
+        <WindowIndex Value="0"/>
+        <CursorPos X="31"/>
+        <UsageCount Value="200"/>
+        <Loaded Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="MikDefGenGenericPluginInfo.pas"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="3"/>
+        <WindowIndex Value="0"/>
+        <CursorPos X="32"/>
+        <UsageCount Value="201"/>
+        <Loaded Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="MikDefGenInDefPlugins.pas"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="7"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="35"/>
+        <CursorPos X="38" Y="53"/>
+        <UsageCount Value="132"/>
+        <Loaded Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="MikDefGenInDefPluginsAPI.pas"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="8"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="220"/>
+        <CursorPos X="36" Y="241"/>
+        <UsageCount Value="132"/>
+        <Loaded Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="Common\PICCFGTypes.pas"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="-1"/>
+        <TopLine Value="-1"/>
+        <CursorPos X="-1" Y="-1"/>
+        <UsageCount Value="131"/>
+      </Unit>
+      <Unit>
+        <Filename Value="MikDefGenOutDef.pas"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="18"/>
+        <CursorPos X="11" Y="21"/>
+        <UsageCount Value="84"/>
+        <Loaded Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="C:\codetyphon\fpcsrc\rtl\inc\dynlibs.pas"/>
+        <FRMtype Value="0"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="22"/>
+        <CursorPos X="10" Y="35"/>
+        <UsageCount Value="24"/>
+      </Unit>
+      <Unit>
+        <Filename Value="C:\codetyphon\fpcsrc\rtl\inc\dynlibh.inc"/>
+        <FRMtype Value="0"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="33"/>
+        <CursorPos X="10" Y="54"/>
+        <UsageCount Value="27"/>
+      </Unit>
+      <Unit>
+        <Filename Value="Common\PluginUtils.pas"/>
+        <FRMtype Value="0"/>
+        <EditorIndex Value="6"/>
+        <WindowIndex Value="0"/>
+        <UsageCount Value="104"/>
+        <Loaded Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="MikDefGenOutPreviewForm.pas"/>
+        <FRMtype Value="200"/>
+        <ComponentName Value="frmMikDefGenOutPreview"/>
+        <ResourceBaseClass Value="Form"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <CursorPos X="29"/>
+        <UsageCount Value="25"/>
+      </Unit>
+      <Unit>
+        <Filename Value="C:\codetyphon\fpcsrc\rtl\objpas\sysutils\sysutilh.inc"/>
+        <FRMtype Value="0"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="263"/>
+        <CursorPos X="3" Y="280"/>
+        <UsageCount Value="10"/>
+      </Unit>
+      <Unit>
+        <Filename Value="C:\codetyphon\fpcsrc\rtl\win\syswinh.inc"/>
+        <FRMtype Value="0"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <CursorPos X="2" Y="19"/>
+        <UsageCount Value="10"/>
+      </Unit>
+      <Unit>
+        <Filename Value="C:\codetyphon\typhon\lcl\dialogs.pp"/>
+        <FRMtype Value="0"/>
+        <UnitName Value="Dialogs"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="682"/>
+        <CursorPos X="73" Y="700"/>
+        <UsageCount Value="10"/>
+      </Unit>
+      <Unit>
+        <Filename Value="C:\codetyphon\typhon\components\BaseUtils\uitypes.pas"/>
+        <FRMtype Value="0"/>
+        <UnitName Value="UITypes"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="22"/>
+        <CursorPos X="7" Y="39"/>
+        <UsageCount Value="10"/>
+      </Unit>
+    </Units>
+    <JumpHistory HistoryIndex="22">
+      <Position>
+        <Filename Value="MikDefGenMainForm.pas"/>
+        <Caret Line="304" TopLine="255"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenMainForm.pas"/>
+        <Caret Line="79" Column="25" TopLine="62"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenMainForm.pas"/>
+        <Caret Line="465" TopLine="452"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenMainForm.pas"/>
+        <Caret Line="350" Column="29" TopLine="310"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenMainForm.pas"/>
+        <Caret Line="79" Column="54" TopLine="69"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenMainForm.pas"/>
+        <Caret Line="260" Column="80" TopLine="239"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenMainForm.pas"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenMainForm.pas"/>
+        <Caret Line="11" Column="15"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenMainForm.pas"/>
+        <Caret Line="269" Column="18" TopLine="253"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenOutDef.pas"/>
+        <Caret Line="443" Column="22" TopLine="434"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenMainForm.pas"/>
+        <Caret Line="401" Column="19" TopLine="395"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenMainForm.pas"/>
+        <Caret Line="310" Column="43" TopLine="306"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenMainForm.pas"/>
+        <Caret Line="316" Column="67" TopLine="305"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenMainForm.pas"/>
+        <Caret Line="522" Column="23" TopLine="511"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenMainForm.pas"/>
+        <Caret Line="337" Column="56" TopLine="325"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenMainForm.pas"/>
+        <Caret Line="317" Column="24" TopLine="296"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenMainForm.pas"/>
+        <Caret Line="368" Column="22" TopLine="353"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenMainForm.pas"/>
+        <Caret Line="378" Column="18" TopLine="362"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenMainForm.pas"/>
+        <Caret Line="253" Column="3" TopLine="246"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenMainForm.pas"/>
+        <Caret Line="247" Column="2" TopLine="245"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenMainForm.pas"/>
+        <Caret Line="253" Column="36" TopLine="245"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenMainForm.pas"/>
+        <Caret Line="10" Column="84"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenMainForm.pas"/>
+        <Caret Line="12" Column="30"/>
+      </Position>
+    </JumpHistory>
+    <RunParams>
+      <FormatVersion Value="2"/>
+      <Modes ActiveMode=""/>
+    </RunParams>
+  </ProjectSession>
+  <Debugging>
+    <BreakPoints>
+      <Item>
+        <Kind Value="bpkSource"/>
+        <WatchScope Value="wpsLocal"/>
+        <WatchKind Value="wpkWrite"/>
+        <Source Value="MikDefGenMainForm.pas"/>
+        <Line Value="191"/>
+      </Item>
+      <Item>
+        <Kind Value="bpkSource"/>
+        <WatchScope Value="wpsLocal"/>
+        <WatchKind Value="wpkWrite"/>
+        <Source Value="MikDefGenMainForm.pas"/>
+        <Line Value="191"/>
+      </Item>
+      <Item>
+        <Kind Value="bpkSource"/>
+        <WatchScope Value="wpsLocal"/>
+        <WatchKind Value="wpkWrite"/>
+        <Source Value="MikDefGenInDefPluginsAPI.pas"/>
+        <Line Value="59"/>
+      </Item>
+    </BreakPoints>
+    <Watches>
+      <Item>
+        <Expression Value="ACurrentLang"/>
+      </Item>
+    </Watches>
+  </Debugging>
+</CONFIG>

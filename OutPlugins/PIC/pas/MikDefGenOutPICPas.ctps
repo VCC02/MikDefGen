@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CONFIG>
+  <ProjectSession>
+    <PathDelim Value="\"/>
+    <Version Value="12"/>
+    <BuildModes Active="Default"/>
+    <Units>
+      <Unit>
+        <Filename Value="MikDefGenOutPICPas.ppr"/>
+        <FRMtype Value="0"/>
+        <IsPartOfProject Value="True"/>
+        <IsVisibleTab Value="True"/>
+        <EditorIndex Value="0"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="11"/>
+        <CursorPos X="35" Y="21"/>
+        <UsageCount Value="109"/>
+        <Loaded Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="..\..\..\Common\PluginUtils.pas"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="7"/>
+        <CursorPos X="27" Y="17"/>
+        <UsageCount Value="109"/>
+        <Loaded Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="..\..\Common\OutPluginUtilsPas.pas"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="2"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="105"/>
+        <CursorPos X="11" Y="108"/>
+        <UsageCount Value="98"/>
+        <Loaded Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="..\..\..\Common\PluginInternals.pas"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="133"/>
+        <CursorPos X="27" Y="141"/>
+        <UsageCount Value="49"/>
+      </Unit>
+      <Unit>
+        <Filename Value="..\..\..\Common\MikDefGenConsts.pas"/>
+        <FRMtype Value="0"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <CursorPos X="21"/>
+        <UsageCount Value="7"/>
+      </Unit>
+    </Units>
+    <JumpHistory HistoryIndex="29">
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsPas.pas"/>
+        <Caret Line="170" Column="42" TopLine="150"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsPas.pas"/>
+        <Caret Line="214" Column="52" TopLine="191"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsPas.pas"/>
+        <Caret Line="163" Column="29" TopLine="156"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsPas.pas"/>
+        <Caret Line="175" Column="34" TopLine="166"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsPas.pas"/>
+        <Caret Line="22" Column="29" TopLine="10"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenOutPICPas.ppr"/>
+        <Caret Line="114" Column="34" TopLine="97"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenOutPICPas.ppr"/>
+        <Caret Line="14"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenOutPICPas.ppr"/>
+        <Caret Line="187" Column="38" TopLine="167"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenOutPICPas.ppr"/>
+        <Caret Line="168" Column="83" TopLine="151"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsPas.pas"/>
+        <Caret Line="22" Column="25"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenOutPICPas.ppr"/>
+        <Caret Line="185" Column="20" TopLine="166"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenOutPICPas.ppr"/>
+        <Caret Line="24" Column="16" TopLine="7"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsPas.pas"/>
+        <Caret Line="10" Column="43" TopLine="4"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsPas.pas"/>
+        <Caret Line="19" Column="39" TopLine="4"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsPas.pas"/>
+        <Caret Line="10" Column="43" TopLine="4"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsPas.pas"/>
+        <Caret Line="19" Column="29"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsPas.pas"/>
+        <Caret Line="77" Column="40" TopLine="64"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsPas.pas"/>
+        <Caret Line="18" Column="68" TopLine="3"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsPas.pas"/>
+        <Caret Line="20" Column="15" TopLine="3"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsPas.pas"/>
+        <Caret Line="26" Column="35" TopLine="10"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsPas.pas"/>
+        <Caret Line="31" Column="4" TopLine="14"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsPas.pas"/>
+        <Caret Line="28" Column="42" TopLine="14"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenOutPICPas.ppr"/>
+        <Caret Line="129" Column="10" TopLine="115"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsPas.pas"/>
+        <Caret Line="21" Column="11" TopLine="4"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsPas.pas"/>
+        <Caret Line="28" Column="68" TopLine="4"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsPas.pas"/>
+        <Caret Line="141" Column="8" TopLine="138"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenOutPICPas.ppr"/>
+        <Caret Line="131" Column="3" TopLine="124"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsPas.pas"/>
+        <Caret Line="11" Column="36"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenOutPICPas.ppr"/>
+        <Caret Line="30" Column="18" TopLine="4"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenOutPICPas.ppr"/>
+        <Caret Line="163" Column="27" TopLine="148"/>
+      </Position>
+    </JumpHistory>
+    <RunParams>
+      <FormatVersion Value="2"/>
+      <Modes ActiveMode=""/>
+    </RunParams>
+  </ProjectSession>
+</CONFIG>

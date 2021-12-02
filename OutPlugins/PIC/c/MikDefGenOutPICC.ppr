@@ -1,0 +1,215 @@
+{
+    MikDefGen  - Tool for adding device support to compilers
+    Copyright (C) 2021 VCC
+    initial release date: 02 Dec 2021
+    initial author: VCC
+
+    This file is part of MikDefGen project.
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included
+    in all copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+    EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+    IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+    DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+    TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
+    OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+}
+
+library MikDefGenOutPICC;
+
+{
+ If you load multiple instances of this plugin, at the same time,
+ then make sure no procedure/function is called until all instances are loaded.
+ This is because (at least in Windows), only one (the same) instance is loaded,
+ so global variables will be the same, across all "instances".
+ It's also possible that calling from different threads, will get different
+ instances of the plugin's global vars.
+ If true multi-instance is required when loading from the same executable,
+ then duplicate this plugin with a different filename and/or filepath.
+}
+
+{$mode objfpc}{$H+}
+
+uses
+  SysUtils, Classes, PluginUtils, MikDefGenConsts, OutPluginUtilsC, PluginInternals;
+
+const
+  CPluginName: string = 'MikDefGenOutPICC';
+  CPluginOutputLanguage = olC;
+
+
+threadvar
+  FileContent: TStringList;
+  FileName: string;
+
+
+function GetPluginOutputLanguage: Byte; cdecl;
+begin
+  Result := Byte(CPluginOutputLanguage);
+end;
+
+
+procedure InitFile(AFileName: Pointer); cdecl;
+begin
+  if FileContent <> nil then
+    Exit;
+
+  SetPointedContentToString(AFileName, FileName);
+  FileContent := TStringList.Create;
+end;
+
+
+procedure DoneFile; cdecl;
+begin
+  FileContent.SaveToFile(FileName);
+  FreeAndNil(FileContent);
+end;
+
+
+//this procedure assumes that the string is already allocated and is big enough to fit the file content
+function GetFileContent(AFileContent: Pointer): Integer; cdecl;  //useful to get the content, without actually saving the file to disk
+var
+  FileContentStr: string;
+begin
+  FileContentStr := FileContent.Text;
+  Result := SetPointedContentFromString(FileContentStr, AFileContent, CMaxSharedGeneratedFileContent);
+end;
+
+
+procedure AddDeviceNameToFile(ADeviceName: Pointer); cdecl;
+var
+  DeviceName: string;
+begin
+  SetPointedContentToString(ADeviceName, DeviceName);
+  AddDeviceNameToFile_C(FileContent, DeviceName);
+end;
+
+
+procedure AddEmptyLine; cdecl;    //it's a bit faster to call AddEmptyLine than calling AddPlainLine(nil)
+begin
+  FileContent.Add('');
+end;
+
+
+procedure AddPlainLine(APlainLine: Pointer); cdecl;    //to be used carefully, because its content might depend on language syntax
+var
+  PlainLine: string;
+begin
+  SetPointedContentToString(APlainLine, PlainLine);
+  FileContent.Add(PlainLine);
+end;
+
+
+procedure AddCommentLine(AComment: Pointer); cdecl;
+var
+  Comment: string;
+begin
+  SetPointedContentToString(AComment, Comment);
+  AddComment_C(FileContent, Comment);
+end;
+
+
+procedure AddIndividualBitAccessConstants; cdecl;
+begin
+  AddIndividualBitAccessConstants_C(FileContent, CArcBitSize[PluginArcBitSizeType]);
+end;
+
+
+procedure AddLibConst(AName, AType, AValue, AQualifier: Pointer; ATotalNameLength, ATotalValueLength: Integer); cdecl;
+var
+  ConstName, ConstType, ConstValue, ConstQualifier: string;
+begin
+  SetPointedContentToString(AName, ConstName);
+  SetPointedContentToString(AType, ConstType);
+  SetPointedContentToString(AValue, ConstValue);
+  SetPointedContentToString(AQualifier, ConstQualifier);
+
+  AddLibConst_C(FileContent, ConstName, ConstType, ConstValue, ConstQualifier, ATotalNameLength, ATotalValueLength);
+end;
+
+
+procedure AddWorkingSpaceRegisters; cdecl;
+begin
+  AddWorkingSpaceRegisters_C(FileContent);
+end;
+
+
+procedure AddVarHeader; cdecl;
+begin
+  FileContent.Add('');
+end;
+
+
+//AQualifiers is a CRLF or LF separated strings. They are usually 'volatile', 'sfr', 'atomic'. E.g.:  volatile#13#10sfr#13#10atomic#13#10
+procedure AddSFR(AName, AType, AQualifiers, AAddress: Pointer; ATotalNameLength, ATotalQualifierLength: Integer); cdecl;
+var
+  SFRName, SFRType, SFRQualifiers, SFRAddress: string;
+begin
+  SetPointedContentToString(AName, SFRName);
+  SetPointedContentToString(AType, SFRType);
+  SetPointedContentToString(AQualifiers, SFRQualifiers);
+  SetPointedContentToString(AAddress, SFRAddress);
+
+  AddSFR_C(FileContent, SFRName, SFRType, SFRQualifiers, SFRAddress, ATotalNameLength, ATotalQualifierLength);
+end;
+
+
+//some bits will have extra names in addition to the register name  (see ACCBU or SR registers from a dsPIC33FJ257MC710A).
+//List of bits is expected to be a one-line string of architecture bit length, the MCP format: '----------nnnnnn'.
+//List of bit names is a CRLF or LF separated list of bit names. For unimplemented bits, there are empty lines.
+procedure AddSFRBitsWithExtraName(ARegisterName, AListOfBits, AListOfBitNames: Pointer; ABitOrder: Byte); cdecl;
+var
+  RegisterName, ListOfBits, BitNames: string;
+begin
+  SetPointedContentToString(ARegisterName, RegisterName);
+  SetPointedContentToString(AListOfBits, ListOfBits);
+  SetPointedContentToString(AListOfBitNames, BitNames);
+
+  try
+    AddSFRBitsWithExtraName_C(FileContent, RegisterName, ListOfBits, BitNames, TBitOrder(ABitOrder));
+  except
+    on E: Exception do
+      FileContent.Add('Exception in AddSFRBitsWithExtraName_Bas: ' + E.Message);
+  end;
+end;
+
+
+exports
+  GetPluginName,
+  GetPluginVersion,
+  GetPluginLastError,
+  GetPluginOutputLanguage,
+
+  InitFile,
+  DoneFile,
+  GetFileContent,
+  GetArcBitSizeType,
+  SetArcBitSizeType,
+
+  AddDeviceNameToFile,
+  AddEmptyLine,
+  AddPlainLine,
+  AddCommentLine,
+  AddIndividualBitAccessConstants,
+  AddLibConst,
+  AddWorkingSpaceRegisters,
+  AddVarHeader,
+  AddSFR,
+  AddSFRBitsWithExtraName;
+
+begin
+  FileContent := nil;
+  FPluginName := CPluginName;
+end.
+
+

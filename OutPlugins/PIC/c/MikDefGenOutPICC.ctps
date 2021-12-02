@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CONFIG>
+  <ProjectSession>
+    <PathDelim Value="\"/>
+    <Version Value="12"/>
+    <BuildModes Active="Default"/>
+    <Units>
+      <Unit>
+        <Filename Value="MikDefGenOutPICC.ppr"/>
+        <FRMtype Value="0"/>
+        <IsPartOfProject Value="True"/>
+        <IsVisibleTab Value="True"/>
+        <EditorIndex Value="0"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="153"/>
+        <CursorPos X="27" Y="164"/>
+        <UsageCount Value="32"/>
+        <Loaded Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="..\..\Common\OutPluginUtilsC.pas"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="68"/>
+        <CursorPos X="10" Y="84"/>
+        <UsageCount Value="32"/>
+        <Loaded Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="..\..\..\Common\PluginInternals.pas"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="65"/>
+        <CursorPos X="47" Y="81"/>
+        <UsageCount Value="32"/>
+      </Unit>
+      <Unit>
+        <Filename Value="..\..\..\Common\PluginUtils.pas"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="-1"/>
+        <TopLine Value="-1"/>
+        <CursorPos X="-1" Y="-1"/>
+        <UsageCount Value="32"/>
+      </Unit>
+    </Units>
+    <JumpHistory HistoryIndex="27">
+      <Position>
+        <Filename Value="MikDefGenOutPICC.ppr"/>
+        <Caret Line="190" TopLine="129"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsC.pas"/>
+        <Caret Line="208" Column="5" TopLine="174"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsC.pas"/>
+        <Caret Line="180" Column="36" TopLine="175"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsC.pas"/>
+        <Caret Line="9" Column="66"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsC.pas"/>
+        <Caret Line="48" Column="23" TopLine="41"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsC.pas"/>
+        <Caret Line="87" Column="29" TopLine="68"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsC.pas"/>
+        <Caret Line="197" Column="43" TopLine="175"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenOutPICC.ppr"/>
+        <Caret Line="57" Column="26" TopLine="39"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenOutPICC.ppr"/>
+        <Caret Line="81" Column="24" TopLine="63"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenOutPICC.ppr"/>
+        <Caret Line="100" Column="28" TopLine="92"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenOutPICC.ppr"/>
+        <Caret Line="155" Column="24" TopLine="141"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenOutPICC.ppr"/>
+        <Caret Line="173" Column="34" TopLine="158"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsC.pas"/>
+        <Caret Line="197" Column="43" TopLine="175"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsC.pas"/>
+        <Caret Line="97" Column="32" TopLine="83"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsC.pas"/>
+        <Caret Line="79" Column="3" TopLine="61"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsC.pas"/>
+        <Caret Line="145" Column="8" TopLine="141"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsC.pas"/>
+        <Caret Line="22"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenOutPICC.ppr"/>
+        <Caret Line="173" TopLine="146"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenOutPICC.ppr"/>
+        <Caret Line="173" TopLine="146"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenOutPICC.ppr"/>
+        <Caret Line="115" Column="24" TopLine="98"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsC.pas"/>
+        <Caret Line="21" Column="19" TopLine="4"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsC.pas"/>
+        <Caret Line="105" Column="39" TopLine="103"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenOutPICC.ppr"/>
+        <Caret Line="115" Column="24" TopLine="98"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenOutPICC.ppr"/>
+        <Caret Line="119" Column="33" TopLine="110"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsC.pas"/>
+        <Caret Line="134" Column="40" TopLine="128"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsC.pas"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\OutPluginUtilsC.pas"/>
+        <Caret Line="85" Column="14" TopLine="68"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenOutPICC.ppr"/>
+        <Caret Line="29" Column="33" TopLine="16"/>
+      </Position>
+    </JumpHistory>
+    <RunParams>
+      <FormatVersion Value="2"/>
+      <Modes ActiveMode=""/>
+    </RunParams>
+  </ProjectSession>
+  <Debugging>
+    <BreakPoints>
+      <Item>
+        <Kind Value="bpkSource"/>
+        <WatchScope Value="wpsLocal"/>
+        <WatchKind Value="wpkWrite"/>
+        <Source Value="..\..\Common\OutPluginUtilsC.pas"/>
+        <Line Value="114"/>
+      </Item>
+    </BreakPoints>
+  </Debugging>
+</CONFIG>

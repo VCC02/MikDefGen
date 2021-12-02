@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CONFIG>
+  <ProjectSession>
+    <PathDelim Value="\"/>
+    <Version Value="12"/>
+    <BuildModes Active="Default"/>
+    <Units>
+      <Unit>
+        <Filename Value="MikDefGenInDefPIC.ppr"/>
+        <FRMtype Value="0"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="0"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="73"/>
+        <CursorPos X="3" Y="89"/>
+        <UsageCount Value="120"/>
+        <Loaded Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="..\..\Common\MikDefGenConsts.pas"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="-1"/>
+        <TopLine Value="-1"/>
+        <CursorPos X="-1" Y="-1"/>
+        <UsageCount Value="120"/>
+      </Unit>
+      <Unit>
+        <Filename Value="..\..\Common\PluginInternals.pas"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="5"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="4"/>
+        <CursorPos X="37" Y="8"/>
+        <UsageCount Value="120"/>
+        <Loaded Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="..\..\Common\PluginUtils.pas"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <CursorPos X="21" Y="12"/>
+        <UsageCount Value="120"/>
+      </Unit>
+      <Unit>
+        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
+        <IsPartOfProject Value="True"/>
+        <IsVisibleTab Value="True"/>
+        <EditorIndex Value="3"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="465"/>
+        <CursorPos X="47" Y="487"/>
+        <UsageCount Value="120"/>
+        <Loaded Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="..\PIC\PICUtils.pas"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="2"/>
+        <WindowIndex Value="0"/>
+        <CursorPos X="32" Y="8"/>
+        <UsageCount Value="120"/>
+        <Loaded Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="..\..\Common\PICCFGTypes.pas"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="4"/>
+        <WindowIndex Value="0"/>
+        <CursorPos X="17"/>
+        <UsageCount Value="120"/>
+        <Loaded Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="PICCFG.pas"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="76"/>
+        <CursorPos X="73" Y="86"/>
+        <UsageCount Value="120"/>
+        <Loaded Value="True"/>
+      </Unit>
+    </Units>
+    <JumpHistory HistoryIndex="29">
+      <Position>
+        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
+        <Caret Line="748" Column="94" TopLine="719"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\PluginInternals.pas"/>
+        <Caret Line="8" Column="37" TopLine="4"/>
+      </Position>
+      <Position>
+        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
+        <Caret Line="22" Column="63" TopLine="7"/>
+      </Position>
+      <Position>
+        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
+        <Caret Line="692" Column="79" TopLine="670"/>
+      </Position>
+      <Position>
+        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
+        <Caret Line="684" Column="76" TopLine="666"/>
+      </Position>
+      <Position>
+        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
+        <Caret Line="661" Column="31" TopLine="653"/>
+      </Position>
+      <Position>
+        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
+        <Caret Line="666" Column="57" TopLine="648"/>
+      </Position>
+      <Position>
+        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
+        <Caret Line="641" Column="22" TopLine="623"/>
+      </Position>
+      <Position>
+        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
+        <Caret Line="662" Column="46" TopLine="645"/>
+      </Position>
+      <Position>
+        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
+        <Caret Line="642" Column="20" TopLine="633"/>
+      </Position>
+      <Position>
+        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
+        <Caret Line="634" Column="39" TopLine="618"/>
+      </Position>
+      <Position>
+        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
+        <Caret Line="629" Column="19" TopLine="621"/>
+      </Position>
+      <Position>
+        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
+        <Caret Line="651" Column="31" TopLine="642"/>
+      </Position>
+      <Position>
+        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
+        <Caret Line="659" Column="32" TopLine="640"/>
+      </Position>
+      <Position>
+        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
+        <Caret Line="664" Column="23" TopLine="638"/>
+      </Position>
+      <Position>
+        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
+        <Caret Line="711" Column="13" TopLine="698"/>
+      </Position>
+      <Position>
+        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
+        <Caret Line="708" Column="71" TopLine="691"/>
+      </Position>
+      <Position>
+        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
+        <Caret Line="640" Column="35" TopLine="621"/>
+      </Position>
+      <Position>
+        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
+        <Caret Line="709" Column="33" TopLine="693"/>
+      </Position>
+      <Position>
+        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
+        <Caret Line="729" Column="49" TopLine="714"/>
+      </Position>
+      <Position>
+        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
+        <Caret Line="730" Column="45" TopLine="709"/>
+      </Position>
+      <Position>
+        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
+        <Caret Line="669" Column="104" TopLine="655"/>
+      </Position>
+      <Position>
+        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
+        <Caret Line="671" Column="69" TopLine="654"/>
+      </Position>
+      <Position>
+        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
+        <Caret Line="696" Column="68" TopLine="678"/>
+      </Position>
+      <Position>
+        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
+        <Caret Line="759" Column="24" TopLine="740"/>
+      </Position>
+      <Position>
+        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
+        <Caret Line="671" Column="20" TopLine="652"/>
+      </Position>
+      <Position>
+        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
+        <Caret Line="620" Column="53" TopLine="604"/>
+      </Position>
+      <Position>
+        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
+        <Caret Line="700" Column="32" TopLine="678"/>
+      </Position>
+      <Position>
+        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
+        <Caret Line="666" Column="25" TopLine="654"/>
+      </Position>
+      <Position>
+        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
+      </Position>
+    </JumpHistory>
+    <RunParams>
+      <FormatVersion Value="2"/>
+      <Modes ActiveMode=""/>
+    </RunParams>
+  </ProjectSession>
+  <Debugging>
+    <BreakPoints>
+      <Item>
+        <Kind Value="bpkSource"/>
+        <WatchScope Value="wpsLocal"/>
+        <WatchKind Value="wpkWrite"/>
+        <Source Value="PICCFG.pas"/>
+        <Line Value="55"/>
+      </Item>
+      <Item>
+        <Kind Value="bpkSource"/>
+        <WatchScope Value="wpsLocal"/>
+        <WatchKind Value="wpkWrite"/>
+        <Source Value="PICCFG.pas"/>
+        <Line Value="93"/>
+      </Item>
+      <Item>
+        <Kind Value="bpkSource"/>
+        <WatchScope Value="wpsLocal"/>
+        <WatchKind Value="wpkWrite"/>
+        <Source Value="..\PIC\PICDeviceInfo.pas"/>
+        <Line Value="173"/>
+      </Item>
+    </BreakPoints>
+  </Debugging>
+</CONFIG>

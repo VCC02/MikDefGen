@@ -1,0 +1,584 @@
+{
+    MikDefGen  - Tool for adding device support to compilers
+    Copyright (C) 2021 VCC
+    initial release date: 02 Dec 2021
+    initial author: VCC
+
+    This file is part of MikDefGen project.
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included
+    in all copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+    EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+    IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+    DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+    TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
+    OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+}
+
+unit MikDefGenOutDef;
+
+{$mode ObjFPC}{$H+}
+
+interface
+
+uses
+  Classes, SysUtils, MikDefGenInDefPlugins, MikDefGenInPlugins, PluginUtils;
+
+
+procedure GenerateMlk(AStringList: TStringList; AInDefPlugin: PInDefPlugin; AInPlugin: PInPlugin; ADeviceName: string; ACurrentArchitecture: TArcBitSizeType);
+
+
+implementation
+
+
+uses
+  PICCFGTypes;
+
+
+procedure GenerateROMSectionAsXML(AStringList: TStringList; AMemoryInfo: string);
+var
+  MemoryInfo: TStringList;
+  MinFlashAddr, MaxFlashAddr: string;
+  MinExtFlashAddr, MaxExtFlashAddr: string;
+begin
+  MemoryInfo := TStringList.Create;
+  try
+    MemoryInfo.Text := AMemoryInfo;
+    MinFlashAddr := MemoryInfo.Values['__FLASH_min_addr'];
+    MaxFlashAddr := MemoryInfo.Values['__FLASH_max_addr'];
+    MinExtFlashAddr := MemoryInfo.Values['__EXTFLASH_min_addr'];
+    MaxExtFlashAddr := MemoryInfo.Values['__EXTFLASH_max_addr'];
+
+    AStringList.Add('	<ROM>');
+    AStringList.Add('		<MIN_ADDR>' + MinFlashAddr + '</MIN_ADDR>');
+    AStringList.Add('		<MAX_ADDR>' + MaxFlashAddr + '</MAX_ADDR>');
+    AStringList.Add('	</ROM>');
+
+    if MinExtFlashAddr <> '' then
+    begin
+      AStringList.Add('	<EXT_ROM>');
+      AStringList.Add('		<MIN_ADDR>' + MinExtFlashAddr + '</MIN_ADDR>');
+      AStringList.Add('		<MAX_ADDR>' + MaxExtFlashAddr + '</MAX_ADDR>');
+      AStringList.Add('	</EXT_ROM>');
+    end;
+  finally
+    MemoryInfo.Free;
+  end;
+end;
+
+
+procedure GenerateVDDSectionAsXML(AStringList: TStringList; AVoltages: string);
+var
+  VoltagesInfo: TStringList;
+  MinVoltage, MaxVoltage: string;
+  NominalVoltage: string;
+begin
+  VoltagesInfo := TStringList.Create;
+  try
+    VoltagesInfo.Text := AVoltages;
+    MinVoltage := VoltagesInfo.Values['MinVoltage'];
+    MaxVoltage := VoltagesInfo.Values['MaxVoltage'];
+    NominalVoltage := VoltagesInfo.Values['NominalVoltage'];
+
+    AStringList.Add('	<VDD>');
+    AStringList.Add('		<RANGE>');
+    AStringList.Add('			<MIN_VALUE>' + MinVoltage + '</MIN_VALUE>');
+    AStringList.Add('			<MAX_VALUE>' + MaxVoltage + '</MAX_VALUE>');
+    AStringList.Add('		</RANGE>');
+    AStringList.Add('		<NOMINAL>' + NominalVoltage + '</NOMINAL>');
+    AStringList.Add('	</VDD>');
+  finally
+    VoltagesInfo.Free;
+  end;
+end;
+
+
+procedure Generate8bitRAMSectionAsXML(AStringList: TStringList; AMemoryInfo: string);
+var
+  MemoryInfo: TStringList;
+  //MinRAMAddr: string;
+  MaxRAMAddr: string;
+  MaxAddr: Integer;
+  i: Integer;
+begin
+  MemoryInfo := TStringList.Create;
+  try
+    MemoryInfo.Text := AMemoryInfo;
+    //MinRAMAddr := MemoryInfo.Values['RAM_min_addr'];     ////////// not sure yet if RAM always starts at 0, or there is an offset (e.g. special registers)
+    MaxRAMAddr := MemoryInfo.Values['RAM_max_addr'];
+
+    MaxAddr := HexToInt(MaxRAMAddr);
+    for i := 0 to MaxAddr shr 8 - 1 do
+    begin
+      AStringList.Add('	<BANK>');
+      AStringList.Add('		<MIN_ADDR>0x' + IntToHex(i shl 8, 4) + '</MIN_ADDR>');
+      AStringList.Add('		<MAX_ADDR>0x' + IntToHex((i + 1) shl 8 - 1, 4) + '</MAX_ADDR>');
+      AStringList.Add('		<NUMBER>' + IntToStr(i) + '</NUMBER>');
+      AStringList.Add('	</BANK>');
+    end;
+
+  finally
+    MemoryInfo.Free;
+  end;
+end;
+
+
+procedure Generate8bitMaxCallStackValueAsXML(AStringList: TStringList; AMaxCallStack: Integer);
+begin
+  AStringList.Add('	<CALLSTACK>');
+  AStringList.Add('		<MAX>0x' + IntToHex(AMaxCallStack, 1) + '</MAX>');
+  AStringList.Add('	</CALLSTACK>');
+end;
+
+
+procedure GenerateBadRAMSectionAsXML(AStringList: TStringList; ABadRAM: string);
+var
+  ListOfBadRAM: TStringList;
+  i: Integer;
+  BeginAddr, EndAddr, RAMItem: string;
+  SeparatorPos: Integer;
+begin
+  ListOfBadRAM := TStringList.Create;
+  try
+    ListOfBadRAM.Text := ABadRAM;
+
+    for i := 0 to ListOfBadRAM.Count - 1 do
+    begin
+      RAMItem := ListOfBadRAM.Strings[i];
+      SeparatorPos := Pos(CBitNamesSeparator, RAMItem);
+      BeginAddr := Copy(RAMItem, 1, SeparatorPos - 1);
+      EndAddr := Copy(RAMItem, SeparatorPos + Length(CBitNamesSeparator), MaxInt);
+
+      AStringList.Add('	<BADRAM>');
+      AStringList.Add('		<MIN_ADDR>' + BeginAddr + '</MIN_ADDR>');
+      AStringList.Add('		<MAX_ADDR>' + EndAddr + '</MAX_ADDR>');
+      AStringList.Add('	</BADRAM>');
+    end;
+  finally
+    ListOfBadRAM.Free;
+  end;
+end;
+
+
+procedure Generate8bitDefaultInterruptAsXML(AStringList: TStringList);
+begin
+  AStringList.Add('	<IVT>');
+  AStringList.Add('		<INT>');
+  AStringList.Add('			<ADDRESS>0x0004</ADDRESS>');
+  AStringList.Add('			<ILEVEL>0x0000</ILEVEL>');
+  AStringList.Add('			<NAME>Interrupt</NAME>');
+  AStringList.Add('		</INT>');
+  AStringList.Add('	</IVT>');
+end;
+
+
+procedure Generate8bitPriorityInterruptAsXML(AStringList: TStringList);  //PIC18
+begin
+  AStringList.Add('	<IVT>');
+  AStringList.Add('		<INT>');
+  AStringList.Add('			<ADDRESS>0x000008</ADDRESS>');
+  AStringList.Add('			<ILEVEL>0x0000</ILEVEL>');
+  AStringList.Add('			<NAME>High Priority Interrupt</NAME>');
+  AStringList.Add('		</INT>');
+  AStringList.Add('		<INT>');
+  AStringList.Add('			<ADDRESS>0x000018</ADDRESS>');
+  AStringList.Add('			<ILEVEL>0x0001</ILEVEL>');
+  AStringList.Add('			<NAME>Low Priority Interrupt</NAME>');
+  AStringList.Add('		</INT>');
+  AStringList.Add('	</IVT>');
+end;
+
+
+//ATagPrefix can be '' or 'M', or 'A"   ('A' for AIVT, 'M' for MIVT)
+procedure GenerateNumberedInterruptsFromListAsXML(AStringList: TStringList; AInterruptsList: string; ATagPrefix: string = ''; ANameSuffix: string = '');
+var
+  i: Integer;
+  InterruptName, InterruptValue: string;
+  ListOfInterrupts: TStringList;
+begin
+  ListOfInterrupts := TStringList.Create;
+  try
+    ListOfInterrupts.Text := AInterruptsList;
+    AStringList.Add('	<' + ATagPrefix + 'IVT>');
+
+    for i := 0 to ListOfInterrupts.Count - 1 do
+    begin
+      InterruptName := ListOfInterrupts.Names[i] + ANameSuffix;
+      InterruptValue := ListOfInterrupts.ValueFromIndex[i];
+
+      if Pos('0x', InterruptValue) > 0 then
+        InterruptValue := IntToStr(HexToInt(InterruptValue));
+
+      AStringList.Add('		<INT>');
+      AStringList.Add('			<VECTOR>' + InterruptValue + '</VECTOR>');
+      AStringList.Add('			<NAME>' + InterruptName + '</NAME>');
+      AStringList.Add('		</INT>');
+    end;
+
+    AStringList.Add('	</' + ATagPrefix + 'IVT>');
+
+  finally
+    ListOfInterrupts.Free;
+  end;
+end;
+
+
+//ATagPrefix can be '' or 'M', or 'A"   ('A' for AIVT, 'M' for MIVT)
+procedure GenerateAddressedInterruptsFromListAsXML(AStringList: TStringList; AInterruptsList: string; ATagPrefix: string = '');
+var
+  i: Integer;
+  InterruptName, InterruptValue: string;
+  ListOfInterrupts: TStringList;
+begin
+  ListOfInterrupts := TStringList.Create;
+  try
+    ListOfInterrupts.Text := AInterruptsList;
+    AStringList.Add('	<' + ATagPrefix + 'IVT>');
+
+    for i := 0 to ListOfInterrupts.Count - 1 do
+    begin
+      InterruptName := ListOfInterrupts.Names[i];
+      InterruptName := StringReplace(InterruptName, 'IVT_ADDR_', '', [rfReplaceAll]);
+      InterruptName := StringReplace(InterruptName, 'INTERRUPT', 'Interrupt', [rfReplaceAll]);
+      InterruptName := StringReplace(InterruptName, 'AALT', 'Alt', [rfReplaceAll]);
+
+      InterruptValue := ListOfInterrupts.ValueFromIndex[i];
+
+      AStringList.Add('		<INT>');
+      AStringList.Add('			<ADDRESS>' + InterruptValue + '</ADDRESS>');
+      AStringList.Add('			<NAME>' + InterruptName + '</NAME>');
+      AStringList.Add('		</INT>');
+    end;
+
+    AStringList.Add('	</' + ATagPrefix + 'IVT>');
+
+  finally
+    ListOfInterrupts.Free;
+  end;
+end;
+
+
+procedure GeneratePIC32RAMSectionAsXML(AStringList: TStringList; AMemoryInfo: string);
+var
+  MemoryInfo: TStringList;
+  MaxRAMAddr: string;
+begin
+  MemoryInfo := TStringList.Create;
+  try
+    MemoryInfo.Text := AMemoryInfo;
+    MaxRAMAddr := MemoryInfo.Values['RAM_max_addr'];
+
+    AStringList.Add('	<RAM>');
+    AStringList.Add('		<MIN_ADDR>0x00000000</MIN_ADDR>');
+    AStringList.Add('		<MIN_ADDR>0x' + IntToHex(HexToInt(MaxRAMAddr) - 1, 8) + '</MIN_ADDR>');
+    AStringList.Add('	</RAM>');
+  finally
+     MemoryInfo.Free;
+  end;
+end;
+
+
+procedure GeneratePIC8bitRXSectionAsXML(AStringList: TStringList; ADeviceName: string);
+begin
+  AStringList.Add('	<!-- stack range-->');
+  AStringList.Add('	<RX>');
+  AStringList.Add('		<MIN_ADDR>0x0000</MIN_ADDR>');
+  AStringList.Add('		<MAX_ADDR>0x0014</MAX_ADDR>');
+  AStringList.Add('	</RX>');
+end;
+
+
+procedure GeneratePIC16bitRXSectionAsXML(AStringList: TStringList);
+begin
+  AStringList.Add('	<!-- stack range-->');
+  AStringList.Add('	<RX>');
+  AStringList.Add('		<MIN_ADDR>0x0000</MIN_ADDR>');
+  AStringList.Add('		<MAX_ADDR>0x001F</MAX_ADDR>');
+  AStringList.Add('	</RX>');
+end;
+
+
+procedure GeneratePIC32bitRXSectionAsXML(AStringList: TStringList);
+begin
+  AStringList.Add('	<!-- stack range-->');
+  AStringList.Add('	<RX>');
+  AStringList.Add('		<MIN_ADDR>0x0000</MIN_ADDR>');
+  AStringList.Add('		<MAX_ADDR>0x007F</MAX_ADDR>');
+  AStringList.Add('	</RX>');
+end;
+
+
+procedure GeneratePIC32BootSectionAsXML(AStringList: TStringList; AMemoryInfo, ADeviceName: string);
+var
+  MemoryInfo: TStringList;
+  BootMinAddr, BootMaxAddr: string;
+  LowerBootAliasMinAddr1, LowerBootAliasMaxAddr1: string;
+  LowerBootAliasMinAddr2, LowerBootAliasMaxAddr2: string;
+  UpperBootAliasMinAddr, UpperBootAliasMaxAddr: string;
+begin
+  MemoryInfo := TStringList.Create;
+  try
+    MemoryInfo.Text := AMemoryInfo;
+
+    if (Pos('P32MX', ADeviceName) = 1) or (Pos('P32MM', ADeviceName) = 1) then
+    begin
+      BootMinAddr := MemoryInfo.Values['bootconfig_min_addr'];
+      BootMaxAddr := MemoryInfo.Values['bootconfig_max_addr'];
+
+      AStringList.Add('	<BOOTROM>');
+      AStringList.Add('		<MIN_ADDR>' + BootMinAddr + '</MIN_ADDR>');
+      AStringList.Add('		<MAX_ADDR>' + BootMaxAddr + '</MAX_ADDR>');
+      AStringList.Add('	</BOOTROM>');
+    end
+    else
+    begin
+      LowerBootAliasMinAddr1 := MemoryInfo.Values['lowerbootalias_min_addr'];
+      LowerBootAliasMaxAddr1 := MemoryInfo.Values['lowerbootalias_max_addr'];
+      LowerBootAliasMinAddr2 := MemoryInfo.Values['lowerbootaliaslastpage_min_addr'];
+      LowerBootAliasMaxAddr2 := MemoryInfo.Values['lowerbootaliaslastpage_max_addr'];
+      UpperBootAliasMinAddr := MemoryInfo.Values['upperbootalias_min_addr'];
+      UpperBootAliasMaxAddr := MemoryInfo.Values['upperbootalias_max_addr'];
+
+      AStringList.Add('	<!-- Lower Boot Alias-->');
+      AStringList.Add('	<BOOTROM>');
+      AStringList.Add('		<MIN_ADDR>' + LowerBootAliasMinAddr1 + '</MIN_ADDR>');
+      AStringList.Add('		<MAX_ADDR>' + LowerBootAliasMaxAddr1 + '</MAX_ADDR>');
+      AStringList.Add('	</BOOTROM>');
+      AStringList.Add('	<BOOTROM>');
+      AStringList.Add('		<MIN_ADDR>' + LowerBootAliasMinAddr2 + '</MIN_ADDR>');
+      AStringList.Add('		<MAX_ADDR>' + LowerBootAliasMaxAddr2 + '</MAX_ADDR>');
+      AStringList.Add('	</BOOTROM>');
+
+      AStringList.Add('	<!-- Upper Boot Alias-->');
+      AStringList.Add('	<BOOTROM>');
+      AStringList.Add('		<MIN_ADDR>' + UpperBootAliasMinAddr + '</MIN_ADDR>');
+      AStringList.Add('		<MAX_ADDR>' + UpperBootAliasMaxAddr + '</MAX_ADDR>');
+      AStringList.Add('	</BOOTROM>');
+    end;
+  finally
+     MemoryInfo.Free;
+  end;
+end;
+
+
+
+procedure GenerateCFGSectionAsXML(AStringList: TStringList; AInDefPlugin: PInDefPlugin; ACurrentArchitecture: TArcBitSizeType);
+const
+  CFormattingZeroCount: array[TArcBitSizeType] of Integer = (1, 8, 8);
+  CFormattingZeroCount2: array[TArcBitSizeType] of Integer = (2, 8, 8); //two digits on 8-bit
+var
+  i, j, k: Integer;
+  CFGBitCount, CFGBitFieldCount, CFGSettingsCount: Integer;
+  CFGBitInfo: TCFGBitRetRec;
+  CFGBitFieldInfo: TFieldRetRec;
+  CFGBitFieldSettings: TSetting;
+begin
+  AStringList.Add('	<CFG>');
+  AStringList.Add('		<CFGBITS>');
+
+  CFGBitCount := AInDefPlugin^.GetCFGBitCount;
+  AStringList.Add('			<COUNT>' + IntToStr(CFGBitCount) + '</COUNT>');
+
+  for i := 0 to CFGBitCount - 1 do
+  begin
+    AInDefPlugin^.GetCFGBitInfo(i, CFGBitInfo);
+
+    AStringList.Add('			<CFGBITS' + IntToStr(i) + '>');
+    AStringList.Add('				<SKEY>' + CFGBitInfo.SKEY + '</SKEY>');
+    AStringList.Add('				<WADDR>$' + IntToHex(CFGBitInfo.WADDR, CFormattingZeroCount[ACurrentArchitecture]) + '</WADDR>');
+    AStringList.Add('				<WUNUSED>$' + IntToHex(CFGBitInfo.WUNUSED, CFormattingZeroCount2[ACurrentArchitecture]) + '</WUNUSED>');
+
+    if CFGBitInfo.DEFVALUE <> '' then
+      AStringList.Add('				<DEFVALUE>$' + IntToHex(HexToInt(CFGBitInfo.DEFVALUE), 2) + '</DEFVALUE>');
+    AStringList.Add('				<FIELD>');
+
+    CFGBitFieldCount := CFGBitInfo.FIELD_Len; //InDefPlugin^.GetCFGBitFieldCount(i);
+    AStringList.Add('					<COUNT>' + IntToStr(CFGBitFieldCount) + '</COUNT>');
+
+    for j := 0 to CFGBitFieldCount - 1 do
+    begin
+      AInDefPlugin^.GetCFGBitFieldInfo(i, j, CFGBitFieldInfo);
+
+      AStringList.Add('					<FIELD' + IntToStr(j) + '>');
+      AStringList.Add('						<SKEY>' + CFGBitFieldInfo.SKEY + '</SKEY>');
+      AStringList.Add('						<WMASK>$' + IntToHex(CFGBitFieldInfo.WMASK, CFormattingZeroCount[ACurrentArchitecture]) + '</WMASK>');
+      AStringList.Add('						<SDESC>' + CFGBitFieldInfo.SDESC + '</SDESC>');
+      AStringList.Add('						<WINIT>$' + IntToHex(CFGBitFieldInfo.WINIT, CFormattingZeroCount[ACurrentArchitecture]) + '</WINIT>');
+
+      if CFGBitFieldInfo.SFLAGS <> '' then
+        AStringList.Add('						<SFLAGS>' + CFGBitFieldInfo.SFLAGS + '</SFLAGS>')
+      else
+        AStringList.Add('						<SFLAGS/>');
+
+      AStringList.Add('						<WMIN>$' + IntToHex(CFGBitFieldInfo.WMIN, 8) + '</WMIN>');
+      AStringList.Add('						<WFUSEADDR>$' + IntToHex(CFGBitFieldInfo.WMIN, 8) + '</WFUSEADDR>');
+      AStringList.Add('						<WFUSEMASK>$' + IntToHex(CFGBitFieldInfo.WMIN, 8) + '</WFUSEMASK>');
+      AStringList.Add('						<SETTING>');
+
+      CFGSettingsCount := CFGBitFieldInfo.SETTING_Len;
+
+      AStringList.Add('							<COUNT>'  + IntToStr(CFGSettingsCount) + '</COUNT>');
+
+      for k := 0 to CFGSettingsCount - 1 do
+      begin
+        AInDefPlugin^.GetCFGBitSettingInfo(i, j, k, CFGBitFieldSettings);
+
+        AStringList.Add('							<SETTING' + IntToStr(k) + '>');
+        AStringList.Add('								<WREQ>$' + IntToHex(CFGBitFieldSettings.WREQ, CFormattingZeroCount[ACurrentArchitecture]) + '</WREQ>');
+        AStringList.Add('								<WVALUE>$' + IntToHex(CFGBitFieldSettings.WVALUE, CFormattingZeroCount[ACurrentArchitecture]) + '</WVALUE>');
+        AStringList.Add('								<SDESC>' + CFGBitFieldSettings.SDESC + '</SDESC>');
+        AStringList.Add('							</SETTING' + IntToStr(k) + '>');
+      end;
+
+      AStringList.Add('						</SETTING>');
+
+      AStringList.Add('					</FIELD' + IntToStr(j) + '>');
+    end;
+
+    AStringList.Add('				</FIELD>');
+    AStringList.Add('			</CFGBITS' + IntToStr(i) + '>');
+  end;
+
+  AStringList.Add('		</CFGBITS>');
+  AStringList.Add('	</CFG>');
+end;
+
+
+procedure GenerateMlk(AStringList: TStringList; AInDefPlugin: PInDefPlugin; AInPlugin: PInPlugin; ADeviceName: string; ACurrentArchitecture: TArcBitSizeType);
+var
+  MemoryInfo: string;
+  BadRAM: string;
+  Interrupts: string;
+begin
+  AInDefPlugin^.LoadCFGBits;
+  try
+    AStringList.Add('<?xml version="1.0"?>');
+    AStringList.Add('<MCU>');
+    AStringList.Add('	<DEVICE_NAME>' + ADeviceName + '</DEVICE_NAME>');
+
+    MemoryInfo := AInDefPlugin^.GetMemoryInfo;
+    GenerateROMSectionAsXML(AStringList, MemoryInfo);
+    GenerateVDDSectionAsXML(AStringList, AInDefPlugin^.GetVoltages);
+    AStringList.Add('	<SOCKET>1</SOCKET>'); //////////////////// this can also be 2 or 3.
+
+    if ACurrentArchitecture = abs8bit then
+    begin
+      AStringList.Add('	<!-- RAM BANKS. -->');
+      Generate8bitRAMSectionAsXML(AStringList, MemoryInfo);
+      AStringList.Add('	<!-- CALL stack limitations -->');
+
+      Generate8bitMaxCallStackValueAsXML(AStringList, AInDefPlugin^.GetMaxCallStack);
+    end;
+
+
+    if ACurrentArchitecture in [abs8bit, abs16bit]  then
+    begin
+      AStringList.Add('	<!-- badram limitations -->');
+      BadRAM := AInDefPlugin^.GetBadRAM;
+      GenerateBadRAMSectionAsXML(AStringList, BadRAM);
+      //memLog.Lines.Add('Plugin log: ' + AInDefPlugin^.GetLogContent);
+    end;
+
+
+    if ACurrentArchitecture = abs8bit then
+    begin
+      Interrupts := AInPlugin^.GetListOfInterrupts(False, True);
+      AStringList.Add('	<!-- interrupt vector table. -->');
+      if (Pos('P10', ADeviceName) = 1) or
+         (Pos('P12', ADeviceName) = 1) or
+         (Pos('P16', ADeviceName) = 1) then
+        Generate8bitDefaultInterruptAsXML(AStringList)
+      else
+        if Pos('P18', ADeviceName) = 1 then
+        begin
+          Generate8bitPriorityInterruptAsXML(AStringList);
+
+          if Pos(CNoContent, Copy(Interrupts, 1, 20)) = 0 then //at least a CRLF
+            GenerateNumberedInterruptsFromListAsXML(AStringList, Interrupts, 'M');
+        end;
+
+      //EEPROM
+      //MAPPEDMEMORY   //PIC16F1xxxx
+      //ACCESSBANK    //PIC18FxxK42
+      //GPREND
+
+      GeneratePIC8bitRXSectionAsXML(AStringList, ADeviceName);
+
+      //RAM
+      //ICD
+      //CODEGRIP_ICD
+      //PROG_OPTIONS
+      //LIBRARIES
+    end;
+
+    if ACurrentArchitecture = abs16bit then
+    begin
+      Interrupts := AInPlugin^.GetListOfInterrupts(False, False);
+      AStringList.Add('	<!-- Primary interrupt vector table. -->');
+      GenerateAddressedInterruptsFromListAsXML(AStringList, Interrupts);
+
+      Interrupts := AInPlugin^.GetListOfInterrupts(True, False); //Trus means AIVT
+      if Pos(CNoContent, Copy(Interrupts, 1, 20)) = 0 then //at least a CRLF
+      begin
+        AStringList.Add('	<!-- Alternate interrupt vector table. -->');
+        GenerateAddressedInterruptsFromListAsXML(AStringList, Interrupts, 'A');
+      end;
+
+      //EEPROM  ---------------------- at least for P30F5015
+
+      GeneratePIC16bitRXSectionAsXML(AStringList);
+
+      //SFR
+      //XRAM
+      //YRAM
+      //DMA
+      //<FCY>2</FCY>
+      //ICD
+      //CODEGRIP_ICD   /////////// not sure
+      //PROG_OPTIONS   /////////// not sure
+      //LIBRARIES
+    end;
+
+    if ACurrentArchitecture = abs32bit then
+    begin
+      GeneratePIC32RAMSectionAsXML(AStringList, MemoryInfo);
+
+      //better search for "edc:FPU" tag in *.PIC files
+      if (Pos('EF', ADeviceName) > Pos('P32', ADeviceName)) or (Pos('P32MK', ADeviceName) > 0) then //////////// eventually, there might be a future PIC32MK series without FPU
+        AStringList.Add('	<CORE>MICROAPTIV_FP</CORE>')
+      else
+        AStringList.Add('	<CORE>MICROAPTIV</CORE>');
+
+      GeneratePIC32bitRXSectionAsXML(AStringList);
+      GeneratePIC32BootSectionAsXML(AStringList, MemoryInfo, ADeviceName);
+
+      //CFGREG
+      //SFR
+
+      Interrupts := AInPlugin^.GetListOfInterrupts(False, True);
+      if Pos(CNoContent, Copy(Interrupts, 1, 20)) = 0 then //at least a CRLF
+        GenerateNumberedInterruptsFromListAsXML(AStringList, Interrupts, '', '_VECTOR');
+
+      //LIBRARIES
+    end;
+
+    GenerateCFGSectionAsXML(AStringList, AInDefPlugin, ACurrentArchitecture);
+    AStringList.Add('</MCU>');
+  finally
+    AInDefPlugin^.ReleaseCFGBits;
+  end;
+end;
+
+end.
+
+
