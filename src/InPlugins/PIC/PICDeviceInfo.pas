@@ -77,7 +77,10 @@ begin
   ArchDefNodeList := PICFile.GetElementsByTagName('edc:ArchDef');
 
   if ArchDefNodeList.Count = 0 then
+  begin
+    Result := nil;
     Exit;
+  end;
 
   Result := ArchDefNodeList.Item[0];
 end;
@@ -94,7 +97,16 @@ begin
   end;
 
   ArchDefNode := GetArchDefNode;
-  Result := GetPotentialNodeValue(ArchDefNode.Attributes.GetNamedItem('edc:name'), '');
+
+  if ArchDefNode = nil then
+  begin
+    PluginLastError := 'Can''t find ArchDefNode. The .PIC file should contain a tag, named: "edc:ArchDef".';
+    Result := PluginLastError;
+    AddToLog('PluginLastError: ' + PluginLastError);
+    Exit;
+  end;
+
+  Result := GetPotentialNodeValue(ArchDefNode.Attributes.GetNamedItem('edc:name'), 'ArchDefNode not found.');
 end;
 
 
@@ -247,7 +259,7 @@ begin
   begin
     FlashBeginAddrStr := GetPotentialNodeValue(CodeSectorNode.Attributes.GetNamedItem('edc:beginaddr'), '');
     EndAddrStr := GetPotentialNodeValue(CodeSectorNode.Attributes.GetNamedItem('edc:endaddr'), '');
-    AListOfMemoryInfo.Add('__FLASH_SIZE=' + HexCeilToClosestMSB(EndAddrStr, 8));
+    AListOfMemoryInfo.Add('__FLASH_SIZE=' + HexCeilToClosestMSB(EndAddrStr, 8));  //This size may include unusable areas, so that it is bigger than max-min.
     AListOfMemoryInfo.Add('__FLASH_min_addr=' + FlashBeginAddrStr);
     AListOfMemoryInfo.Add('__FLASH_max_addr=' + EndAddrStr);
   end

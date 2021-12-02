@@ -107,9 +107,11 @@ begin
   FListOfPlugins := TStringList.Create;
   FListOfPlugins.Add('D:\Projects\MikDefGen\bin\InPlugins\MikDefGenInDefPIC.dll');
   LoadInDefPlugins(FListOfPlugins);
+
   FPlugin := GetInDefPluginByIndex(0);
 
-  //FPlugin^.SetArcBitSizeType(abs8bit);
+  Expect(FPlugin^.Info.LoadingError).ToBe('');
+  Expect(FPlugin^.GetPluginLastError).ToBe('');
 end;
 
 
@@ -122,6 +124,7 @@ end;
 
 procedure TInDefPluginsPIC.TestFileLoading;
 begin
+  //Expect(FPlugin^.GetLogContent).ToBe('');
   Expect(FPlugin^.GetPluginLastError).ToBe('');
 end;
 
@@ -186,8 +189,8 @@ begin
   FPlugin^.LoadCFGBits;
   try
     Expect(FPlugin^.GetCFGBitSettingCount(0, 0)).ToBe(2, 's[0, 0]');
-    Expect(FPlugin^.GetCFGBitSettingCount(0, 1)).ToBe(2, 's[0, 1]');
-    Expect(FPlugin^.GetCFGBitSettingCount(0, 2)).ToBe(2, 's[0, 2]');
+    Expect(FPlugin^.GetCFGBitSettingCount(0, 1)).ToBe(1, 's[0, 1]');
+    Expect(FPlugin^.GetCFGBitSettingCount(0, 2)).ToBe(1, 's[0, 2]');
     Expect(FPlugin^.GetCFGBitSettingCount(1, 0)).ToBe(1, 's[1, 0]');
     Expect(FPlugin^.GetCFGBitSettingCount(1, 1)).ToBe(1, 's[1, 1]');
   finally
@@ -224,7 +227,7 @@ begin
     FPlugin^.GetCFGBitInfo(0, CFGBitRetRec);
     Expect(CFGBitRetRec.SKEY).ToBe('first SKEY0');
     Expect(CFGBitRetRec.WADDR).ToBe(10);
-    Expect(CFGBitRetRec.WUNUSED).ToBe(20);
+    Expect(CFGBitRetRec.WUNUSED).ToBe(136);
     Expect(CFGBitRetRec.DEFVALUE).ToBe('0xff');
     Expect(CFGBitRetRec.FIELD_Len).ToBe(3);
 
@@ -233,7 +236,7 @@ begin
     FPlugin^.GetCFGBitInfo(1, CFGBitRetRec);
     Expect(CFGBitRetRec.SKEY).ToBe('first SKEY1');
     Expect(CFGBitRetRec.WADDR).ToBe(11);
-    Expect(CFGBitRetRec.WUNUSED).ToBe(22);
+    Expect(CFGBitRetRec.WUNUSED).ToBe(212);
     Expect(CFGBitRetRec.DEFVALUE).ToBe('0xee');
     Expect(CFGBitRetRec.FIELD_Len).ToBe(2);
 
@@ -255,58 +258,58 @@ begin
     Expect(CFGBitFieldInfo.SDESC).ToBe('field 0 desc');
     Expect(CFGBitFieldInfo.SFLAGS).ToBe('h');    //'field 0 SFLAGS'
     Expect(CFGBitFieldInfo.WMASK).ToBe(30);
-    Expect(CFGBitFieldInfo.WINIT).ToBe(0);      //32
+    Expect(CFGBitFieldInfo.WINIT).ToBe(30);      //32
     Expect(CFGBitFieldInfo.WFUSEMASK).ToBe(30);  //30
     Expect(CFGBitFieldInfo.WFUSEADDR).ToBe(0);   //1
-    Expect(CFGBitFieldInfo.WMIN).ToBe(100);
+    Expect(CFGBitFieldInfo.WMIN).ToBe(0);
     Expect(CFGBitFieldInfo.SETTING_Len).ToBe(2);
     Expect(FPlugin^.GetPluginLastError).ToBe('');
 
     FPlugin^.GetCFGBitFieldInfo(0, 1, CFGBitFieldInfo);
-    Expect(CFGBitFieldInfo.SKEY).ToBe('field 1 key');
-    Expect(CFGBitFieldInfo.SDESC).ToBe('field 1 desc');
-    Expect(CFGBitFieldInfo.SFLAGS).ToBe('field 1 SFLAGS');
-    Expect(CFGBitFieldInfo.WMASK).ToBe(40);
-    Expect(CFGBitFieldInfo.WINIT).ToBe(42);
-    Expect(CFGBitFieldInfo.WFUSEMASK).ToBe(8);
-    Expect(CFGBitFieldInfo.WFUSEADDR).ToBe(2);
-    Expect(CFGBitFieldInfo.WMIN).ToBe(200);
-    Expect(CFGBitFieldInfo.SETTING_Len).ToBe(2);
+    Expect(CFGBitFieldInfo.SKEY).ToBe('RSTOSC');
+    Expect(CFGBitFieldInfo.SDESC).ToBe('Reset Oscillator Selection');
+    Expect(CFGBitFieldInfo.SFLAGS).ToBe('');
+    Expect(CFGBitFieldInfo.WMASK).ToBe(112);
+    Expect(CFGBitFieldInfo.WINIT).ToBe(112);
+    Expect(CFGBitFieldInfo.WFUSEMASK).ToBe(112);
+    Expect(CFGBitFieldInfo.WFUSEADDR).ToBe(0);
+    Expect(CFGBitFieldInfo.WMIN).ToBe(0);
+    Expect(CFGBitFieldInfo.SETTING_Len).ToBe(1);
     Expect(FPlugin^.GetPluginLastError).ToBe('');
 
     FPlugin^.GetCFGBitFieldInfo(0, 2, CFGBitFieldInfo);
-    Expect(CFGBitFieldInfo.SKEY).ToBe('field 2 key');
-    Expect(CFGBitFieldInfo.SDESC).ToBe('field 2 desc');
-    Expect(CFGBitFieldInfo.SFLAGS).ToBe('field 2 SFLAGS');
-    Expect(CFGBitFieldInfo.WMASK).ToBe(50);
-    Expect(CFGBitFieldInfo.WINIT).ToBe(52);
-    Expect(CFGBitFieldInfo.WFUSEMASK).ToBe(9);
-    Expect(CFGBitFieldInfo.WFUSEADDR).ToBe(3);
-    Expect(CFGBitFieldInfo.WMIN).ToBe(300);
-    Expect(CFGBitFieldInfo.SETTING_Len).ToBe(2);
+    Expect(CFGBitFieldInfo.SKEY).ToBe('RSTOSCU');
+    Expect(CFGBitFieldInfo.SDESC).ToBe('Reset Oscillator Selection');
+    Expect(CFGBitFieldInfo.SFLAGS).ToBe('');
+    Expect(CFGBitFieldInfo.WMASK).ToBe(896);
+    Expect(CFGBitFieldInfo.WINIT).ToBe(896);
+    Expect(CFGBitFieldInfo.WFUSEMASK).ToBe(896);
+    Expect(CFGBitFieldInfo.WFUSEADDR).ToBe(0);
+    Expect(CFGBitFieldInfo.WMIN).ToBe(0);
+    Expect(CFGBitFieldInfo.SETTING_Len).ToBe(1);
     Expect(FPlugin^.GetPluginLastError).ToBe('');
 
     FPlugin^.GetCFGBitFieldInfo(1, 0, CFGBitFieldInfo);
-    Expect(CFGBitFieldInfo.SKEY).ToBe('second field 0 key');
-    Expect(CFGBitFieldInfo.SDESC).ToBe('second field 0 desc');
-    Expect(CFGBitFieldInfo.SFLAGS).ToBe('second field 0 SFLAGS');
-    Expect(CFGBitFieldInfo.WMASK).ToBe(330);
-    Expect(CFGBitFieldInfo.WINIT).ToBe(332);
-    Expect(CFGBitFieldInfo.WFUSEMASK).ToBe(77);
-    Expect(CFGBitFieldInfo.WFUSEADDR).ToBe(11);
-    Expect(CFGBitFieldInfo.WMIN).ToBe(1100);
+    Expect(CFGBitFieldInfo.SKEY).ToBe('CLKOUTEN');
+    Expect(CFGBitFieldInfo.SDESC).ToBe('Clock out Enable bit');
+    Expect(CFGBitFieldInfo.SFLAGS).ToBe('');
+    Expect(CFGBitFieldInfo.WMASK).ToBe(1);
+    Expect(CFGBitFieldInfo.WINIT).ToBe(1);
+    Expect(CFGBitFieldInfo.WFUSEMASK).ToBe(1);
+    Expect(CFGBitFieldInfo.WFUSEADDR).ToBe(0);
+    Expect(CFGBitFieldInfo.WMIN).ToBe(0);
     Expect(CFGBitFieldInfo.SETTING_Len).ToBe(1);
     Expect(FPlugin^.GetPluginLastError).ToBe('');
 
     FPlugin^.GetCFGBitFieldInfo(1, 1, CFGBitFieldInfo);
-    Expect(CFGBitFieldInfo.SKEY).ToBe('second field 1 key');
-    Expect(CFGBitFieldInfo.SDESC).ToBe('second field 1 desc');
-    Expect(CFGBitFieldInfo.SFLAGS).ToBe('second field 1 SFLAGS');
-    Expect(CFGBitFieldInfo.WMASK).ToBe(440);
-    Expect(CFGBitFieldInfo.WINIT).ToBe(442);
-    Expect(CFGBitFieldInfo.WFUSEMASK).ToBe(87);
-    Expect(CFGBitFieldInfo.WFUSEADDR).ToBe(22);
-    Expect(CFGBitFieldInfo.WMIN).ToBe(2200);
+    Expect(CFGBitFieldInfo.SKEY).ToBe('PR1WAY');
+    Expect(CFGBitFieldInfo.SDESC).ToBe('PRLOCKED One-Way Set Enable bit');
+    Expect(CFGBitFieldInfo.SFLAGS).ToBe('');
+    Expect(CFGBitFieldInfo.WMASK).ToBe(2);
+    Expect(CFGBitFieldInfo.WINIT).ToBe(2);
+    Expect(CFGBitFieldInfo.WFUSEMASK).ToBe(2);
+    Expect(CFGBitFieldInfo.WFUSEADDR).ToBe(0);
+    Expect(CFGBitFieldInfo.WMIN).ToBe(0);
     Expect(CFGBitFieldInfo.SETTING_Len).ToBe(1);
     Expect(FPlugin^.GetPluginLastError).ToBe('');
   finally
@@ -322,53 +325,53 @@ begin
   FPlugin^.LoadCFGBits;
   try
     FPlugin^.GetCFGBitSettingInfo(0, 0, 0, CFGBitSettingInfo);
-    Expect(CFGBitSettingInfo.SDESC).ToBe('setdesc1');
-    Expect(CFGBitSettingInfo.WREQ).ToBe(234);
-    Expect(CFGBitSettingInfo.WVALUE).ToBe(456);
+    Expect(CFGBitSettingInfo.SDESC).ToBe('LP (crystal oscillator) optimized for 32.768 kHz');
+    Expect(CFGBitSettingInfo.WREQ).ToBe(30);
+    Expect(CFGBitSettingInfo.WVALUE).ToBe(0);
     Expect(FPlugin^.GetPluginLastError).ToBe('');
 
     FPlugin^.GetCFGBitSettingInfo(0, 0, 1, CFGBitSettingInfo);
-    Expect(CFGBitSettingInfo.SDESC).ToBe('setdesc11');
-    Expect(CFGBitSettingInfo.WREQ).ToBe(2340);
-    Expect(CFGBitSettingInfo.WVALUE).ToBe(4560);
+    Expect(CFGBitSettingInfo.SDESC).ToBe('XT (crystal oscillator) above 100 kHz, below 8 MHz');
+    Expect(CFGBitSettingInfo.WREQ).ToBe(30);
+    Expect(CFGBitSettingInfo.WVALUE).ToBe(1);
     Expect(FPlugin^.GetPluginLastError).ToBe('');
 
     FPlugin^.GetCFGBitSettingInfo(0, 1, 0, CFGBitSettingInfo);
-    Expect(CFGBitSettingInfo.SDESC).ToBe('setdesc2');
-    Expect(CFGBitSettingInfo.WREQ).ToBe(1234);
-    Expect(CFGBitSettingInfo.WVALUE).ToBe(1456);
+    Expect(CFGBitSettingInfo.SDESC).ToBe('HFINTOSC with HFFRQ = 64 MHz and CDIV = 1:1');
+    Expect(CFGBitSettingInfo.WREQ).ToBe(112);
+    Expect(CFGBitSettingInfo.WVALUE).ToBe(0);
     Expect(FPlugin^.GetPluginLastError).ToBe('');
-
+                                                  {
     FPlugin^.GetCFGBitSettingInfo(0, 1, 1, CFGBitSettingInfo);
     Expect(CFGBitSettingInfo.SDESC).ToBe('setdesc22');
     Expect(CFGBitSettingInfo.WREQ).ToBe(12340);
     Expect(CFGBitSettingInfo.WVALUE).ToBe(14560);
     Expect(FPlugin^.GetPluginLastError).ToBe('');
-
+                                                }
     FPlugin^.GetCFGBitSettingInfo(0, 2, 0, CFGBitSettingInfo);
-    Expect(CFGBitSettingInfo.SDESC).ToBe('setdesc3');
-    Expect(CFGBitSettingInfo.WREQ).ToBe(7234);
-    Expect(CFGBitSettingInfo.WVALUE).ToBe(7456);
+    Expect(CFGBitSettingInfo.SDESC).ToBe('HFINTOSC with HFFRQ = 64 MHz and CDIV = 1:1');
+    Expect(CFGBitSettingInfo.WREQ).ToBe(896);
+    Expect(CFGBitSettingInfo.WVALUE).ToBe(0);
     Expect(FPlugin^.GetPluginLastError).ToBe('');
-
+                                                  {
     FPlugin^.GetCFGBitSettingInfo(0, 2, 1, CFGBitSettingInfo);
     Expect(CFGBitSettingInfo.SDESC).ToBe('setdesc33');
     Expect(CFGBitSettingInfo.WREQ).ToBe(72340);
     Expect(CFGBitSettingInfo.WVALUE).ToBe(74560);
     Expect(FPlugin^.GetPluginLastError).ToBe('');
-
+                                                }
     /////////
 
     FPlugin^.GetCFGBitSettingInfo(1, 0, 0, CFGBitSettingInfo);
-    Expect(CFGBitSettingInfo.SDESC).ToBe('setdesc4');
-    Expect(CFGBitSettingInfo.WREQ).ToBe(77);
-    Expect(CFGBitSettingInfo.WVALUE).ToBe(88);
+    Expect(CFGBitSettingInfo.SDESC).ToBe('CLKOUT function is disabled');
+    Expect(CFGBitSettingInfo.WREQ).ToBe(1);
+    Expect(CFGBitSettingInfo.WVALUE).ToBe(1);
     Expect(FPlugin^.GetPluginLastError).ToBe('');
 
     FPlugin^.GetCFGBitSettingInfo(1, 1, 0, CFGBitSettingInfo);
-    Expect(CFGBitSettingInfo.SDESC).ToBe('setdesc5');
-    Expect(CFGBitSettingInfo.WREQ).ToBe(177);
-    Expect(CFGBitSettingInfo.WVALUE).ToBe(188);
+    Expect(CFGBitSettingInfo.SDESC).ToBe('PRLOCK bit can be cleared and set only once');
+    Expect(CFGBitSettingInfo.WREQ).ToBe(2);
+    Expect(CFGBitSettingInfo.WVALUE).ToBe(2);
     Expect(FPlugin^.GetPluginLastError).ToBe('');
   finally
     FPlugin^.ReleaseCFGBits;

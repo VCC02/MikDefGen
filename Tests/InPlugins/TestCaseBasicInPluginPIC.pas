@@ -73,6 +73,9 @@ begin
   LoadInPlugins(FListOfPlugins);
 
   FPlugin := GetInPluginByIndex(0);
+
+  Expect(FPlugin^.Info.LoadingError).ToBe('');
+  Expect(FPlugin^.GetPluginLastError).ToBe('');
 end;
 
 
