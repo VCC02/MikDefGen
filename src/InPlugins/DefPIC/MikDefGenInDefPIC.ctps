@@ -12,9 +12,9 @@
         <IsVisibleTab Value="True"/>
         <EditorIndex Value="0"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="62"/>
-        <CursorPos X="18" Y="69"/>
-        <UsageCount Value="146"/>
+        <TopLine Value="57"/>
+        <CursorPos X="18" Y="72"/>
+        <UsageCount Value="150"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
@@ -24,16 +24,16 @@
         <WindowIndex Value="-1"/>
         <TopLine Value="-1"/>
         <CursorPos X="-1" Y="-1"/>
-        <UsageCount Value="146"/>
+        <UsageCount Value="150"/>
       </Unit>
       <Unit>
         <Filename Value="..\..\Common\PluginInternals.pas"/>
         <IsPartOfProject Value="True"/>
         <EditorIndex Value="5"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="4"/>
-        <CursorPos X="37" Y="8"/>
-        <UsageCount Value="146"/>
+        <TopLine Value="29"/>
+        <CursorPos X="3" Y="58"/>
+        <UsageCount Value="150"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
@@ -42,16 +42,16 @@
         <EditorIndex Value="-1"/>
         <WindowIndex Value="0"/>
         <CursorPos X="21" Y="12"/>
-        <UsageCount Value="146"/>
+        <UsageCount Value="150"/>
       </Unit>
       <Unit>
         <Filename Value="..\PIC\PICDeviceInfo.pas"/>
         <IsPartOfProject Value="True"/>
         <EditorIndex Value="3"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="69"/>
-        <CursorPos X="67" Y="77"/>
-        <UsageCount Value="146"/>
+        <TopLine Value="29"/>
+        <CursorPos X="38" Y="45"/>
+        <UsageCount Value="150"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
@@ -59,9 +59,9 @@
         <IsPartOfProject Value="True"/>
         <EditorIndex Value="2"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="67"/>
+        <TopLine Value="25"/>
         <CursorPos X="10" Y="42"/>
-        <UsageCount Value="146"/>
+        <UsageCount Value="150"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
@@ -70,7 +70,7 @@
         <EditorIndex Value="4"/>
         <WindowIndex Value="0"/>
         <CursorPos X="17"/>
-        <UsageCount Value="146"/>
+        <UsageCount Value="150"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
@@ -80,7 +80,7 @@
         <WindowIndex Value="0"/>
         <TopLine Value="76"/>
         <CursorPos X="73" Y="86"/>
-        <UsageCount Value="146"/>
+        <UsageCount Value="150"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
@@ -93,19 +93,7 @@
         <UsageCount Value="10"/>
       </Unit>
     </Units>
-    <JumpHistory HistoryIndex="28">
-      <Position>
-        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
-        <Caret Line="641" Column="22" TopLine="623"/>
-      </Position>
-      <Position>
-        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
-        <Caret Line="662" Column="46" TopLine="645"/>
-      </Position>
-      <Position>
-        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
-        <Caret Line="642" Column="20" TopLine="633"/>
-      </Position>
+    <JumpHistory HistoryIndex="29">
       <Position>
         <Filename Value="..\PIC\PICDeviceInfo.pas"/>
         <Caret Line="634" Column="39" TopLine="618"/>
@@ -210,8 +198,20 @@
         <Caret Line="96" Column="25" TopLine="75"/>
       </Position>
       <Position>
+        <Filename Value="MikDefGenInDefPIC.ppr"/>
+        <Caret Line="97" Column="23" TopLine="75"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenInDefPIC.ppr"/>
+        <Caret Line="50" Column="11" TopLine="38"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenInDefPIC.ppr"/>
+        <Caret Line="55" Column="19" TopLine="38"/>
+      </Position>
+      <Position>
         <Filename Value="..\PIC\PICDeviceInfo.pas"/>
-        <Caret Line="73" Column="10" TopLine="56"/>
+        <Caret Line="45" Column="24" TopLine="24"/>
       </Position>
     </JumpHistory>
     <RunParams>
@@ -240,7 +240,7 @@
         <WatchScope Value="wpsLocal"/>
         <WatchKind Value="wpkWrite"/>
         <Source Value="..\PIC\PICDeviceInfo.pas"/>
-        <Line Value="185"/>
+        <Line Value="187"/>
       </Item>
     </BreakPoints>
   </Debugging>

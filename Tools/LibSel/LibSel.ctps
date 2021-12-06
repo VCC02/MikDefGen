@@ -1,0 +1,382 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CONFIG>
+  <ProjectSession>
+    <PathDelim Value="\"/>
+    <Version Value="12"/>
+    <BuildModes Active="Default"/>
+    <Units>
+      <Unit>
+        <Filename Value="LibSel.ppr"/>
+        <FRMtype Value="0"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <CursorPos X="26" Y="11"/>
+        <UsageCount Value="119"/>
+      </Unit>
+      <Unit>
+        <Filename Value="LibSelMainForm.pas"/>
+        <FRMtype Value="200"/>
+        <IsPartOfProject Value="True"/>
+        <ComponentName Value="frmLibSelMain"/>
+        <HasResources Value="True"/>
+        <ResourceBaseClass Value="Form"/>
+        <IsVisibleTab Value="True"/>
+        <EditorIndex Value="0"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="1022"/>
+        <CursorPos X="46" Y="1041"/>
+        <UsageCount Value="119"/>
+        <Loaded Value="True"/>
+        <LoadedDesigner Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="LibSelCatSelForm.pas"/>
+        <FRMtype Value="200"/>
+        <IsPartOfProject Value="True"/>
+        <ComponentName Value="frmLibSelCatSel"/>
+        <HasResources Value="True"/>
+        <ResourceBaseClass Value="Form"/>
+        <EditorIndex Value="1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="101"/>
+        <CursorPos X="77" Y="121"/>
+        <UsageCount Value="102"/>
+        <Loaded Value="True"/>
+        <LoadedDesigner Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="LibSelChkForm.pas"/>
+        <FRMtype Value="200"/>
+        <IsPartOfProject Value="True"/>
+        <ComponentName Value="frmLibSelChk"/>
+        <HasResources Value="True"/>
+        <ResourceBaseClass Value="Form"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="22"/>
+        <CursorPos X="28" Y="42"/>
+        <UsageCount Value="97"/>
+      </Unit>
+      <Unit>
+        <Filename Value="..\..\src\MikDefGenInPlugins.pas"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="38"/>
+        <CursorPos X="11" Y="43"/>
+        <UsageCount Value="84"/>
+      </Unit>
+      <Unit>
+        <Filename Value="..\..\src\Common\PluginUtils.pas"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="33"/>
+        <CursorPos X="3" Y="49"/>
+        <UsageCount Value="83"/>
+      </Unit>
+      <Unit>
+        <Filename Value="C:\codetyphon\typhon\components\pl_VirtualTrees\source\VirtualTrees.pas"/>
+        <FRMtype Value="0"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="12744"/>
+        <CursorPos Y="12760"/>
+        <UsageCount Value="4"/>
+      </Unit>
+      <Unit>
+        <Filename Value="C:\codetyphon\fpcsrc\rtl\objpas\classes\classesh.inc"/>
+        <FRMtype Value="0"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="596"/>
+        <CursorPos X="3" Y="613"/>
+        <UsageCount Value="1"/>
+      </Unit>
+      <Unit>
+        <Filename Value="C:\codetyphon\typhon\lcl\dialogs.pp"/>
+        <FRMtype Value="0"/>
+        <UnitName Value="Dialogs"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="180"/>
+        <CursorPos X="23" Y="193"/>
+        <UsageCount Value="1"/>
+      </Unit>
+      <Unit>
+        <Filename Value="C:\codetyphon\fpcsrc\rtl\inc\sortbase.pp"/>
+        <FRMtype Value="0"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="17"/>
+        <CursorPos X="54" Y="39"/>
+        <UsageCount Value="1"/>
+      </Unit>
+      <Unit>
+        <Filename Value="C:\codetyphon\fpcsrc\rtl\objpas\types.pp"/>
+        <FRMtype Value="0"/>
+        <UnitName Value="Types"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="150"/>
+        <CursorPos X="27" Y="167"/>
+        <UsageCount Value="1"/>
+      </Unit>
+      <Unit>
+        <Filename Value="LibSelDevSelForm.pas"/>
+        <FRMtype Value="200"/>
+        <ComponentName Value="frmLibSelDevSel"/>
+        <ResourceBaseClass Value="Form"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <UsageCount Value="12"/>
+      </Unit>
+      <Unit>
+        <Filename Value="LibSelCatSel.pas"/>
+        <FRMtype Value="200"/>
+        <ComponentName Value="Form1"/>
+        <ResourceBaseClass Value="Form"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <UsageCount Value="12"/>
+      </Unit>
+      <Unit>
+        <Filename Value="C:\codetyphon\typhon\lcl\controls.pp"/>
+        <FRMtype Value="0"/>
+        <UnitName Value="Controls"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="179"/>
+        <CursorPos X="3" Y="196"/>
+        <UsageCount Value="2"/>
+      </Unit>
+      <Unit>
+        <Filename Value="C:\codetyphon\typhon\lcl\lcltype.pp"/>
+        <FRMtype Value="0"/>
+        <UnitName Value="LCLType"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="187"/>
+        <UsageCount Value="3"/>
+      </Unit>
+      <Unit>
+        <Filename Value="C:\codetyphon\typhon\lcl\lclintf.pas"/>
+        <FRMtype Value="0"/>
+        <UnitName Value="LCLIntf"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <UsageCount Value="3"/>
+      </Unit>
+      <Unit>
+        <Filename Value="..\..\src\MikDefGenPluginLoader.pas"/>
+        <FRMtype Value="0"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="74"/>
+        <CursorPos X="11" Y="55"/>
+        <UsageCount Value="5"/>
+      </Unit>
+      <Unit>
+        <Filename Value="..\..\src\MikDefGenInPluginsAPI.pas"/>
+        <FRMtype Value="0"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="84"/>
+        <CursorPos X="15" Y="101"/>
+        <UsageCount Value="9"/>
+      </Unit>
+      <Unit>
+        <Filename Value="C:\codetyphon\typhon\lcl\include\customform.inc"/>
+        <FRMtype Value="0"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="2969"/>
+        <CursorPos Y="2980"/>
+        <UsageCount Value="4"/>
+      </Unit>
+      <Unit>
+        <Filename Value="C:\codetyphon\fpcsrc\packages\fcl-xml\src\xmlread.pp"/>
+        <FRMtype Value="0"/>
+        <UnitName Value="XMLRead"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="54"/>
+        <CursorPos X="11" Y="38"/>
+        <UsageCount Value="6"/>
+      </Unit>
+      <Unit>
+        <Filename Value="C:\codetyphon\fpcsrc\packages\fcl-xml\src\dom.pp"/>
+        <FRMtype Value="0"/>
+        <UnitName Value="DOM"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="207"/>
+        <CursorPos X="52" Y="235"/>
+        <UsageCount Value="6"/>
+      </Unit>
+      <Unit>
+        <Filename Value="C:\codetyphon\typhon\lcl\include\menu.inc"/>
+        <FRMtype Value="0"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="317"/>
+        <CursorPos Y="334"/>
+        <UsageCount Value="9"/>
+      </Unit>
+      <Unit>
+        <Filename Value="C:\codetyphon\typhon\lcl\menus.pp"/>
+        <FRMtype Value="0"/>
+        <UnitName Value="Menus"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="294"/>
+        <CursorPos X="3" Y="147"/>
+        <UsageCount Value="10"/>
+      </Unit>
+    </Units>
+    <JumpHistory HistoryIndex="29">
+      <Position>
+        <Filename Value="LibSelMainForm.pas"/>
+        <Caret Line="1571" Column="49" TopLine="1560"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelMainForm.pas"/>
+        <Caret Line="166" Column="26" TopLine="158"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelMainForm.pas"/>
+        <Caret Line="1324" Column="55" TopLine="1312"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelCatSelForm.pas"/>
+        <Caret Line="113" Column="33" TopLine="99"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelCatSelForm.pas"/>
+        <Caret Line="115" Column="38" TopLine="98"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelCatSelForm.pas"/>
+        <Caret Line="113" Column="30" TopLine="98"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelCatSelForm.pas"/>
+        <Caret Line="115" Column="30" TopLine="100"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelCatSelForm.pas"/>
+        <Caret Line="316" Column="31" TopLine="216"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelCatSelForm.pas"/>
+        <Caret Line="117" Column="36" TopLine="97"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelMainForm.pas"/>
+        <Caret Line="1326" Column="26" TopLine="1306"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelMainForm.pas"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelMainForm.pas"/>
+        <Caret Line="609" Column="32" TopLine="593"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelMainForm.pas"/>
+        <Caret Line="1326" Column="26" TopLine="1304"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelMainForm.pas"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelCatSelForm.pas"/>
+        <Caret Line="90" Column="83" TopLine="79"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelMainForm.pas"/>
+        <Caret Line="612" Column="17" TopLine="590"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelMainForm.pas"/>
+        <Caret Line="213" Column="31" TopLine="198"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelMainForm.pas"/>
+        <Caret Line="593" Column="50" TopLine="589"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelMainForm.pas"/>
+        <Caret Line="612" Column="21" TopLine="602"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelMainForm.pas"/>
+        <Caret Line="1904" Column="42" TopLine="1900"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelMainForm.pas"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelMainForm.pas"/>
+        <Caret Line="101" Column="29" TopLine="74"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelMainForm.pas"/>
+        <Caret Line="128" Column="39" TopLine="112"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelMainForm.pas"/>
+        <Caret Line="213" Column="31" TopLine="195"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelMainForm.pas"/>
+        <Caret Line="591" Column="19" TopLine="589"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelMainForm.pas"/>
+        <Caret Line="1137" Column="18" TopLine="1123"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelMainForm.pas"/>
+        <Caret Line="192" Column="30" TopLine="177"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelMainForm.pas"/>
+        <Caret Line="986" Column="11" TopLine="979"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelMainForm.pas"/>
+        <Caret Line="740" Column="38" TopLine="764"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelMainForm.pas"/>
+        <Caret Line="171" Column="30" TopLine="155"/>
+      </Position>
+    </JumpHistory>
+    <RunParams>
+      <FormatVersion Value="2"/>
+      <Modes ActiveMode=""/>
+    </RunParams>
+  </ProjectSession>
+  <Debugging>
+    <BreakPoints>
+      <Item>
+        <Kind Value="bpkSource"/>
+        <WatchScope Value="wpsLocal"/>
+        <WatchKind Value="wpkWrite"/>
+        <Source Value="C:\codetyphon\typhon\components\pl_VirtualTrees\source\VirtualTrees.pas"/>
+        <Line Value="8533"/>
+      </Item>
+    </BreakPoints>
+    <Watches>
+      <Item>
+        <Expression Value="ListOfLibraries.Strings[i]"/>
+        <DisplayStyle Value="wdfString"/>
+      </Item>
+      <Item>
+        <Expression Value="LibFileNode.NodeValue"/>
+      </Item>
+    </Watches>
+  </Debugging>
+</CONFIG>

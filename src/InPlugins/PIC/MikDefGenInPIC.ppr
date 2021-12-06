@@ -68,7 +68,21 @@ begin
     ReadXMLFile(PICFile, FileName);
   except
     on E: Exception do
-      PluginLastError := E.Message;
+    begin
+      PluginLastError := 'LoadInputFile exception on ReadXMLFile: ' + E.Message + LineEnding + 'FileName: ' + FileName;
+      AddToLog(PluginLastError);
+      raise;
+    end;
+  end;
+
+  try
+    SetArcBitSizeTypeByArcName;
+  except
+    on E: Exception do
+    begin
+      PluginLastError := 'LoadInputFile exception on SetArcBitSize: ' + E.Message + LineEnding + 'FileName: ' + FileName;
+      AddToLog(PluginLastError);
+    end;
   end;
 end;
 

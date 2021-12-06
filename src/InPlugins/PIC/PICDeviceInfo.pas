@@ -42,6 +42,8 @@ function GetArchDefName: string;
 function GetMaxCallStack: Integer; cdecl;
 function GetBadRAM(ABadRAM: Pointer): Integer; cdecl;
 
+procedure SetArcBitSizeTypeByArcName;
+
 
 implementation
 
@@ -924,6 +926,29 @@ begin
     end;
   finally
     Result := SetPointedContentFromString(BADRAMList, ABadRAM, CMaxSharedGeneratedFileContent);
+  end;
+end;
+
+
+procedure SetArcBitSizeTypeByArcName;
+var
+  Name: string;
+begin
+  Name := GetArchDefName;
+  case Name of
+    '16xxxx', '18xxxx', //10F3xx, 12F 16F, 18F
+    '16x5x': //10F2xx, 12F
+       PluginArcBitSizeType := abs8bit;
+
+    '24xxxx', '30xxxx', '33xxxx':
+      PluginArcBitSizeType := abs16bit;
+
+    '32xxxx',   //PIC32 MX, MM, MK, MZ
+    'arm32bit': //PIC32 CM, CX
+      PluginArcBitSizeType := abs32bit;
+
+    else
+      AddToLog('Found unknown architecture name: ' + Name);
   end;
 end;
 
