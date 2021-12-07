@@ -32,17 +32,17 @@ unit MikDefGenOutDef;
 interface
 
 uses
-  Classes, SysUtils, MikDefGenInDefPlugins, MikDefGenInPlugins, PluginUtils;
+  Classes, SysUtils, MikDefGenInDefPlugins, MikDefGenInPlugins, PluginUtils, LibMatrix;
 
 
-procedure GenerateMlk(AStringList: TStringList; AInDefPlugin: PInDefPlugin; AInPlugin: PInPlugin; ADeviceName: string; ACurrentArchitecture: TArcBitSizeType);
+procedure GenerateMlk(AStringList: TStringList; AInDefPlugin: PInDefPlugin; AInPlugin: PInPlugin; ADeviceName, ADeviceNamePrefix: string; ACurrentArchitecture: TArcBitSizeType; ALanguage: TOutputLanguage; var ALibMatrix: TLibMatrixArr);
 
 
 implementation
 
 
 uses
-  PICCFGTypes;
+  PICCFGTypes, IniFiles;
 
 
 procedure GenerateROMSectionAsXML(AStringList: TStringList; AMemoryInfo: string);
@@ -454,7 +454,142 @@ begin
 end;
 
 
-procedure GenerateMlk(AStringList: TStringList; AInDefPlugin: PInDefPlugin; AInPlugin: PInPlugin; ADeviceName: string; ACurrentArchitecture: TArcBitSizeType);
+//returns True if device is found and lists are generated
+function GetListOfLibrariesFromMdgLibFile(AMdgLibFileName, AFullDeviceName: string; AListOfLibNames, AListOfLibAliases, AListOfLibTypes, AListOfLibPackageNames: TStringList): Boolean;
+const
+  CCategoryPrefix = 'Cat.'; //used in project files, to identify categories    ----------- maybe it should be moved to some common file, because it is shared with LibSel tool
+  CLibSet{: Char} = '1';  //----------- maybe it should be moved to some common file, because it is shared with LibSel tool
+var
+  Ini: TMemIniFile;
+  AllLibraries, IniSections: TStringList;
+  LibSel: string; // a.k.a. library usage
+  i: Integer;
+  LibName: string;
+begin
+  Result := False;
+
+  if not FileExists(AMdgLibFileName) then
+  begin
+    AListOfLibNames.Add('File not found:  ' + AMdgLibFileName);
+    AListOfLibAliases.Add('Device: ' +  AFullDeviceName);
+    AListOfLibTypes.Add('');
+    AListOfLibPackageNames.Add('');
+    Exit;
+  end;
+
+  Ini := TMemIniFile.Create(AMdgLibFileName);
+  try
+    AllLibraries := TStringList.Create;
+    try
+      Ini.ReadSection('Libraries', AllLibraries);
+
+      IniSections := TStringList.Create;
+      try
+        Ini.ReadSections(IniSections);
+        for i := IniSections.Count - 1 downto 0 do
+          if Pos(CCategoryPrefix, IniSections.Strings[i]) <> 1 then
+            IniSections.Delete(i); //remove '[Libraries]' and '[LibraryTypes]'
+
+        for i := 0 to IniSections.Count - 1 do
+        begin
+          LibSel := Ini.ReadString(IniSections.Strings[i], AFullDeviceName, '');
+          if LibSel <> '' then
+          begin
+            Result := True;
+            Break;
+          end;
+        end;
+
+        if Result then
+        begin
+          for i := 1 to Length(LibSel) do
+            if LibSel[i] = CLibSet then
+            begin
+              LibName := AllLibraries.Strings[i - 1];
+              AListOfLibNames.Add(LibName);
+              AListOfLibAliases.Add(Ini.ReadString('Libraries', LibName, ''));
+              AListOfLibTypes.Add(Ini.ReadString('LibraryTypes', LibName, ''));
+              AListOfLibPackageNames.Add(Ini.ReadString('LibraryPackageNames', LibName, ''));
+            end;
+        end
+        else  //display some debugging message
+          AListOfLibNames.Add('Categories: ' + LineEnding + IniSections.Text);
+
+      finally
+        IniSections.Free;
+      end;
+    finally
+       AllLibraries.Free;
+    end;
+  finally
+    Ini.Free;
+  end;
+end;
+
+
+procedure GenerateLIBRARIESSectionAsXML(AStringList: TStringList; ADeviceName, ADeviceNamePrefix: string; ACurrentArchitecture: TArcBitSizeType; ALanguage: TOutputLanguage; var ALibMatrix: TLibMatrixArr);
+var
+  FullDeviceName: string;
+  ListOfLibNames, ListOfLibAliases, ListOfALibTypes, ListOfLibPackageNames: TStringList;
+  i: Integer;
+  DeviceFound: Boolean;
+begin
+  FullDeviceName := ADeviceName;
+  if Copy(FullDeviceName, 1, 1) = 'P' then    //PIC or DSPIC
+  begin
+    Delete(FullDeviceName, 1, 1);
+    FullDeviceName := ADeviceNamePrefix + FullDeviceName;
+  end;
+
+  ListOfLibNames := TStringList.Create;
+  ListOfLibAliases := TStringList.Create;
+  ListOfALibTypes := TStringList.Create;
+  ListOfLibPackageNames := TStringList.Create;
+  try
+    AStringList.Add('	<LIBRARIES>');
+
+    DeviceFound := False;
+    for i := 0 to Length(ALibMatrix) - 1 do
+      if (ALibMatrix[i].Language = ALanguage) and (ALibMatrix[i].ArchitectureBitSize = ACurrentArchitecture) then
+        if GetListOfLibrariesFromMdgLibFile(ALibMatrix[i].FileName, FullDeviceName, ListOfLibNames, ListOfLibAliases, ListOfALibTypes, ListOfLibPackageNames) then
+        begin
+          DeviceFound := True;
+          Break;                   //////////////////////////// at least for PIC16, PIC16Enh and PIC18,  this should not stop the loop, because the devices will be found on a wrong list
+        end;
+
+    if DeviceFound then
+    begin
+      for i := 0 to ListOfLibNames.Count - 1 do
+      begin
+        AStringList.Add('		<LIB>');
+        AStringList.Add('			<ALIAS>' + ListOfLibAliases.Strings[i] + '</ALIAS>');
+        AStringList.Add('			<FILE>' + ListOfLibNames.Strings[i] + '</FILE>');
+        AStringList.Add('			<TYPE>' + ListOfALibTypes.Strings[i] + '</TYPE>');
+
+        if ListOfLibPackageNames.Strings[i] <> '' then
+          AStringList.Add('			<PACKAGE_NAME>' + ListOfLibPackageNames.Strings[i] + '</PACKAGE_NAME>');
+
+        AStringList.Add('		</LIB>');
+      end;
+    end
+    else
+    begin
+      AStringList.Add('		<!-- no libraries found for ' + FullDeviceName + ' -->');
+      if ListOfLibAliases.Count > 0 then
+        AStringList.Add('		<!-- ' + ListOfLibAliases.Text + ' -->');
+    end;
+
+    AStringList.Add('	</LIBRARIES>');
+  finally
+    ListOfLibNames.Free;
+    ListOfLibAliases.Free;
+    ListOfALibTypes.Free;
+    ListOfLibPackageNames.Free;
+  end;
+end;
+
+
+procedure GenerateMlk(AStringList: TStringList; AInDefPlugin: PInDefPlugin; AInPlugin: PInPlugin; ADeviceName, ADeviceNamePrefix: string; ACurrentArchitecture: TArcBitSizeType; ALanguage: TOutputLanguage; var ALibMatrix: TLibMatrixArr);
 var
   MemoryInfo: string;
   BadRAM: string;
@@ -572,6 +707,7 @@ begin
       //LIBRARIES
     end;
 
+    GenerateLIBRARIESSectionAsXML(AStringList, ADeviceName, ADeviceNamePrefix, ACurrentArchitecture, ALanguage, ALibMatrix);
     GenerateCFGSectionAsXML(AStringList, AInDefPlugin, ACurrentArchitecture);
     AStringList.Add('</MCU>');
   finally

@@ -69,9 +69,11 @@ begin
 end;
 
 
-procedure DoneFile; cdecl;
+procedure DoneFile(ASaveFile: LongBool); cdecl;
 begin
-  FileContent.SaveToFile(FileName);
+  if ASaveFile then
+    FileContent.SaveToFile(FileName);
+
   FreeAndNil(FileContent);
 end;
 

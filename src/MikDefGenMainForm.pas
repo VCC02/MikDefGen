@@ -34,7 +34,9 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, ComCtrls,
   ExtCtrls,
-  PluginUtils, MikDefGenInDefPlugins, MikDefGenInPlugins, MikDefGenLibraryProcessor;
+  PluginUtils, MikDefGenInDefPlugins, MikDefGenInPlugins, MikDefGenLibraryProcessor,
+  MikDefGenModuleOutPlugins,
+  LibMatrix;
 
 type
 
@@ -51,10 +53,12 @@ type
     btnBrowsePICModuleInPlugin: TButton;
     btnReloadPluginInfo: TButton;
     btnDetectBitSize: TButton;
+    btnBrowseLibMatrix: TButton;
     chkAutoDetectBitSize: TCheckBox;
     chkAskToOverwrite: TCheckBox;
     chkgrpOutputLanguages: TCheckGroup;
     grpManualEntries: TGroupBox;
+    lbePathToLibMatrix: TLabeledEdit;
     lblInWork: TLabel;
     lbl__CONST_FAR_PREFIX0x: TLabel;
     lbe__CONST_FAR_PREFIX: TLabeledEdit;
@@ -80,7 +84,9 @@ type
     SelectDirectoryDialog1: TSelectDirectoryDialog;
     TabSheet1: TTabSheet;
     TabSheet2: TTabSheet;
+    TabSheet3: TTabSheet;
     tmrStartup: TTimer;
+    procedure btnBrowseLibMatrixClick(Sender: TObject);
     procedure btnBrowseOutputDirClick(Sender: TObject);
     procedure btnBrowsePICDefInPluginClick(Sender: TObject);
     procedure btnBrowsePICFileClick(Sender: TObject);
@@ -93,18 +99,23 @@ type
     procedure btnReloadPluginInfoClick(Sender: TObject);
     procedure FormClose(Sender: TObject; var CloseAction: TCloseAction);
     procedure FormCreate(Sender: TObject);
+    procedure FormDestroy(Sender: TObject);
     procedure rdgrpArchBitSizeClick(Sender: TObject);
     procedure tmrStartupTimer(Sender: TObject);
   private
+    FLibMatrix: TLibMatrixArr;
+
     function GetSettingsFilePath: string;
     procedure LoadSettingsFromFile;
     procedure SaveSettingsToFile;
     function GetOutLangCheckedCount: Integer;
     function ResolvePathWithReplacements(APath: string): string;
     procedure UpdateGenericPluginInfo(APluginPath: string; APluginNameLabel: TLabel);
-    procedure GenerateDefinitionsFiles(AInDefPlugin: PInDefPlugin; AInPlugin: PInPlugin; ADeviceName: string; ACurrentArchitecture: TArcBitSizeType);
-    procedure SaveLibrary(AContent: TStringList; AFileName, ADeviceName: string);
+    procedure GenerateDefinitionsFiles(AInDefPlugin: PInDefPlugin; AInPlugin: PInPlugin; ADeviceName, ADeviceNamePrefix: string; ACurrentArchitecture: TArcBitSizeType; ALanguage: TOutputLanguage; var ALibMatrix: TLibMatrixArr);
+    procedure SaveLibrary(APlugin: PModOutPlugin; AFileName, ADeviceName: string);
+    procedure SaveLibraryByLanguage(var OutPlugins: TPModOutPluginWithLangArr; ALanguage: TOutputLanguage; ADeviceName: string);
     procedure GenerateLibraries(var OutPlugins: TPModOutPluginWithLangArr; ADeviceName: string);
+    procedure LoadLibMatrix;
   public
 
   end;
@@ -118,7 +129,7 @@ implementation
 
 uses
   IniFiles,
-  MikDefGenModuleOutPlugins, MikDefGenGenericPluginInfo,
+  MikDefGenGenericPluginInfo,
   MikDefGenOutDef
 
   {$IFDEF OutPreview}       //OutPreview is a project-level definition, available in the "Out Preview" version of the application.
@@ -174,6 +185,7 @@ begin
       chkgrpOutputLanguages.Checked[i] := Ini.ReadBool('Settings', 'OutputLanguage_' + chkgrpOutputLanguages.Items.Strings[i], chkgrpOutputLanguages.Checked[i]);
 
     chkAskToOverwrite.Checked := Ini.ReadBool('Settings', 'AskToOverwrite', chkAskToOverwrite.Checked);
+    lbePathToLibMatrix.Text := Ini.ReadString('Settings', 'LibMatrix', CAppDirReplacement + '\Tools\LibMatrix\LibMatrix.ini');
   finally
     Ini.Free;
   end;
@@ -209,6 +221,7 @@ begin
       Ini.WriteBool('Settings', 'OutputLanguage_' + chkgrpOutputLanguages.Items.Strings[i], chkgrpOutputLanguages.Checked[i]);
 
     Ini.WriteBool('Settings', 'AskToOverwrite', chkAskToOverwrite.Checked);
+    Ini.WriteString('Settings', 'LibMatrix', lbePathToLibMatrix.Text);
 
     Ini.UpdateFile;
   finally
@@ -263,6 +276,13 @@ procedure TfrmMikDefGen.FormCreate(Sender: TObject);
 begin
   tmrStartup.Enabled := True;
   chkgrpOutputLanguages.CheckEnabled[chkgrpOutputLanguages.Items.IndexOf('Json')] := False;
+  SetLength(FLibMatrix, 0);
+end;
+
+
+procedure TfrmMikDefGen.FormDestroy(Sender: TObject);
+begin
+  SetLength(FLibMatrix, 0);
 end;
 
 
@@ -280,6 +300,7 @@ begin
     Caption := 'MikDefGen Preview';
   {$ENDIF}
   LoadSettingsFromFile;
+  LoadLibMatrix;
 end;
 
 
@@ -297,18 +318,22 @@ begin
 end;
 
 
-function GetOutputFileName(ADir, ADeviceName, AExt: string): string;
+function GetOutputFileName(ADir, AMlkDir, ADeviceName, AExt: string): string;
 begin
   Result := ADir;
   if Result > '' then
     if Result[Length(Result)] = PathDelim then
       Delete(Result, Length(Result), 1);
 
-  Result := Result + PathDelim + ADeviceName + AExt;
+  Result := Result + PathDelim + AMlkDir + PathDelim + ADeviceName + AExt;
 end;
 
 
-procedure TfrmMikDefGen.GenerateDefinitionsFiles(AInDefPlugin: PInDefPlugin; AInPlugin: PInPlugin; ADeviceName: string; ACurrentArchitecture: TArcBitSizeType);
+procedure TfrmMikDefGen.GenerateDefinitionsFiles(AInDefPlugin: PInDefPlugin; AInPlugin: PInPlugin; ADeviceName, ADeviceNamePrefix: string; ACurrentArchitecture: TArcBitSizeType; ALanguage: TOutputLanguage; var ALibMatrix: TLibMatrixArr);
+{$IFNDEF OutPreview}
+  const
+    COutDirByLanguage: array[TOutputLanguage] of string = ('def_pas', 'def_bas', 'def_c');
+{$ENDIF}
 var
   Mlk: TStringList;
   {$IFNDEF OutPreview}
@@ -317,13 +342,16 @@ var
 begin
   Mlk := TStringList.Create;
   try
-    GenerateMlk(Mlk, AInDefPlugin, AInPlugin, ADeviceName, ACurrentArchitecture);
+    GenerateMlk(Mlk, AInDefPlugin, AInPlugin, ADeviceName, ADeviceNamePrefix, ACurrentArchitecture, ALanguage, ALibMatrix);
     {$IFDEF OutPreview}
-      PreviewGeneratedMlk(Mlk);
+      PreviewGeneratedMlk(Mlk, ALanguage);
     {$ELSE}
       if chkgrpOutputLanguages.Checked[chkgrpOutputLanguages.Items.IndexOf('Mlk')] then
       begin
-        FileName := GetOutputFileName(lbeOutputDir.Text, ADeviceName, '.mlk');
+        FileName := GetOutputFileName(lbeOutputDir.Text, COutDirByLanguage[ALanguage], ADeviceName, '.mlk');
+
+        if not DirectoryExists(ExtractFileDir(FileName)) then
+          CreateDir(ExtractFileDir(FileName));
 
         if FileExists(FileName) then
           if chkAskToOverwrite.Checked then
@@ -339,72 +367,103 @@ begin
 end;
 
 
-procedure TfrmMikDefGen.SaveLibrary(AContent: TStringList; AFileName, ADeviceName: string);
+procedure TfrmMikDefGen.SaveLibrary(APlugin: PModOutPlugin; AFileName, ADeviceName: string);
 begin
   if FileExists(AFileName) then
     if chkAskToOverwrite.Checked then
       if MessageDlg('File already exists: ' + LineEnding + AFileName + LineEnding + 'Do you want to overwrite it?', mtWarning, mbYesNo, 0) = mrNo then
+      begin
+        APlugin^.DoneFile(False);
         Exit;
+      end;
 
-  AContent.SaveToFile(AFileName);
+  APlugin^.DoneFile(True);
+end;
+
+
+function GetPluginIndexByLanguage(var OutPlugins: TPModOutPluginWithLangArr; ALanguage: TOutputLanguage): Integer;
+var
+  i: Integer;
+begin
+  Result := -1;
+  for i := 0 to Length(OutPlugins) - 1 do
+    if OutPlugins[i].Language = ALanguage then
+    begin
+      Result := i;
+      Exit;
+    end;
+end;
+
+
+procedure TfrmMikDefGen.SaveLibraryByLanguage(var OutPlugins: TPModOutPluginWithLangArr; ALanguage: TOutputLanguage; ADeviceName: string);
+var
+  PluginIndex: Integer;
+begin
+  PluginIndex := GetPluginIndexByLanguage(OutPlugins, ALanguage);
+  if PluginIndex <> -1 then
+    SaveLibrary(OutPlugins[PluginIndex].Plugin, OutPlugins[PluginIndex].FileName, ADeviceName);
 end;
 
 
 //requires refactoring
 procedure TfrmMikDefGen.GenerateLibraries(var OutPlugins: TPModOutPluginWithLangArr; ADeviceName: string);
-var
-  Pas_Result, Bas_Result, C_Result: TStringList;
-  {$IFNDEF OutPreview}
-    FileName: string;
-  {$ENDIF}
+{$IFDEF OutPreview}
+  var
+    Pas_Result, Bas_Result, C_Result: TStringList;
+{$ENDIF}
 begin
   if chkgrpOutputLanguages.Checked[chkgrpOutputLanguages.Items.IndexOf('Pascal')] then
   begin
-    Pas_Result := TStringList.Create;
-    try
-      Pas_Result.Text := GetResultOfOutputPluginFileContentByName('MikDefGenOutPICPas', OutPlugins);
-      {$IFDEF OutPreview}
+    {$IFDEF OutPreview}
+      Pas_Result := TStringList.Create;
+      try
+        Pas_Result.Text := GetResultOfOutputPluginFileContentByName('MikDefGenOutPICPas', OutPlugins);
         PreviewGeneratedPas(Pas_Result);
-      {$ELSE}
-        FileName := GetOutputFileName(lbeOutputDir.Text, ADeviceName, '.mpas');
-        SaveLibrary(Pas_Result, FileName, ADeviceName);
-      {$ENDIF}
-    finally
-      Pas_Result.Free;
-    end;
+      finally
+        Pas_Result.Free;
+      end;
+    {$ELSE}
+       SaveLibraryByLanguage(OutPlugins, olPas, ADeviceName);
+    {$ENDIF}
   end;
 
   if chkgrpOutputLanguages.Checked[chkgrpOutputLanguages.Items.IndexOf('Basic')] then
   begin
-    Bas_Result := TStringList.Create;
-    try
-      Bas_Result.Text := GetResultOfOutputPluginFileContentByName('MikDefGenOutPICBas', OutPlugins);
-      {$IFDEF OutPreview}
+    {$IFDEF OutPreview}
+      Bas_Result := TStringList.Create;
+      try
+        Bas_Result.Text := GetResultOfOutputPluginFileContentByName('MikDefGenOutPICBas', OutPlugins);
         PreviewGeneratedBas(Bas_Result);
-      {$ELSE}
-        FileName := GetOutputFileName(lbeOutputDir.Text, ADeviceName, '.mbas');
-        SaveLibrary(Bas_Result, FileName, ADeviceName);
-      {$ENDIF}
-    finally
-      Pas_Result.Free;
-    end;
+      finally
+        Pas_Result.Free;
+      end;
+    {$ELSE}
+      SaveLibraryByLanguage(OutPlugins, olBas, ADeviceName);
+    {$ENDIF}
   end;
 
   if chkgrpOutputLanguages.Checked[chkgrpOutputLanguages.Items.IndexOf('C')] then
   begin
-    C_Result := TStringList.Create;
-    try
-      C_Result.Text := GetResultOfOutputPluginFileContentByName('MikDefGenOutPICC', OutPlugins);
-      {$IFDEF OutPreview}
+    {$IFDEF OutPreview}
+      C_Result := TStringList.Create;
+      try
+        C_Result.Text := GetResultOfOutputPluginFileContentByName('MikDefGenOutPICC', OutPlugins);
         PreviewGeneratedC(C_Result);
-      {$ELSE}
-        FileName := GetOutputFileName(lbeOutputDir.Text, ADeviceName, '.c');
-        SaveLibrary(C_Result, FileName, ADeviceName);
-      {$ENDIF}
-    finally
-      C_Result.Free;
-    end;
+      finally
+        C_Result.Free;
+      end;
+    {$ELSE}
+      SaveLibraryByLanguage(OutPlugins, olC, ADeviceName);
+    {$ENDIF}
   end;
+end;
+
+
+procedure ExtractPICDeviceName(AFullDeviceName: string; out AShortDeviceName, APrefix: string);
+begin
+  AShortDeviceName := Copy(AFullDeviceName, Pos('PIC', AFullDeviceName) + 3, MaxInt);
+  APrefix := Copy(AFullDeviceName, 1, Length(AFullDeviceName) - Length(AShortDeviceName));
+  AShortDeviceName := 'P' + AShortDeviceName;
 end;
 
 
@@ -419,7 +478,7 @@ var
 
   CurrentArchitecture: TArcBitSizeType;
   i: Integer;
-  OutDir, DeviceName, DestFile: string;
+  OutDir, DeviceName, DeviceNamePrefix, DestFile: string;
   GenLib: string;
   ErrorsFound: Boolean;
 begin
@@ -511,52 +570,57 @@ begin
           LoadModOutPlugins(ListOfModOutPlugins);
           try
             SetLength(OutPlugins, ListOfModOutPlugins.Count);
-            for i := 0 to Length(OutPlugins) - 1 do
-            begin
-              OutPlugins[i].Plugin := GetModOutPluginByIndex(i);
-
-              if not OutPlugins[i].Plugin^.Info.Initialized then
-              begin
-                ErrorsFound := True;
-                Exit;
-              end;
-
-              OutPlugins[i].Language := OutPlugins[i].Plugin^.GetPluginOutputLanguage;
-            end;
-
-            OutDir := ResolvePathWithReplacements(lbeOutputDir.Text);
-            if OutDir[Length(OutDir)] <> PathDelim then
-              OutDir := OutDir + PathDelim;
-
-            DeviceName := InPlugin^.GetDeviceName;
-            DeviceName := 'P' + Copy(DeviceName, Pos('PIC', DeviceName) + 3, MaxInt);
-
             try
               for i := 0 to Length(OutPlugins) - 1 do
               begin
-                DestFile := OutDir + DeviceName + COutFileExtByLanguage[OutPlugins[i].Language];
-                memLog.Lines.Add('DestFile: ' + DestFile);
-                OutPlugins[i].Plugin^.InitFile(DestFile);
+                OutPlugins[i].Plugin := GetModOutPluginByIndex(i);
+
+                if not OutPlugins[i].Plugin^.Info.Initialized then
+                begin
+                  ErrorsFound := True;
+                  Exit;
+                end;
+
+                OutPlugins[i].Language := OutPlugins[i].Plugin^.GetPluginOutputLanguage;
               end;
-            except
-              on E: Exception do
-              begin
-                ErrorsFound := True;
-                memLog.Lines.Add('Exception on InitFile for plugin: "' + OutPlugins[i].Plugin^.Info.LibPath + '"' + E.Message);
+
+              OutDir := ResolvePathWithReplacements(lbeOutputDir.Text);
+              if OutDir[Length(OutDir)] <> PathDelim then
+                OutDir := OutDir + PathDelim;
+
+              ExtractPICDeviceName(InPlugin^.GetDeviceName, DeviceName, DeviceNamePrefix);
+
+              try
+                for i := 0 to Length(OutPlugins) - 1 do
+                begin
+                  DestFile := OutDir + DeviceName + COutFileExtByLanguage[OutPlugins[i].Language];
+                  memLog.Lines.Add('DestFile: ' + DestFile);
+                  OutPlugins[i].FileName := DestFile;
+                  OutPlugins[i].Plugin^.InitFile(DestFile);
+                end;
+              except
+                on E: Exception do
+                begin
+                  ErrorsFound := True;
+                  memLog.Lines.Add('Exception on InitFile for plugin: "' + OutPlugins[i].Plugin^.Info.LibPath + '"' + E.Message);
+                end;
               end;
+
+              GenLib := GenerateLibrary(InPlugin,
+                                        OutPlugins,
+                                        lbe__CONST_FAR_PREFIX.Text,
+                                        CurrentArchitecture);
+
+              GenerateLibraries(OutPlugins, DeviceName);
+
+              for i := 0 to Length(OutPlugins) - 1 do
+                GenerateDefinitionsFiles(InDefPlugin, InPlugin, DeviceName, DeviceNamePrefix, CurrentArchitecture, OutPlugins[i].Language, FLibMatrix);
+            finally
+              SetLength(OutPlugins, 0);
             end;
-
-            GenLib := GenerateLibrary(InPlugin,
-                                      OutPlugins,
-                                      lbe__CONST_FAR_PREFIX.Text,
-                                      CurrentArchitecture);
-
-            GenerateLibraries(OutPlugins, DeviceName);
           finally
             UnloadModOutPlugins;
           end;
-
-          GenerateDefinitionsFiles(InDefPlugin, InPlugin, DeviceName, CurrentArchitecture);
         finally
           InPlugin^.UnloadInputFile;
           InDefPlugin^.UnloadInputFile;
@@ -681,6 +745,23 @@ begin
 end;
 
 
+procedure TfrmMikDefGen.btnBrowseLibMatrixClick(Sender: TObject);
+var
+  SelDirDlg: TSelectDirectoryDialog;
+begin
+  SelDirDlg := TSelectDirectoryDialog.Create(nil);
+  try
+    SelDirDlg.InitialDir := lbePathToLibMatrix.Text;
+    if not SelDirDlg.Execute then
+      Exit;
+
+    lbePathToLibMatrix.Text := SelDirDlg.FileName;
+  finally
+    SelDirDlg.Free;
+  end;
+end;
+
+
 procedure TfrmMikDefGen.btnBrowsePICDefInPluginClick(Sender: TObject);
 begin
   if not OpenDialog2.Execute then
@@ -690,6 +771,20 @@ begin
   UpdateGenericPluginInfo(lbePICDefInPlugin.Text, lblPICDefInPluginName);
 end;
 
+
+procedure TfrmMikDefGen.LoadLibMatrix;
+var
+  PathToLibMatrix: string;
+  i: Integer;
+begin
+  PathToLibMatrix := ResolvePathWithReplacements(lbePathToLibMatrix.Text);
+  LoadLibMatrixFromFile(PathToLibMatrix, FLibMatrix);
+
+  //restore full paths, to be used by mlk generator
+  PathToLibMatrix := ExtractFilePath(PathToLibMatrix);
+  for i := 0 to Length(FLibMatrix) - 1 do
+    FLibMatrix[i].FileName := PathToLibMatrix + FLibMatrix[i].FileName;
+end;
 
 end.
 

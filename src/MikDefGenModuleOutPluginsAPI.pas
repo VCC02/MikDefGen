@@ -43,7 +43,7 @@ type
   TModOut_GetPluginOutputLanguage_Proc = function: Byte; cdecl;
 
   TModOut_InitFile_Proc = procedure(AFileName: Pointer); cdecl;
-  TModOut_DoneFile_Proc = procedure; cdecl;
+  TModOut_DoneFile_Proc = procedure(ASaveFile: LongBool); cdecl;
   TModOut_GetFileContent_Proc = function(AFileContent: Pointer): Integer; cdecl;
   TIn_GetArcBitSizeType_Proc = function: Byte; cdecl;
   TIn_SetArcBitSizeType_Proc = procedure(AArcBitSizeType: Byte); cdecl;
@@ -95,7 +95,7 @@ type
     function GetPluginOutputLanguage: TOutputLanguage;
 
     procedure InitFile(AFileName: string);
-    procedure DoneFile;
+    procedure DoneFile(ASaveFile: LongBool);
     function GetFileContent: string;
     function GetArcBitSizeType: TArcBitSizeType;
     procedure SetArcBitSizeType(AArcBitSizeType: TArcBitSizeType);
@@ -174,10 +174,10 @@ begin
 end;
 
 
-procedure TModOutPlugin.DoneFile;
+procedure TModOutPlugin.DoneFile(ASaveFile: LongBool);
 begin
   RaiseExceptionOnUnassignedProc(Pointer(LibProcs.DoneFileProc), 'DoneFileProc');
-  LibProcs.DoneFileProc();
+  LibProcs.DoneFileProc(ASaveFile);
 end;
 
 

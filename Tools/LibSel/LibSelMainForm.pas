@@ -161,6 +161,8 @@ type
     FLibraries: TStringList;
     FLibraryAliases: TStringList; //LibFile=Alias  - not sorted
     FLibraryTypes: TStringList;   //LibFile=Type   - not sorted
+    FLibraryPackageNames: TStringList;  //used on official libraries, which come installed as packages. e.g. "Memory manager dlmalloc" in mikroC
+
     FDevices: TDeviceRecArr;
     FDeviceCategories: TStringList;
 
@@ -242,7 +244,7 @@ const
   CPICExt = '.' + CPICPrefix;
   CLibFilterExtensions: array[0..4] of string = ('.mcl', '.emcl', '.mpas', '.mbas', '.c');
   CNoLibStr{: Char} = '_';
-  CLibSet{: Char} = '1';
+  CLibSet{: Char} = '1';    //shared with MikDefGen
   CAppDirReplacement = '$AppDir$';
   CCategoryPrefix = 'Cat.'; //used in project files, to identify categories
   CProjectExt = '.mdglib';
@@ -273,7 +275,7 @@ begin
 end;
 
 
-procedure GetListOfLibrariesFromMlkFile(AMlkFileName: string; AListOfLibraries: TStringList; AListOfAliases: TStringList = nil; AListOfLibTypes: TStringList = nil);
+procedure GetListOfLibrariesFromMlkFile(AMlkFileName: string; AListOfLibraries: TStringList; AListOfAliases: TStringList = nil; AListOfLibTypes: TStringList = nil; AListOfLibPackageNames: TStringList = nil);
 var
   MCUNode, LibrariesNode, LibFileNode: TDOMNode;
   MlkFile: TXMLDocument;
@@ -296,20 +298,35 @@ begin
           begin
             LibFileNode := LibrariesNode.ChildNodes.Item[i].FindNode('FILE');
             if LibFileNode <> nil then
-              AListOfLibraries.Add(string(LibFileNode.FirstChild.NodeValue));  //the actual value is in a hidden child node
+              AListOfLibraries.Add(string(LibFileNode.FirstChild.NodeValue))  //the actual value is in a hidden child node
+            else
+              AListOfLibraries.Add('Unknown_Lib_' + IntToStr(i));
 
             if AListOfAliases <> nil then
             begin
               LibFileNode := LibrariesNode.ChildNodes.Item[i].FindNode('ALIAS');
               if LibFileNode <> nil then
-                AListOfAliases.Add(string(LibFileNode.FirstChild.NodeValue));  //the actual value is in a hidden child node
+                AListOfAliases.Add(string(LibFileNode.FirstChild.NodeValue))  //the actual value is in a hidden child node
+              else
+                AListOfAliases.Add('');
             end;
 
             if AListOfLibTypes <> nil then
             begin
               LibFileNode := LibrariesNode.ChildNodes.Item[i].FindNode('TYPE');
               if LibFileNode <> nil then
-                AListOfLibTypes.Add(string(LibFileNode.FirstChild.NodeValue));  //the actual value is in a hidden child node
+                AListOfLibTypes.Add(string(LibFileNode.FirstChild.NodeValue))  //the actual value is in a hidden child node
+              else
+                AListOfLibTypes.Add('');
+            end;
+
+            if AListOfLibPackageNames <> nil then
+            begin
+              LibFileNode := LibrariesNode.ChildNodes.Item[i].FindNode('PACKAGE_NAME');
+              if LibFileNode <> nil then
+                AListOfLibPackageNames.Add(string(LibFileNode.FirstChild.NodeValue))  //the actual value is in a hidden child node
+              else
+                AListOfLibPackageNames.Add('');
             end;
           end;
     finally
@@ -329,7 +346,8 @@ procedure TfrmLibSelMain.FormCreate(Sender: TObject);
 begin
   FLibraries := TStringList.Create;
   FLibraryAliases := TStringList.Create;
-  FLibraryTypes:= TStringList.Create;
+  FLibraryTypes := TStringList.Create;
+  FLibraryPackageNames := TStringList.Create;
 
   FDeviceCategories := TStringList.Create;
   SetLength(FDevices, 0);
@@ -346,6 +364,7 @@ begin
   FLibraries.Free;
   FLibraryAliases.Free;
   FLibraryTypes.Free;
+  FLibraryPackageNames.Free;
 
   SetLength(FDevices, 0);
   try
@@ -688,6 +707,7 @@ begin
       begin
         FLibraryAliases.Add(NewLibraries.Strings[i] + '='); //add empty key
         FLibraryTypes.Add(NewLibraries.Strings[i] + '='); //add empty key
+        FLibraryPackageNames.Add(NewLibraries.Strings[i] + '='); //add empty key
       end;
     finally
       NewLibraries.Free;
@@ -887,6 +907,7 @@ begin
   FLibraries.Clear;
   FLibraryAliases.Clear;
   FLibraryTypes.Clear;
+  FLibraryPackageNames.Clear;
 
   vstDevices.TreeOptions.PaintOptions := vstDevices.TreeOptions.PaintOptions + [toShowBackground];
   vstLibraries.TreeOptions.PaintOptions := vstLibraries.TreeOptions.PaintOptions + [toShowBackground];
@@ -919,6 +940,7 @@ begin
     begin
       FLibraryAliases.Add(FLibraries.Strings[i] + '=' + Ini.ReadString('Libraries', FLibraries.Strings[i], ''));
       FLibraryTypes.Add(FLibraries.Strings[i] + '=' + Ini.ReadString('LibraryTypes', FLibraries.Strings[i], ''));
+      FLibraryPackageNames.Add(FLibraries.Strings[i] + '=' + Ini.ReadString('LibraryPackageNames', FLibraries.Strings[i], ''));
     end;
 
     vstLibraries.RootNodeCount := FLibraries.Count;
@@ -1004,6 +1026,12 @@ begin
       Content.Add(FLibraries.Strings[i] + '=' + FLibraryTypes.Values[FLibraries.Strings[i]]);
 
     Content.Add('');
+    Content.Add('[LibraryPackageNames]');
+
+    for i := 0 to FLibraries.Count - 1 do
+      Content.Add(FLibraries.Strings[i] + '=' + FLibraryPackageNames.Values[FLibraries.Strings[i]]);
+
+    Content.Add('');
 
     DevicesAsSections(Sections);
     try
@@ -1051,6 +1079,7 @@ begin
   SaveDialog := TSaveDialog.Create(nil);
   try
     SaveDialog.Filter := CProjectFileFilter;
+    SaveDialog.InitialDir := FProjectInitDir;
     if not SaveDialog.Execute then
     begin
       Result := False;
@@ -1261,12 +1290,13 @@ end;
 
 procedure TfrmLibSelMain.RemoveLibrary(AIndex: Integer);
 var
-  i, AliasIndex, TypeIndex: Integer;
+  i, AliasIndex, TypeIndex, PackageNameIndex: Integer;
 begin
   vstDevices.BeginUpdate;
   try
     AliasIndex := FLibraryAliases.IndexOfName(FLibraries.Strings[AIndex]);
     TypeIndex := FLibraryTypes.IndexOfName(FLibraries.Strings[AIndex]);  //should be the same as AliasIndex
+    PackageNameIndex := FLibraryPackageNames.IndexOfName(FLibraries.Strings[AIndex]);  //should be the same as AliasIndex
 
     FLibraries.Delete(AIndex);
     for i := 0 to Length(FDevices) - 1 do
@@ -1274,6 +1304,7 @@ begin
 
     FLibraryAliases.Delete(AliasIndex);
     FLibraryTypes.Delete(TypeIndex);
+    FLibraryPackageNames.Delete(PackageNameIndex);
 
     vstDevices.Header.Columns.Delete(AIndex + FFixedColCount);
   finally
@@ -1348,7 +1379,7 @@ procedure TfrmLibSelMain.SetLibrariesAdditionalInfoFromMlkFiles(AMlkDir: string;
 var
   Node: PVirtualNode;
   MlkFileName: string;
-  ListOfLibraries, ListOfAliases, ListOfLibTypes: TStringList;
+  ListOfLibraries, ListOfAliases, ListOfLibTypes, ListOfLibPackageNames: TStringList;
   LibIndex: Integer;
   CurrentLibName: string;
   ListOfMlkFiles: TStringList;
@@ -1376,8 +1407,9 @@ begin
               ListOfLibraries := TStringList.Create;
               ListOfAliases := TStringList.Create;
               ListOfLibTypes := TStringList.Create;
+              ListOfLibPackageNames := TStringList.Create;
               try
-                GetListOfLibrariesFromMlkFile(MlkFileName, ListOfLibraries, ListOfAliases, ListOfLibTypes);
+                GetListOfLibrariesFromMlkFile(MlkFileName, ListOfLibraries, ListOfAliases, ListOfLibTypes, ListOfLibPackageNames);
                 CurrentLibName := FLibraries[Node^.Index];
                 LibIndex := ListOfLibraries.IndexOf(CurrentLibName);
 
@@ -1385,11 +1417,13 @@ begin
                 begin
                   FLibraryAliases.Values[CurrentLibName] := ListOfAliases.Strings[LibIndex]; //FLibraryAliases is not sorted, so it uses keys
                   FLibraryTypes.Values[CurrentLibName] := ListOfLibTypes.Strings[LibIndex];  //FLibraryTypes is not sorted, so it uses keys
+                  FLibraryPackageNames.Values[CurrentLibName] := ListOfLibPackageNames.Strings[LibIndex];  //FLibraryPackageNames is not sorted, so it uses keys
                 end;
               finally
                 ListOfLibraries.Free;
                 ListOfAliases.Free;
                 ListOfLibTypes.Free;
+                ListOfLibPackageNames.Free;
               end;
             end;
           end;
@@ -1634,6 +1668,12 @@ begin
       begin
         CurrentLibName := FLibraries[Node^.Index];  //this can be cached in before paint
         CellText := FLibraryTypes.Values[CurrentLibName];
+      end;
+
+      3:
+      begin
+        CurrentLibName := FLibraries[Node^.Index];  //this can be cached in before paint
+        CellText := FLibraryPackageNames.Values[CurrentLibName];
       end;
     end;
 

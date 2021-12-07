@@ -470,6 +470,12 @@ object frmLibSelMain: TfrmLibSelMain
         Position = 2
         Text = 'Type'
         Width = 100
+      end    
+      item
+        MinWidth = 200
+        Position = 3
+        Text = 'Package Name'
+        Width = 200
       end>
     Header.DefaultHeight = 21
     Header.Height = 21

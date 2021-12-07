@@ -34,7 +34,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ComCtrls,
   SynHighlighterPas, SynHighlighterVB, SynHighlighterCpp, SynHighlighterXML,
-  SynEdit;
+  SynEdit, PluginUtils;
 
 type
 
@@ -45,15 +45,19 @@ type
     SynCppSyn1: TSynCppSyn;
     synedtGeneratedBas: TSynEdit;
     synedtGeneratedC: TSynEdit;
-    synedtGeneratedMlk: TSynEdit;
+    synedtGeneratedMlkPas: TSynEdit;
+    synedtGeneratedMlkBas: TSynEdit;
+    synedtGeneratedMlkC: TSynEdit;
     synedtGeneratedPas: TSynEdit;
     SynPasSyn1: TSynPasSyn;
     SynVBSyn1: TSynVBSyn;
     SynXMLSyn1: TSynXMLSyn;
+    tsMlkBas: TTabSheet;
+    tsMlkC: TTabSheet;
     tsMpas: TTabSheet;
     tsMBas: TTabSheet;
     tsC: TTabSheet;
-    tsMlk: TTabSheet;
+    tsMlkPas: TTabSheet;
   private
 
   public
@@ -66,7 +70,7 @@ var
 procedure PreviewGeneratedPas(AStringList: TStringList);
 procedure PreviewGeneratedBas(AStringList: TStringList);
 procedure PreviewGeneratedC(AStringList: TStringList);
-procedure PreviewGeneratedMlk(AStringList: TStringList);
+procedure PreviewGeneratedMlk(AStringList: TStringList; ALanguage: TOutputLanguage);
 
 
 implementation
@@ -111,9 +115,20 @@ begin
 end;
 
 
-procedure PreviewGeneratedMlk(AStringList: TStringList);
+procedure PreviewGeneratedMlk(AStringList: TStringList; ALanguage: TOutputLanguage);
+{const
+  CMlkSynEdits: array[TOutputLanguage] of ^TSynEdit =
+    (@frmMikDefGenOutPreview.synedtGeneratedMlkPas,
+     @frmMikDefGenOutPreview.synedtGeneratedMlkBas,
+     @frmMikDefGenOutPreview.synedtGeneratedMlkC); }
+var
+  CMlkSynEdits: array[TOutputLanguage] of ^TSynEdit;
 begin
-  PreviewContent(AStringList, frmMikDefGenOutPreview.synedtGeneratedMlk);
+  CMlkSynEdits[olPas] := @frmMikDefGenOutPreview.synedtGeneratedMlkPas;
+  CMlkSynEdits[olBas] := @frmMikDefGenOutPreview.synedtGeneratedMlkBas;
+  CMlkSynEdits[olC] := @frmMikDefGenOutPreview.synedtGeneratedMlkC;
+
+  PreviewContent(AStringList, CMlkSynEdits[ALanguage]^);
   frmMikDefGenOutPreview.Show;
 end;
 

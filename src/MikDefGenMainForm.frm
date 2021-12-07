@@ -10,6 +10,7 @@ object frmMikDefGen: TfrmMikDefGen
   Constraints.MinWidth = 764
   OnClose = FormClose
   OnCreate = FormCreate
+  OnDestroy = FormDestroy
   LCLVersion = '7.5'
   object PageControl1: TPageControl
     Left = 0
@@ -402,6 +403,36 @@ object frmMikDefGen: TfrmMikDefGen
         Top = 0
         Width = 385
         Caption = 'The $AppDir$ string is automatically replaced with the exe directory path.'
+      end
+    end
+    object TabSheet3: TTabSheet
+      Caption = 'Device libraries'
+      ClientHeight = 372
+      ClientWidth = 752
+      object lbePathToLibMatrix: TLabeledEdit
+        Left = 0
+        Height = 23
+        Hint = 'Ini file with .mdglib filenames.'#13#10'The .mdglib files are expected to be in the same directory.'
+        Top = 32
+        Width = 704
+        Anchors = [akTop, akLeft, akRight]
+        EditLabel.Height = 15
+        EditLabel.Width = 704
+        EditLabel.Caption = 'Library matrix'
+        ParentShowHint = False
+        ShowHint = True
+        TabOrder = 0
+      end
+      object btnBrowseLibMatrix: TButton
+        Left = 712
+        Height = 23
+        Top = 32
+        Width = 32
+        Anchors = [akTop, akRight]
+        Caption = '...'
+        OnClick = btnBrowseLibMatrixClick
+        ParentShowHint = False
+        TabOrder = 1
       end
     end
   end

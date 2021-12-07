@@ -41,7 +41,7 @@ uses
   MikDefGenModuleOutPlugins, MikDefGenConsts, PICSFRTypes, PICCFGTypes,
   MikDefGenInPluginsAPI, MikDefGenModuleOutPluginsAPI,
   MikDefGenLibraryProcessor, MikDefGenGenericPluginInfo, MikDefGenInDefPlugins,
-  MikDefGenInDefPluginsAPI, MikDefGenOutDef;
+  MikDefGenInDefPluginsAPI, MikDefGenOutDef, LibMatrix;
 
 {$R *.res}
 

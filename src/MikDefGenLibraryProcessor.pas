@@ -38,6 +38,7 @@ uses
 type
   TPModOutPluginWithLang = record
     Plugin: PModOutPlugin;
+    FileName: string;
     Language: TOutputLanguage;
   end;
 
