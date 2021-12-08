@@ -708,18 +708,22 @@ object frmLibSelMain: TfrmLibSelMain
       Caption = 'File'
       object MenuItemNewFile: TMenuItem
         Caption = 'New...'
+        ShortCut = 16462
         OnClick = MenuItemNewFileClick
       end
       object MenuItemOpenFile: TMenuItem
         Caption = 'Open...'
+        ShortCut = 16463
         OnClick = MenuItemOpenFileClick
       end
       object MenuItemSave: TMenuItem
         Caption = 'Save'
+        ShortCut = 16467
         OnClick = MenuItemSaveClick
       end
       object MenuItemSaveAs: TMenuItem
         Caption = 'Save As...'
+        ShortCut = 49235
         OnClick = MenuItemSaveAsClick
       end
       object N2: TMenuItem
@@ -727,6 +731,7 @@ object frmLibSelMain: TfrmLibSelMain
       end
       object MenuItemExit: TMenuItem
         Caption = 'Exit'
+        ShortCut = 16465
         OnClick = MenuItemExitClick
       end
     end

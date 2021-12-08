@@ -554,7 +554,7 @@ begin
         if GetListOfLibrariesFromMdgLibFile(ALibMatrix[i].FileName, FullDeviceName, ListOfLibNames, ListOfLibAliases, ListOfALibTypes, ListOfLibPackageNames) then
         begin
           DeviceFound := True;
-          Break;                   //////////////////////////// at least for PIC16, PIC16Enh and PIC18,  this should not stop the loop, because the devices will be found on a wrong list
+          Break;       //It is expected that a device will not be found in two mdglib files, of the same language and bitsize. For 8-bit PICs, it is better to have all devices in a single .mdglib file.
         end;
 
     if DeviceFound then

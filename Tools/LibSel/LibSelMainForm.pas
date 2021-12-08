@@ -395,6 +395,7 @@ begin
     FDevicesInitDir := Ini.ReadString('Settings', 'DevicesInitDir', '');
     FLibrariesInitDir := Ini.ReadString('Settings', 'LibrariesInitDir', '');
     FMlkInitDir := Ini.ReadString('Settings', 'MlkInitDir', '');
+    FProjectInitDir := Ini.ReadString('Settings', 'ProjectInitDir', '');
     lbeSourcesBaseDir.Text := Ini.ReadString('Settings', 'SourceFilesBaseDir', lbeSourcesBaseDir.Text); //can be path to MBPLABX
     chkDisplayLibraryAliasesAndTypes.Checked := Ini.ReadBool('Settings', 'DisplayLibraryAliasesAndTypes', chkDisplayLibraryAliasesAndTypes.Checked);
 
@@ -421,6 +422,7 @@ begin
     Ini.WriteString('Settings', 'DevicesInitDir', FDevicesInitDir);
     Ini.WriteString('Settings', 'LibrariesInitDir', FLibrariesInitDir);
     Ini.WriteString('Settings', 'MlkInitDir', FMlkInitDir);
+    Ini.WriteString('Settings', 'ProjectInitDir', FProjectInitDir);
     Ini.WriteString('Settings', 'SourceFilesBaseDir', lbeSourcesBaseDir.Text);
     Ini.WriteBool('Settings', 'DisplayLibraryAliasesAndTypes', chkDisplayLibraryAliasesAndTypes.Checked);
 
