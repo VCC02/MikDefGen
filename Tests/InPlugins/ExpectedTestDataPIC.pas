@@ -114,7 +114,9 @@ const
                            '__FLASH_max_addr=0x10000' + LineEnding +
                            '__EXTFLASH_min_addr=' + LineEnding +
                            '__EXTFLASH_max_addr=' + LineEnding +
-                           'RAM_max_addr=0x1000' + LineEnding;
+                           'RAM_max_addr=0x1000' + LineEnding +
+                           'EEPROM_min_addr=0xF000' + LineEnding +
+                           'EEPROM_max_addr=0xF0FF' + LineEnding;
 
 function ExpectedGetListOfInterrupts: string;
 function ExpectedGetListOfAlternateInterrupts: string;

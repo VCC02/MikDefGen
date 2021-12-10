@@ -89,7 +89,9 @@ const
                            'lowerbootaliaslastpage_max_addr=0x1FC13FFF' + LineEnding +
                            'FlashEraseSize=0x4000' + LineEnding +
                            'FlashWriteLatchSize=0x0800' + LineEnding +
-                           'RAM_max_addr=0x80000' + LineEnding;
+                           'RAM_max_addr=0x80000' + LineEnding +
+                           'EEPROM_min_addr=0x4003E000' + LineEnding +
+                           'EEPROM_max_addr=0x4003E1FF' + LineEnding;
 
 function ExpectedGetListOfInterrupts: string;
 function ExpectedGetListOfAlternateInterrupts: string;

@@ -67,7 +67,7 @@ var
   CPluginPath: string;
 begin
   FListOfPlugins := TStringList.Create;
-  CPluginPath := 'D:\Projects\MikDefGen\bin\InPlugins\MikDefGenInPIC.dll';
+  CPluginPath := ExtractFilePath(ParamStr(0)) + '..' + PathDelim + '..' + PathDelim + 'bin' + PathDelim + 'InPlugins' + PathDelim + 'MikDefGenInPIC.dll';
 
   FListOfPlugins.Add(CPluginPath);
   LoadInPlugins(FListOfPlugins);

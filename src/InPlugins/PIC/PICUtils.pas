@@ -46,6 +46,7 @@ function GetDataSpaceNode: TDOMNode;
 function GetSFRDataSectorNodeContainer(ADataSpaceNode: TDOMNode = nil): TDOMNode;
 function GetCodeSectorNode: TDOMNode;
 function GetConfigSectorNode: TDOMNode;
+function GetEEPROMDataSectorNode: TDOMNode;
 
 
 implementation
@@ -194,6 +195,28 @@ begin
 end;
 
 
+function GetEEPROMDataNodeFromNodeList(AProgramSpaceNodeList: TDOMNodeList): TDOMNode;
+var
+  i: Integer;
+  ProgramSpaceNode: TDOMNode;
+  RegionID: string;
+begin
+  Result := nil;
+  for i := AProgramSpaceNodeList.Count - 1 downto 0 do
+  begin
+    ProgramSpaceNode := AProgramSpaceNodeList.Item[i];
+    RegionID := GetPotentialNodeValue(ProgramSpaceNode.Attributes.GetNamedItem('edc:regionid'), '');
+
+    if (ProgramSpaceNode.NodeName = 'edc:EEDataSector') and
+       (RegionID = 'eedata') then
+    begin
+      Result := ProgramSpaceNode;
+      Break; //can break, because it goes bottom-top. The highest value is expected first.
+    end
+  end; //for
+end;
+
+
 function GetProgramSubspaceNodeList(AProgramSpaceNodeList: TDOMNodeList): TDOMNodeList;
 var
   ProgramSpaceNode: TDOMNode;
@@ -263,6 +286,35 @@ begin
     end;
 
     Result := GetCodeSectorNodeFromNodeList(ProgramSpaceNodeList);
+  end;
+end;
+
+
+function GetEEPROMDataSectorNode: TDOMNode;
+var
+  ProgramSpaceNodeList: TDOMNodeList;
+begin
+  ProgramSpaceNodeList := PICFile.GetElementsByTagName('edc:ProgramSpace');
+
+  if ProgramSpaceNodeList.Count = 0 then
+    ProgramSpaceNodeList := PICFile.GetElementsByTagName('edc:PhysicalSpace');
+
+  if ProgramSpaceNodeList.Count = 0 then
+    raise Exception.Create('Can''t find ProgramSpace tag');
+
+  ProgramSpaceNodeList := ProgramSpaceNodeList.Item[0].ChildNodes;  //assume there is only one 'ProgramSpace' node (with or without subspaces)
+  Result := GetEEPROMDataNodeFromNodeList(ProgramSpaceNodeList);
+
+  if Result = nil then
+  begin
+    ProgramSpaceNodeList := GetProgramSubspaceNodeList(ProgramSpaceNodeList);
+    if ProgramSpaceNodeList = nil then
+    begin
+      Result := nil;
+      Exit;
+    end;
+
+    Result := GetEEPROMDataNodeFromNodeList(ProgramSpaceNodeList);
   end;
 end;
 

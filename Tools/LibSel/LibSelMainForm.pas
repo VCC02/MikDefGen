@@ -804,12 +804,12 @@ begin
       finally
         vstDevices.EndUpdate;
       end;
+
+      Modified := True;
     end;
   finally
     SetLength(SelMix, 0);
   end;
-
-  Modified := True;
 end;
 
 

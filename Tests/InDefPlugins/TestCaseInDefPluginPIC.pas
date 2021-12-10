@@ -105,7 +105,7 @@ end;
 procedure TInDefPluginsPIC.BeforeAll_EnabledRequired;
 begin
   FListOfPlugins := TStringList.Create;
-  FListOfPlugins.Add('D:\Projects\MikDefGen\bin\InPlugins\MikDefGenInDefPIC.dll');
+  FListOfPlugins.Add(ExtractFilePath(ParamStr(0)) + '..' + PathDelim + '..' + PathDelim + 'bin' + PathDelim + 'InPlugins' + PathDelim + 'MikDefGenInDefPIC.dll');
   LoadInDefPlugins(FListOfPlugins);
 
   FPlugin := GetInDefPluginByIndex(0);

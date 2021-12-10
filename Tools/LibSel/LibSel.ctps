@@ -11,7 +11,8 @@
         <IsPartOfProject Value="True"/>
         <EditorIndex Value="-1"/>
         <WindowIndex Value="0"/>
-        <CursorPos X="26" Y="11"/>
+        <TopLine Value="23"/>
+        <CursorPos Y="56"/>
         <UsageCount Value="158"/>
       </Unit>
       <Unit>
@@ -24,8 +25,8 @@
         <IsVisibleTab Value="True"/>
         <EditorIndex Value="0"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="1179"/>
-        <CursorPos X="3" Y="1181"/>
+        <TopLine Value="779"/>
+        <CursorPos X="33" Y="799"/>
         <UsageCount Value="158"/>
         <Loaded Value="True"/>
         <LoadedDesigner Value="True"/>
@@ -52,11 +53,13 @@
         <ComponentName Value="frmLibSelChk"/>
         <HasResources Value="True"/>
         <ResourceBaseClass Value="Form"/>
-        <EditorIndex Value="-1"/>
+        <EditorIndex Value="2"/>
         <WindowIndex Value="0"/>
         <TopLine Value="22"/>
         <CursorPos X="28" Y="42"/>
         <UsageCount Value="136"/>
+        <Loaded Value="True"/>
+        <LoadedDesigner Value="True"/>
       </Unit>
       <Unit>
         <Filename Value="..\..\src\MikDefGenInPlugins.pas"/>
@@ -193,18 +196,6 @@
     <JumpHistory HistoryIndex="29">
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="335" Column="48" TopLine="315"/>
-      </Position>
-      <Position>
-        <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="352" Column="31" TopLine="338"/>
-      </Position>
-      <Position>
-        <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="695" Column="28" TopLine="678"/>
-      </Position>
-      <Position>
-        <Filename Value="LibSelMainForm.pas"/>
         <Caret Line="895" Column="34" TopLine="878"/>
       </Position>
       <Position>
@@ -306,6 +297,18 @@
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
         <Caret Line="409" Column="16" TopLine="402"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelChkForm.pas"/>
+        <Caret Line="42" Column="28" TopLine="22"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelMainForm.pas"/>
+        <Caret Line="1181" Column="3" TopLine="1179"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelMainForm.pas"/>
+        <Caret Line="1490" Column="3" TopLine="1485"/>
       </Position>
     </JumpHistory>
     <RunParams>

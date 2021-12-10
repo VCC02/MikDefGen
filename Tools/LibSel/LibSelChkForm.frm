@@ -2,18 +2,18 @@ object frmLibSelChk: TfrmLibSelChk
   Left = 387
   Height = 449
   Top = 43
-  Width = 229
+  Width = 264
   BorderStyle = bsDialog
   Caption = 'LibSel - Checked Libraries'
   ClientHeight = 449
-  ClientWidth = 229
+  ClientWidth = 264
   Position = poScreenCenter
   LCLVersion = '7.5'
   object vstLibraries: TVirtualStringTree
     Left = 8
     Height = 336
     Top = 24
-    Width = 210
+    Width = 245
     Anchors = [akTop, akLeft, akRight, akBottom]
     Colors.UnfocusedColor = clMedGray
     DefaultText = 'Node'
@@ -34,7 +34,7 @@ object frmLibSelChk: TfrmLibSelChk
     OnInitNode = vstLibrariesInitNode
   end
   object btnOK: TButton
-    Left = 24
+    Left = 33
     Height = 25
     Top = 417
     Width = 75
@@ -44,7 +44,7 @@ object frmLibSelChk: TfrmLibSelChk
     TabOrder = 1
   end
   object btnCancel: TButton
-    Left = 133
+    Left = 159
     Height = 25
     Top = 417
     Width = 75
@@ -67,10 +67,10 @@ object frmLibSelChk: TfrmLibSelChk
     Left = 8
     Height = 23
     Top = 384
-    Width = 208
+    Width = 243
     Anchors = [akLeft, akRight, akBottom]
     EditLabel.Height = 15
-    EditLabel.Width = 208
+    EditLabel.Width = 243
     EditLabel.Caption = 'Search'
     TabOrder = 3
     OnChange = lbeSearchChange

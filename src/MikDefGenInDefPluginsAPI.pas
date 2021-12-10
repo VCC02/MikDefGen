@@ -54,6 +54,7 @@ type
   TIn_GetVoltages_Proc = function(AListOfVoltages: Pointer): Integer; cdecl;
   TIn_GetMaxCallStack_Proc = function: Integer; cdecl;
   TIn_GetBadRAM_Proc = function(ABadRAM: Pointer): Integer; cdecl;
+  TIn_GetAccessBank_Proc = function(AAccessBank: Pointer): Integer; cdecl;
 
   TIn_LoadCFGBits_Proc = procedure; cdecl;
   TIn_ReleaseCFGBits_Proc = procedure; cdecl;
@@ -85,6 +86,7 @@ type
     GetVoltagesProc: TIn_GetVoltages_Proc;
     GetMaxCallStackProc: TIn_GetMaxCallStack_Proc;
     GetBadRAMProc: TIn_GetBadRAM_Proc;
+    GetAccessBankProc: TIn_GetAccessBank_Proc;
 
     LoadCFGBitsProc: TIn_LoadCFGBits_Proc;
     ReleaseCFGBitsProc: TIn_ReleaseCFGBits_Proc;
@@ -120,6 +122,7 @@ type
     function GetVoltages: string;
     function GetMaxCallStack: Integer;
     function GetBadRAM: string;
+    function GetAccessBank: string;
 
     procedure LoadCFGBits;
     procedure ReleaseCFGBits;
@@ -266,6 +269,15 @@ begin
 
   SetLength(Result, CMaxSharedGeneratedFileContent); //preallocate  - assume the content won't be that long
   SetLength(Result, LibProcs.GetBadRAMProc(@Result[1]));  //set content and reallocate
+end;
+
+
+function TInDefPlugin.GetAccessBank: string;
+begin
+  RaiseExceptionOnUnassignedProc(Pointer(LibProcs.GetAccessBankProc), 'GetAccessBank');
+
+  SetLength(Result, CMaxSharedStringLength); //preallocate  - assume the content won't be that long
+  SetLength(Result, LibProcs.GetAccessBankProc(@Result[1]));  //set content and reallocate
 end;
 
 

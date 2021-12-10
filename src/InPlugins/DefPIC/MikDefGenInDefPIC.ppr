@@ -110,6 +110,7 @@ exports
   GetVoltages,
   GetMaxCallStack,
   GetBadRAM,
+  GetAccessBank,
 
   LoadCFGBits,
   ReleaseCFGBits,

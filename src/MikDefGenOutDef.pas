@@ -133,6 +133,30 @@ begin
 end;
 
 
+procedure Generate8bitRAMRangeSectionAsXML(AStringList: TStringList; AMemoryInfo: string);
+var
+  MemoryInfo: TStringList;
+  //MinRAMAddr: string;
+  MaxRAMAddr: string;
+  MaxAddr: Integer;
+begin
+  MemoryInfo := TStringList.Create;
+  try
+    MemoryInfo.Text := AMemoryInfo;
+    //MinRAMAddr := MemoryInfo.Values['RAM_min_addr'];     ////////// not sure yet if RAM always starts at 0, or there is an offset (e.g. special registers)
+    MaxRAMAddr := MemoryInfo.Values['RAM_max_addr'];
+
+    MaxAddr := HexToInt(MaxRAMAddr);
+    AStringList.Add('	<RAM>');
+    AStringList.Add('		<MIN_ADDR>0x0015</MIN_ADDR>');
+    AStringList.Add('		<MAX_ADDR>0x' + IntToHex(MaxAddr - 1, 4) + '</MAX_ADDR>');
+    AStringList.Add('	</RAM>');
+  finally
+    MemoryInfo.Free;
+  end;
+end;
+
+
 procedure Generate8bitMaxCallStackValueAsXML(AStringList: TStringList; AMaxCallStack: Integer);
 begin
   AStringList.Add('	<CALLSTACK>');
@@ -589,11 +613,80 @@ begin
 end;
 
 
+procedure GenerateEEPROMSectionAsXML(AStringList: TStringList; AMemoryInfo: string);
+var
+  MemoryInfo: TStringList;
+  MinAddr, MaxAddr: string;
+begin
+  MemoryInfo := TStringList.Create;
+  try
+    MemoryInfo.Text := AMemoryInfo;
+    MinAddr := MemoryInfo.Values['EEPROM_min_addr'];
+    MaxAddr := MemoryInfo.Values['EEPROM_max_addr'];
+
+    if (MinAddr <> '') and (MaxAddr <> '') then
+    begin
+      AStringList.Add('	<EEPROM>');
+      AStringList.Add('		<MIN_ADDR>' + MinAddr + '</MIN_ADDR>');
+      AStringList.Add('		<MAX_ADDR>' + MaxAddr + '</MAX_ADDR>');
+      AStringList.Add('	</EEPROM>');
+    end;
+  finally
+    MemoryInfo.Free;
+  end;
+end;
+
+
+procedure GenerateACCESSBANKSectionAsXML(AStringList: TStringList; AMemoryInfo: string);
+var
+  MemoryInfo: TStringList;
+  AccessBank, {LowMinAddr, LowMaxAddr, HighMinAddr, HighMaxAddr,} GPREndAddr: string;
+begin
+  MemoryInfo := TStringList.Create;
+  try
+    MemoryInfo.Text := AMemoryInfo;
+
+    AccessBank := MemoryInfo.Values['AccessBank'];
+
+    if AccessBank = '' then  //not all devices have this information
+      Exit;
+
+    //LowMinAddr := MemoryInfo.Values['AccessBank_LowMinAddr'];
+    //LowMaxAddr := MemoryInfo.Values['AccessBank_LowMaxAddr'];
+    //HighMinAddr := MemoryInfo.Values['AccessBank_HighMinAddr'];
+    //HighMaxAddr := MemoryInfo.Values['AccessBank_HighMaxAddr'];
+    GPREndAddr := MemoryInfo.Values['AccessBank_GPREndAddr'];
+
+    //if (LowMinAddr = '') and (LowMaxAddr = '') then
+      AStringList.Add('	<ACCESSBANK>' + AccessBank + '</ACCESSBANK>');
+    //else
+    //begin
+    //  AStringList.Add('	<!--ACCESSBANK>' + AccessBank + '</ACCESSBANK-->');
+    //  AStringList.Add('	<ACCESSBANK>');
+    //  AStringList.Add('		<LOW>');
+    //  AStringList.Add('			<MIN_ADDR>' + LowMinAddr + '</MIN_ADDR>');
+    //  AStringList.Add('			<MAX_ADDR>' + LowMaxAddr + '</MAX_ADDR>');
+    //  AStringList.Add('		</LOW>');
+    //  AStringList.Add('		<HIGH>');
+    //  AStringList.Add('			<MIN_ADDR>' + HighMinAddr + '</MIN_ADDR>');
+    //  AStringList.Add('			<MAX_ADDR>' + HighMaxAddr + '</MAX_ADDR>');
+    //  AStringList.Add('		</HIGH>');
+    //  AStringList.Add('	</ACCESSBANK>');
+    //end;
+
+    AStringList.Add('	<GPREND>' + GPREndAddr + '</GPREND>')
+  finally
+    MemoryInfo.Free;
+  end;
+end;
+
+
 procedure GenerateMlk(AStringList: TStringList; AInDefPlugin: PInDefPlugin; AInPlugin: PInPlugin; ADeviceName, ADeviceNamePrefix: string; ACurrentArchitecture: TArcBitSizeType; ALanguage: TOutputLanguage; var ALibMatrix: TLibMatrixArr);
 var
   MemoryInfo: string;
   BadRAM: string;
   Interrupts: string;
+  AccessBankInfo: string;
 begin
   AInDefPlugin^.LoadCFGBits;
   try
@@ -642,18 +735,18 @@ begin
             GenerateNumberedInterruptsFromListAsXML(AStringList, Interrupts, 'M');
         end;
 
-      //EEPROM
+      GenerateEEPROMSectionAsXML(AStringList, MemoryInfo);
+
       //MAPPEDMEMORY   //PIC16F1xxxx
-      //ACCESSBANK    //PIC18FxxK42
-      //GPREND
 
+      AccessBankInfo := AInDefPlugin^.GetAccessBank;
+      GenerateACCESSBANKSectionAsXML(AStringList, AccessBankInfo);
       GeneratePIC8bitRXSectionAsXML(AStringList, ADeviceName);
+      Generate8bitRAMRangeSectionAsXML(AStringList, MemoryInfo);
 
-      //RAM
       //ICD
       //CODEGRIP_ICD
       //PROG_OPTIONS
-      //LIBRARIES
     end;
 
     if ACurrentArchitecture = abs16bit then
@@ -669,7 +762,7 @@ begin
         GenerateAddressedInterruptsFromListAsXML(AStringList, Interrupts, 'A');
       end;
 
-      //EEPROM  ---------------------- at least for P30F5015
+      GenerateEEPROMSectionAsXML(AStringList, MemoryInfo);
 
       GeneratePIC16bitRXSectionAsXML(AStringList);
 
@@ -681,7 +774,6 @@ begin
       //ICD
       //CODEGRIP_ICD   /////////// not sure
       //PROG_OPTIONS   /////////// not sure
-      //LIBRARIES
     end;
 
     if ACurrentArchitecture = abs32bit then
@@ -704,7 +796,7 @@ begin
       if Pos(CNoContent, Copy(Interrupts, 1, 20)) = 0 then //at least a CRLF
         GenerateNumberedInterruptsFromListAsXML(AStringList, Interrupts, '', '_VECTOR');
 
-      //LIBRARIES
+      GenerateEEPROMSectionAsXML(AStringList, MemoryInfo);  //no PIC32 has EEPROM so far, but this is here for possible future devices
     end;
 
     GenerateLIBRARIESSectionAsXML(AStringList, ADeviceName, ADeviceNamePrefix, ACurrentArchitecture, ALanguage, ALibMatrix);

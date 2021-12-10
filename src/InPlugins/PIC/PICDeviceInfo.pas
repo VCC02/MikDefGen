@@ -41,6 +41,7 @@ function GetVoltages(AListOfVoltages: Pointer): Integer; cdecl;
 function GetArchDefName: string;
 function GetMaxCallStack: Integer; cdecl;
 function GetBadRAM(ABadRAM: Pointer): Integer; cdecl;
+function GetAccessBank(AAccessBank: Pointer): Integer; cdecl;
 
 procedure SetArcBitSizeTypeByArcName;
 
@@ -196,6 +197,31 @@ end;
 type
   TArchGetMemoryInfo = procedure(AListOfMemoryInfo: TStringList);
 
+procedure AddEEPROMAddresses(AListOfMemoryInfo: TStringList);
+var
+  EEPROMSectorNode: TDOMNode;
+  BeginAddrStr, EndAddrStr: string;
+begin
+  try
+    EEPROMSectorNode := GetEEPROMDataSectorNode;
+  except
+    on E: Exception do
+    begin
+      AListOfMemoryInfo.Add(E.Message);   //not all devices will have EEPROM
+      EEPROMSectorNode := nil;
+    end;
+  end;
+
+  if EEPROMSectorNode <> nil then
+  begin
+    BeginAddrStr := GetPotentialNodeValue(EEPROMSectorNode.Attributes.GetNamedItem('edc:beginaddr'), '');
+    EndAddrStr := GetPotentialNodeValue(EEPROMSectorNode.Attributes.GetNamedItem('edc:endaddr'), '');
+
+    AListOfMemoryInfo.Add('EEPROM_min_addr=0x' + IntToHex(HexToInt(BeginAddrStr), 1));
+    AListOfMemoryInfo.Add('EEPROM_max_addr=0x' + IntToHex(HexToInt(EndAddrStr) - 1, 1));
+  end;
+end;
+
 
 procedure GetPIC8bitMemoryInfo(AListOfMemoryInfo: TStringList);
 var
@@ -220,7 +246,7 @@ begin
     AListOfMemoryInfo.Add('__FLASH_max_addr=' + EndAddrStr);
     //AddToLog('BeginAddrStr: ' + BeginAddrStr + '   EndAddrStr: ' + EndAddrStr);
 
-    /////////////////////////////// ToDo: find a way to get external flash min/max values for PIC18FxxK42
+    /////////////////////////////// ToDo: find a way to get ext flash min/max values for PIC18FxxK42  or PIC18FxxQxx
     MinExtFlashAddr := '';
     MaxExtFlashAddr := '';
     AListOfMemoryInfo.Add('__EXTFLASH_min_addr=' + MinExtFlashAddr);
@@ -241,6 +267,8 @@ begin
     EndAddrStr := GetPotentialNodeValue(DataSectorNode.Attributes.GetNamedItem('edc:endaddr'), '');
     AListOfMemoryInfo.Add('RAM_max_addr=' + EndAddrStr);
   end;
+
+  AddEEPROMAddresses(AListOfMemoryInfo);
 end;
 
 
@@ -348,6 +376,8 @@ begin
     AListOfMemoryInfo.Add('__YRAM_RAM_max_addr=0x' + IntToHex(HexToInt(EndAddrStr) - 1, 8));
     AListOfMemoryInfo.Add('__YRAM_RAM_SIZE=0x' + IntToHex(HexToInt(EndAddrStr) - HexToInt(YRAMBeginAddrStr), 8));
   end;
+
+  AddEEPROMAddresses(AListOfMemoryInfo);
 end;
 
 
@@ -529,6 +559,8 @@ begin
     EndAddrStr := GetPotentialNodeValue(GPRDataSectorNode.Attributes.GetNamedItem('edc:endaddr'), '');
     AListOfMemoryInfo.Add('RAM_max_addr=' + EndAddrStr);
   end;
+
+  AddEEPROMAddresses(AListOfMemoryInfo);
 end;
 
 
@@ -657,11 +689,20 @@ begin
       Exit;
     end;
 
+    //on PIC18F14K50: edc:hwstackdepth="31"     2^5-1
+    //on PIC18F57Q43: edc:hwstackdepth="128"    2^7-0    (the datasheet says STKPTR<6:0>  a.k.a. 0..127, not 128    also from datasheet:  "127-Level Stack", Figure 7-1. Family Block Diagram
+
+    //After the PC is pushed onto the stack 31 times (without popping any values off the stack), the STKFUL bit is set.
+    //After the PC is pushed onto the stack 128 times (without popping any values off the stack), the STKOVF bit is set.
+
     MaxStackStr := GetPotentialNodeValue(MemTraitsNode.Attributes.GetNamedItem('edc:hwstackdepth'), '');
     if Pos('0x', MaxStackStr) = 0 then
       Result := StrToIntDef(MaxStackStr, 0)
     else
       Result := HexToInt(MaxStackStr);
+
+    if Result and $F = 0 then       //correction, used to avoid returning values outside max register value
+      Dec(Result);
   finally
     if PluginLastError <> '' then
       AddToLog(PluginLastError);
@@ -673,6 +714,7 @@ procedure GetAdjustPointAddresses(ANode: TDOMNode; AIsFirstAdjustPoint: Boolean;
 var
   OffsetStr: string;
   Offset: Integer;
+  BeginAddr: Integer;
 begin
   BeginAddrStr := GetPotentialNodeValue(ANode.Attributes.GetNamedItem('edc:_addr'), '');
   OffsetStr := GetPotentialNodeValue(ANode.Attributes.GetNamedItem('edc:offset'), '');
@@ -682,36 +724,219 @@ begin
   else
     Offset := HexToInt(OffsetStr);
 
-  EndAddrStr := '0x' + IntToHex(Integer(HexToInt(BeginAddrStr)) + Offset - 1, 4);
+  BeginAddr := HexToInt(BeginAddrStr);
+
+  EndAddrStr := '0x' + IntToHex(BeginAddr + Offset - 1, 4);
 
   if AIsFirstAdjustPoint then  //when the very first "SFR" is a blank
-    BeginAddrStr := '0x' + IntToHex(ALastGPRAddress, 4)
+  begin
+    if ALastGPRAddress < BeginAddr then
+      BeginAddrStr := '0x' + IntToHex(ALastGPRAddress, 4)       //GPR, then AdjustPoint, then SFR
+    else
+      BeginAddrStr := '0x' + IntToHex(BeginAddr, 4);            //AdjustPoint, then SFR (probably GPR is somewhere far away, after all SFRs)
+  end
   else
-    BeginAddrStr := '0x' + IntToHex(Integer(HexToInt(BeginAddrStr)), 4);
+    BeginAddrStr := '0x' + IntToHex(BeginAddr, 4);
 end;
 
 
-procedure GetGPRSFRBoundary(ASFRDataSectorContainerNode: TDOMNode; out AFirstSFRDataSectorIndex, ALastGPRAddress: Integer);
+procedure GetGPRSFRBoundary(ASFRDataSectorContainerNode: TDOMNode; out AFirstSFRDataSectorIndex, ALastSFRDataSectorIndex, AFirstGPRAddress, ALastGPRAddress: Integer);
 var
-  LastGPRSectorNode: TDOMNode;
+  FirstGPRSectorNode, LastGPRSectorNode: TDOMNode;
   i: Integer;
+  FirstGPRFound: Boolean;
 begin
+  FirstGPRSectorNode := nil;
   LastGPRSectorNode := nil;
   AFirstSFRDataSectorIndex := -1;
+  ALastSFRDataSectorIndex := -1;
+
+  FirstGPRFound := False;
   for i := 0 to ASFRDataSectorContainerNode.ChildNodes.Count - 1 do
   begin
     if ASFRDataSectorContainerNode.ChildNodes.Item[i].NodeName = 'edc:GPRDataSector' then
-      LastGPRSectorNode := ASFRDataSectorContainerNode.ChildNodes.Item[i]
+    begin
+      LastGPRSectorNode := ASFRDataSectorContainerNode.ChildNodes.Item[i];
+      if not FirstGPRFound then
+      begin
+        FirstGPRFound := True;
+        FirstGPRSectorNode := ASFRDataSectorContainerNode.ChildNodes.Item[i];
+      end;
+    end
     else
-      if (AFirstSFRDataSectorIndex = -1) and
-         (ASFRDataSectorContainerNode.ChildNodes.Item[i].NodeName = 'edc:SFRDataSector') then
-        AFirstSFRDataSectorIndex := i;
+    begin
+      if ASFRDataSectorContainerNode.ChildNodes.Item[i].NodeName = 'edc:SFRDataSector' then
+      begin
+        if AFirstSFRDataSectorIndex = -1 then
+          AFirstSFRDataSectorIndex := i;
+
+        ALastSFRDataSectorIndex := i;
+      end;
+    end;
   end;
+
+  if FirstGPRSectorNode <> nil then
+    AFirstGPRAddress := HexToInt(GetPotentialNodeValue(FirstGPRSectorNode.Attributes.GetNamedItem('edc:beginaddr'), ''))
+  else
+    AFirstGPRAddress := 0;
 
   if LastGPRSectorNode <> nil then
     ALastGPRAddress := HexToInt(GetPotentialNodeValue(LastGPRSectorNode.Attributes.GetNamedItem('edc:endaddr'), ''))
   else
     ALastGPRAddress := 0;
+end;
+
+
+//similar to GetGPRSFRBoundary, but searches for something else
+procedure GetAccessBankRelatedValues(ASFRDataSectorContainerNode: TDOMNode; out AAccessBankValue, ALowMinAddr, ALowMaxAddr, AHighMinAddr, AHighMaxAddr, AGPREndAddr: Integer);
+var
+  FirstGPRSectorNode, LastGPRSectorNode: TDOMNode;
+  FirstSFRSectorNode: TDOMNode;
+  AccessSFRSectorNode: TDOMNode;
+  i: Integer;
+  FirstGPRFound: Boolean;
+  FirstSFRFound: Boolean;
+  FirstGPRAddress, LastGPRAddress: Integer;
+  AccessSFRMinAddress, AccessSFRMaxAddress: Integer;
+  //OffsetStr: string;
+begin
+  FirstGPRSectorNode := nil;
+  LastGPRSectorNode := nil;
+  FirstSFRSectorNode := nil;
+  AccessSFRSectorNode := nil;
+
+  FirstGPRFound := False;
+  FirstSFRFound := False;
+
+  for i := 0 to ASFRDataSectorContainerNode.ChildNodes.Count - 1 do
+  begin
+    if (ASFRDataSectorContainerNode.ChildNodes.Item[i].NodeName = 'edc:GPRDataSector') or
+       (ASFRDataSectorContainerNode.ChildNodes.Item[i].NodeName = 'edc:DPRDataSector') then
+    begin
+      LastGPRSectorNode := ASFRDataSectorContainerNode.ChildNodes.Item[i];
+      if not FirstGPRFound then
+      begin
+        FirstGPRFound := True;
+        FirstGPRSectorNode := ASFRDataSectorContainerNode.ChildNodes.Item[i];
+      end;
+    end
+    else
+    begin
+      if ASFRDataSectorContainerNode.ChildNodes.Item[i].NodeName = 'edc:SFRDataSector' then
+      begin
+        if not FirstSFRFound then
+        begin
+          FirstSFRFound := True;
+          FirstSFRSectorNode := ASFRDataSectorContainerNode.ChildNodes.Item[i];
+        end;
+
+        if AccessSFRSectorNode = nil then
+          if GetPotentialNodeValue(ASFRDataSectorContainerNode.ChildNodes.Item[i].Attributes.GetNamedItem('edc:regionid'), '') = 'accesssfr' then
+            AccessSFRSectorNode := ASFRDataSectorContainerNode.ChildNodes.Item[i];
+      end;
+    end;
+  end;
+
+  if FirstGPRSectorNode <> nil then
+    FirstGPRAddress := HexToInt(GetPotentialNodeValue(FirstGPRSectorNode.Attributes.GetNamedItem('edc:beginaddr'), ''))
+  else
+    FirstGPRAddress := 0;
+
+  if LastGPRSectorNode <> nil then
+    LastGPRAddress := HexToInt(GetPotentialNodeValue(LastGPRSectorNode.Attributes.GetNamedItem('edc:endaddr'), ''))
+  else
+    LastGPRAddress := 0;
+
+  if AccessSFRSectorNode <> nil then
+  begin
+    AccessSFRMinAddress := HexToInt(GetPotentialNodeValue(AccessSFRSectorNode.Attributes.GetNamedItem('edc:beginaddr'), ''));
+    AccessSFRMaxAddress := HexToInt(GetPotentialNodeValue(AccessSFRSectorNode.Attributes.GetNamedItem('edc:endaddr'), ''));
+  end
+  else
+  begin
+    AccessSFRMinAddress := 0;
+    AccessSFRMaxAddress := 0;
+    AAccessBankValue := -1;
+    Exit;
+  end;
+
+  AAccessBankValue := AccessSFRMinAddress and $FF;
+
+  if LastGPRAddress < AccessSFRMinAddress then
+  begin
+    ALowMinAddr := 0;
+    ALowMaxAddr := 0;
+    AHighMinAddr := 0;
+    AHighMaxAddr := 0;
+
+    if FirstSFRSectorNode <> nil then
+    begin
+      if (FirstGPRSectorNode = LastGPRSectorNode) and FirstGPRFound then //see PIC18LF1230, where theere is only one GPRDataSector
+      begin
+        AGPREndAddr := HexToInt(GetPotentialNodeValue(LastGPRSectorNode.Attributes.GetNamedItem('edc:endaddr'), ''));
+        AGPREndAddr := AGPREndAddr - 1;
+      end
+      else
+      begin         //not sure when to use FirstSFRSectorNode or LastGPRAddress   (see PIC18F26K42.PIC, which returns a wrong result if using FirstSFRSectorNode)
+        {AGPREndAddr := HexToInt(GetPotentialNodeValue(FirstSFRSectorNode.Attributes.GetNamedItem('edc:beginaddr'), ''));
+        if FirstSFRSectorNode.ChildNodes.Count > 0 then
+          if FirstSFRSectorNode.ChildNodes.Item[0].NodeName = 'edc:AdjustPoint' then   //see PIC18F24K20
+          begin
+            OffsetStr := GetPotentialNodeValue(FirstSFRSectorNode.ChildNodes.Item[0].Attributes.GetNamedItem('edc:offset'), '');
+            if Pos('0x', OffsetStr) = 0 then
+              AGPREndAddr := AGPREndAddr + StrToIntDef(OffsetStr, 0)   //assume AGPREndAddr is already set to the same address as AdjustPoint
+            else
+              AGPREndAddr := AGPREndAddr + Integer(HexToInt(OffsetStr));
+          end; }
+
+        AGPREndAddr := LastGPRAddress;  //The current implementation in P18F14K50.mlk, seems wrong, because most banks are not implemented. The above code is compatible with this approach.
+        AGPREndAddr := AGPREndAddr - 1;
+      end;
+    end
+    else
+    begin
+      AGPREndAddr := 0;
+      AddToLog('FirstSFRSectorNode is nil in GetAccessBankRelatedValues');  //this would be a bug
+    end;
+  end
+  else
+  begin
+    ALowMinAddr := AccessSFRMinAddress;
+    ALowMaxAddr := AccessSFRMaxAddress - 1;
+    AHighMinAddr := AccessSFRMaxAddress;
+    AHighMaxAddr := FirstGPRAddress - 1;
+    AGPREndAddr := LastGPRAddress;
+  end;
+end;
+
+
+procedure AddAccessBankValues(AListOfAccessBankValues: TStringList);
+var
+  SFRDataSectorContainerNode: TDOMNode;
+  AccessBankValue, LowMinAddr, LowMaxAddr, HighMinAddr, HighMaxAddr, GPREndAddr: Integer;
+begin
+  try
+    SFRDataSectorContainerNode := GetSFRDataSectorNodeContainer;
+  except
+    on E: Exception do
+      AListOfAccessBankValues.Add(E.Message);
+  end;
+
+  GetAccessBankRelatedValues(SFRDataSectorContainerNode, AccessBankValue, LowMinAddr, LowMaxAddr, HighMinAddr, HighMaxAddr, GPREndAddr);
+
+  if AccessBankValue = -1 then  //this should happen on PIC10F, PIC12F, PIC16F.
+    Exit;
+
+  AListOfAccessBankValues.Add('AccessBank=0x' + IntToHex(AccessBankValue, 4));
+  if (LowMinAddr <> 0) and (LowMaxAddr <> 0) then
+  begin
+    AListOfAccessBankValues.Add('AccessBank_LowMinAddr=0x' + IntToHex(LowMinAddr, 4));
+    AListOfAccessBankValues.Add('AccessBank_LowMaxAddr=0x' + IntToHex(LowMaxAddr, 4));
+    AListOfAccessBankValues.Add('AccessBank_HighMinAddr=0x' + IntToHex(HighMinAddr, 4));
+    AListOfAccessBankValues.Add('AccessBank_HighMaxAddr=0x' + IntToHex(HighMaxAddr, 4));
+  end;
+
+  AListOfAccessBankValues.Add('AccessBank_GPREndAddr=0x' + IntToHex(GPREndAddr, 4));
 end;
 
 
@@ -768,8 +993,9 @@ var
   BeginAddrStr, EndAddrStr, OldBeginAddrStr, OldEndAddrStr: string;
   SFRDataSectorNode, SFRDataSectorContainerNode: TDOMNode;
   CurrentNode, CurrentSubNode: TDOMNode;
-  i, j, k, LastGPRAddress: Integer;
-  FirstSFRDataSectorIndex: Integer;
+  i, j, k: Integer;
+  FirstSFRDataSectorIndex, LastSFRDataSectorIndex: Integer;
+  FirstGPRAddress, LastGPRAddress: Integer;
   IsFirstAdjustPoint: Boolean;
 begin
   try
@@ -779,7 +1005,7 @@ begin
       AListOfBadRAM.Add(E.Message);
   end;
 
-  GetGPRSFRBoundary(SFRDataSectorContainerNode, FirstSFRDataSectorIndex, LastGPRAddress);
+  GetGPRSFRBoundary(SFRDataSectorContainerNode, FirstSFRDataSectorIndex, LastSFRDataSectorIndex, FirstGPRAddress, LastGPRAddress);
 
   BeginAddrStr := '';
   EndAddrStr := '';
@@ -796,34 +1022,41 @@ begin
 
       if SFRDataSectorNode <> nil then
       begin
-        for i := 0 to SFRDataSectorNode.ChildNodes.Count - 1 do
+        if SFRDataSectorNode.ChildNodes.Count = 0 then  //there are empty SFR sectors
         begin
-          CurrentNode := SFRDataSectorNode.ChildNodes.Item[i];
-          if CurrentNode.NodeName = 'edc:AdjustPoint' then
+          BeginAddrStr := GetPotentialNodeValue(SFRDataSectorNode.Attributes.GetNamedItem('edc:beginaddr'), '');
+          EndAddrStr := '0x' + IntToHex(HexToInt(GetPotentialNodeValue(SFRDataSectorNode.Attributes.GetNamedItem('edc:endaddr'), '')) - 1, 4);
+          AListOfBadRAM.Add(BeginAddrStr + CBitNamesSeparator + EndAddrStr);
+        end
+        else
+          for i := 0 to SFRDataSectorNode.ChildNodes.Count - 1 do
           begin
-            IsFirstAdjustPoint := (i = 0) and (j = FirstSFRDataSectorIndex);
-            OldBeginAddrStr := BeginAddrStr;
-            OldEndAddrStr := EndAddrStr;
-
-            AddBadRAMEntry(AListOfBadRAM, CurrentNode, IsFirstAdjustPoint, LastGPRAddress, OldBeginAddrStr, OldEndAddrStr, BeginAddrStr, EndAddrStr);
-          end //AdjustPoint
-          else
-            if CurrentNode.NodeName = 'edc:JoinedSFRDef' then
+            CurrentNode := SFRDataSectorNode.ChildNodes.Item[i];
+            if CurrentNode.NodeName = 'edc:AdjustPoint' then
             begin
-              for k := 0 to CurrentNode.ChildNodes.Count - 1 do
-              begin
-                CurrentSubNode := CurrentNode.ChildNodes.Item[k];
-                if CurrentSubNode.NodeName = 'edc:AdjustPoint' then
-                begin
-                  IsFirstAdjustPoint := (k = 0) and (j = FirstSFRDataSectorIndex);
-                  OldBeginAddrStr := BeginAddrStr;
-                  OldEndAddrStr := EndAddrStr;
+              IsFirstAdjustPoint := (i = 0) and (j = FirstSFRDataSectorIndex);
+              OldBeginAddrStr := BeginAddrStr;
+              OldEndAddrStr := EndAddrStr;
 
-                  AddBadRAMEntry(AListOfBadRAM, CurrentSubNode, IsFirstAdjustPoint, LastGPRAddress, OldBeginAddrStr, OldEndAddrStr, BeginAddrStr, EndAddrStr);
-                end //AdjustPoint
-              end;
-            end; //if
-        end; //for i
+              AddBadRAMEntry(AListOfBadRAM, CurrentNode, IsFirstAdjustPoint, LastGPRAddress, OldBeginAddrStr, OldEndAddrStr, BeginAddrStr, EndAddrStr);
+            end //AdjustPoint
+            else
+              if CurrentNode.NodeName = 'edc:JoinedSFRDef' then
+              begin
+                for k := 0 to CurrentNode.ChildNodes.Count - 1 do
+                begin
+                  CurrentSubNode := CurrentNode.ChildNodes.Item[k];
+                  if CurrentSubNode.NodeName = 'edc:AdjustPoint' then
+                  begin
+                    IsFirstAdjustPoint := (k = 0) and (j = FirstSFRDataSectorIndex);
+                    OldBeginAddrStr := BeginAddrStr;
+                    OldEndAddrStr := EndAddrStr;
+
+                    AddBadRAMEntry(AListOfBadRAM, CurrentSubNode, IsFirstAdjustPoint, LastGPRAddress, OldBeginAddrStr, OldEndAddrStr, BeginAddrStr, EndAddrStr);
+                  end //AdjustPoint
+                end;
+              end; //if
+          end; //for i
       end; //if
   end; // for j
 end;
@@ -926,6 +1159,48 @@ begin
     end;
   finally
     Result := SetPointedContentFromString(BADRAMList, ABadRAM, CMaxSharedGeneratedFileContent);
+  end;
+end;
+
+
+//This function assumes that the string is already allocated and is big enough to fit the plugin name
+//Returns a CRLF / LF separated list of access bank related values, like AccessBank, LowMin, LowMax, HighMin, HighMax, GPREnd.
+//Depending on the address order of SFR and GPR registers, either AccessBank or LowMin, LowMax, HighMin, HighMax values are valid.
+//Each line is a "key=value" pair. Some keys will have no value.
+function GetAccessBank(AAccessBank: Pointer): Integer; cdecl;
+var
+  ListOfAccessBank: TStringList;
+  AccessBankList: string;
+begin
+  PluginLastError := '';
+
+  try
+    ListOfAccessBank := TStringList.Create;
+    try
+      try
+        try
+          if PICFile = nil then
+          begin
+            ListOfAccessBank.Add('PICFile not loaded.');
+            Exit;
+          end;
+
+          AddAccessBankValues(ListOfAccessBank);
+        except
+          on E: Exception do
+          begin
+            PluginLastError := 'Exception on GetBadRAM: ' + E.Message;
+            ListOfAccessBank.Add(PluginLastError);
+          end;
+        end;
+      finally
+        AccessBankList := ListOfAccessBank.Text;
+      end;
+    finally
+      ListOfAccessBank.Free;
+    end;
+  finally
+    Result := SetPointedContentFromString(AccessBankList, AAccessBank, CMaxSharedGeneratedFileContent);
   end;
 end;
 

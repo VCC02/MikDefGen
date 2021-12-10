@@ -31,7 +31,8 @@ program TestInDefPluginPIC;
 
 uses
   Interfaces, Forms, GuiTestRunner, TestCaseInDefPluginPIC, MikDefGenTestUtils,
-  PICCFGTypes, PluginUtils, MikDefGenInDefPlugins;
+  PICCFGTypes, PluginUtils, MikDefGenInDefPlugins, TestCaseBadRAMInDefPluginPIC,
+  ExpectedTestDataPICBadRAM;
 
 {$R *.res}
 
