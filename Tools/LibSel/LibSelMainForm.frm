@@ -533,16 +533,6 @@ object frmLibSelMain: TfrmLibSelMain
     ShowHint = True
     TabOrder = 7
   end
-  object prbMisc: TProgressBar
-    Left = 547
-    Height = 23
-    Top = 350
-    Width = 192
-    Anchors = [akRight, akBottom]
-    Smooth = True
-    TabOrder = 8
-    Visible = False
-  end
   object lbeSearchForCategory: TLabeledEdit
     Left = 136
     Height = 23
@@ -617,6 +607,30 @@ object frmLibSelMain: TfrmLibSelMain
     OnClick = btnPluginInfoClick
     TabOrder = 13
   end
+  object chkAutoLoadDevicesInfo: TCheckBox
+    Left = 547
+    Height = 19
+    Hint = 'If checked, the additional device information is loaded using the plugin, when new devices are added to list.'#13#10'For long lists of devices, e.g. when opening a .mdglib file, for a few seconds, the application is unusable.'
+    Top = 350
+    Width = 138
+    Anchors = [akRight, akBottom]
+    Caption = 'Auto load devices info'
+    Checked = True
+    ParentShowHint = False
+    ShowHint = True
+    State = cbChecked
+    TabOrder = 14
+  end
+  object prbMisc: TProgressBar
+    Left = 547
+    Height = 23
+    Top = 350
+    Width = 192
+    Anchors = [akRight, akBottom]
+    Smooth = True
+    TabOrder = 8
+    Visible = False
+  end
   object tmrStartup: TTimer
     Enabled = False
     Interval = 10
@@ -663,6 +677,38 @@ object frmLibSelMain: TfrmLibSelMain
     object MenuItemSetDeviceCategory: TMenuItem
       Caption = 'Set device category...'
       OnClick = MenuItemSetDeviceCategoryClick
+    end
+    object MenuItemCopyPasteDevSeparator: TMenuItem
+      Caption = '-'
+    end
+    object MenuItemCopyDevLibrarySelection: TMenuItem
+      Caption = 'Copy device library selection'
+      OnClick = MenuItemCopyDevLibrarySelectionClick
+    end
+    object MenuItemPasteDevLibrarySelection: TMenuItem
+      Caption = 'Paste device library selection'
+      object MenuItemPasteDevLibrarySelectionOverwriteFirstSelectedDevices: TMenuItem
+        Caption = 'Overwrite first selected devices only'
+        OnClick = MenuItemPasteDevLibrarySelectionOverwriteFirstSelectedDevicesClick
+      end
+      object MenuItemPasteDevLibrarySelectionOverwriteStartingWithFirstSel: TMenuItem
+        Caption = 'Overwrite starting with first selected'
+        OnClick = MenuItemPasteDevLibrarySelectionOverwriteStartingWithFirstSelClick
+      end
+    end
+    object MenuItemSpaceRefreshDevInfo: TMenuItem
+      Caption = '-'
+    end
+    object MenuItemRefreshDeviceInformation: TMenuItem
+      Caption = 'Refresh device information'
+      object MenuItemRefreshDeviceInformationStartAtSelected: TMenuItem
+        Caption = 'Start at selected'
+        OnClick = MenuItemRefreshDeviceInformationStartAtSelectedClick
+      end
+      object MenuItemRefreshDeviceInformationEntireList: TMenuItem
+        Caption = 'Entire list'
+        OnClick = MenuItemRefreshDeviceInformationEntireListClick
+      end
     end
   end
   object imglstUsedLibs: TImageList

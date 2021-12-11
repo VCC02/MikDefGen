@@ -68,6 +68,7 @@ type
     btnBrowseForPlugin: TButton;
     btnBrowseSourcesBaseDir: TButton;
     btnPluginInfo: TButton;
+    chkAutoLoadDevicesInfo: TCheckBox;
     chkDisplayLibraryAliasesAndTypes: TCheckBox;
     imglstUsedLibs: TImageList;
     lbeSourcesBaseDir: TLabeledEdit;
@@ -79,6 +80,15 @@ type
     lbeSearchForDevice: TLabeledEdit;
     lbeSearchForInstructionset: TLabeledEdit;
     lblDevices: TLabel;
+    MenuItemRefreshDeviceInformationEntireList: TMenuItem;
+    MenuItemRefreshDeviceInformationStartAtSelected: TMenuItem;
+    MenuItemRefreshDeviceInformation: TMenuItem;
+    MenuItemSpaceRefreshDevInfo: TMenuItem;
+    MenuItemPasteDevLibrarySelectionOverwriteStartingWithFirstSel: TMenuItem;
+    MenuItemPasteDevLibrarySelectionOverwriteFirstSelectedDevices: TMenuItem;
+    MenuItemPasteDevLibrarySelection: TMenuItem;
+    MenuItemCopyDevLibrarySelection: TMenuItem;
+    MenuItemCopyPasteDevSeparator: TMenuItem;
     MenuItemPluginInfoGetArcBitSizeType: TMenuItem;
     MenuItemPluginInfoGetPluginVersion: TMenuItem;
     MenuItemPluginInfoLogToClipboard: TMenuItem;
@@ -127,14 +137,22 @@ type
     procedure lbeSearchForMemoryInfoChange(Sender: TObject);
     procedure MenuItemAddDevicesToListClick(Sender: TObject);
     procedure MenuItemAddLibrariesClick(Sender: TObject);
+    procedure MenuItemCopyDevLibrarySelectionClick(Sender: TObject);
     procedure MenuItemExitClick(Sender: TObject);
     procedure MenuItemLibrarySelectionClick(Sender: TObject);
     procedure MenuItemNewFileClick(Sender: TObject);
     procedure MenuItemOpenFileClick(Sender: TObject);
+    procedure MenuItemPasteDevLibrarySelectionOverwriteFirstSelectedDevicesClick
+      (Sender: TObject);
+    procedure MenuItemPasteDevLibrarySelectionOverwriteStartingWithFirstSelClick
+      (Sender: TObject);
     procedure MenuItemPluginInfoGetArcBitSizeTypeClick(Sender: TObject);
     procedure MenuItemPluginInfoGetPluginLastErrorClick(Sender: TObject);
     procedure MenuItemPluginInfoGetPluginVersionClick(Sender: TObject);
     procedure MenuItemPluginInfoLogToClipboardClick(Sender: TObject);
+    procedure MenuItemRefreshDeviceInformationEntireListClick(Sender: TObject);
+    procedure MenuItemRefreshDeviceInformationStartAtSelectedClick(
+      Sender: TObject);
     procedure MenuItemRemoveSelectedDevicesClick(Sender: TObject);
     procedure MenuItemRemoveSelectedLibrariesClick(Sender: TObject);
     procedure MenuItemSaveAsClick(Sender: TObject);
@@ -212,7 +230,7 @@ type
     function ResolvePathWithReplacements(APath: string): string;
     procedure DeleteDeviceFromList(AIndex: Integer);
     procedure RemoveSelectedDevices;
-    procedure GetInfoFromNewDevices(AInitialDevicesLength: Integer);
+    procedure GetInfoFromNewDevices(AInitialDeviceIndex: Integer);
     procedure AddDevicesToList(AListOfFiles: TStrings; ADevCategory: string);
     procedure RemoveLibrary(AIndex: Integer);
     procedure RemoveSelectedLibraries;
@@ -220,6 +238,7 @@ type
     procedure SetLibraryUsageByMlkFiles(AMlkDir: string);
     procedure SearchForDeviceLabeledEditChange(Sender: TObject);
     procedure RecreateDevicesColumns;
+    function PastedLibraryListMatchesCurrentList(APastedList: TStringList): Boolean;
   protected
     property Modified: Boolean read FModified write SetModified;
     property ProjectFileName: string read FProjectFileName write SetProjectFileName;
@@ -249,6 +268,9 @@ const
   CCategoryPrefix = 'Cat.'; //used in project files, to identify categories
   CProjectExt = '.mdglib';
   CProjectFileFilter = 'MikDefGen LibSel files (*' + CProjectExt + ')|*' + CProjectExt + '|All Files (*.*)|*.*';
+
+  CLibrariesIniSection = 'Libraries';
+  CLibSelIniSection = 'LibSel';
 
 
 function RemoveExtensionFromDeviceName(ADeviceName, AExt: string): string;
@@ -398,6 +420,7 @@ begin
     FProjectInitDir := Ini.ReadString('Settings', 'ProjectInitDir', '');
     lbeSourcesBaseDir.Text := Ini.ReadString('Settings', 'SourceFilesBaseDir', lbeSourcesBaseDir.Text); //can be path to MBPLABX
     chkDisplayLibraryAliasesAndTypes.Checked := Ini.ReadBool('Settings', 'DisplayLibraryAliasesAndTypes', chkDisplayLibraryAliasesAndTypes.Checked);
+    chkAutoLoadDevicesInfo.Checked := Ini.ReadBool('Settings', 'AutoLoadDevicesInfo', chkAutoLoadDevicesInfo.Checked);
 
     lbePICModuleInPlugin.Text := Ini.ReadString('Plugins', 'PICModuleIn', CAppDirReplacement + '\..\InPlugins\MikDefGenInPIC.dll');
   finally
@@ -425,6 +448,7 @@ begin
     Ini.WriteString('Settings', 'ProjectInitDir', FProjectInitDir);
     Ini.WriteString('Settings', 'SourceFilesBaseDir', lbeSourcesBaseDir.Text);
     Ini.WriteBool('Settings', 'DisplayLibraryAliasesAndTypes', chkDisplayLibraryAliasesAndTypes.Checked);
+    Ini.WriteBool('Settings', 'AutoLoadDevicesInfo', chkAutoLoadDevicesInfo.Checked);
 
     Ini.WriteString('Plugins', 'PICModuleIn', lbePICModuleInPlugin.Text);
 
@@ -724,6 +748,215 @@ begin
 end;
 
 
+procedure TfrmLibSelMain.MenuItemCopyDevLibrarySelectionClick(Sender: TObject);
+var
+  Node: PVirtualNode;
+  Content: TStringList;
+  i: Integer;
+begin
+  Node := vstDevices.GetFirstSelected;
+
+  if Node = nil then
+  begin
+    MessageDlg('Please select at least one device.', mtInformation, [mbOK], 0);
+    Exit;
+  end;
+
+  Content := TStringList.Create;
+  try
+    Content.Add('[' + CLibrariesIniSection + ']');
+
+    for i := 0 to FLibraries.Count - 1 do
+      Content.Add(FLibraries.Strings[i] + '=');
+
+    Content.Add('');
+    Content.Add('[' + CLibSelIniSection + ']');
+
+    repeat
+      if vstDevices.Selected[Node] then
+        Content.Add(FDevices[Node^.Index].Name + '=' + FDevices[Node^.Index].LibSel);
+
+      Node := Node^.NextSibling;
+    until Node = nil;
+
+    Clipboard.AsText := Content.Text;
+  finally
+    Content.Free;
+  end;
+end;
+
+
+function TfrmLibSelMain.PastedLibraryListMatchesCurrentList(APastedList: TStringList): Boolean;
+begin
+  if APastedList.Count <> FLibraries.Count then
+  begin
+    Result := False;
+    Exit;
+  end;
+
+  Result := APastedList.Text = FLibraries.Text;
+end;
+
+
+procedure CleanLibrarySelectionContents(AListOfSelections: TStringList; AExpectedLength: Integer);
+var
+  i, j: Integer;
+  s: string;
+  Modif: Boolean;
+begin
+  for i := 0 to AListOfSelections.Count - 1 do
+  begin
+    s := AListOfSelections.Strings[i];
+    Modif := False;
+
+    for j := 1 to Length(s) do
+      if not (s[j] in [CNoLibStr, CLibSet]) then
+      begin
+        Modif := True;
+        s[j] := CNoLibStr;
+      end;
+
+    if Length(s) < AExpectedLength then
+    begin
+      Modif := True;
+      for j := Length(s) to AExpectedLength - 1 do
+        s := s + CNoLibStr;
+    end;
+
+    if Modif then
+      AListOfSelections.Strings[i] := s;
+  end;
+end;
+
+
+procedure DecodePastedLibrarySelection(AListOfLibraries, AListOfSelections: TStringList);
+var
+  Ini: TMemIniFile;
+  MemStream: TMemoryStream;
+  ClipboardContent: string;
+  LibrariesSel: TStringList;
+  i: Integer;
+begin
+  MemStream := TMemoryStream.Create;
+  try
+    ClipboardContent := Clipboard.AsText;
+    MemStream.Write(ClipboardContent[1], Length(ClipboardContent));
+    MemStream.Position := 0;
+
+    Ini := TMemIniFile.Create(MemStream);
+    try
+      Ini.ReadSection(CLibrariesIniSection, AListOfLibraries);
+
+      LibrariesSel := TStringList.Create;
+      try
+        Ini.ReadSectionValues(CLibSelIniSection, LibrariesSel);
+
+        for i := 0 to LibrariesSel.Count - 1 do
+          AListOfSelections.Add(LibrariesSel.ValueFromIndex[i]);
+
+        CleanLibrarySelectionContents(AListOfSelections, AListOfLibraries.Count);
+      finally
+        LibrariesSel.Free;
+      end;
+    finally
+      Ini.Free;
+    end;
+  finally
+    MemStream.Free;
+  end;
+end;
+
+
+procedure TfrmLibSelMain.MenuItemPasteDevLibrarySelectionOverwriteFirstSelectedDevicesClick
+  (Sender: TObject);
+var
+  PastedLibraries, PastedSelections: TStringList;
+  i: Integer;
+  Node: PVirtualNode;
+begin
+  Node := vstDevices.GetFirstSelected;
+
+  if Node = nil then
+  begin
+    MessageDlg('Please select at least one device to be updated.', mtInformation, [mbOK], 0);
+    Exit;
+  end;
+
+  PastedLibraries := TStringList.Create;
+  PastedSelections := TStringList.Create;
+  try
+    DecodePastedLibrarySelection(PastedLibraries, PastedSelections);
+
+    if not PastedLibraryListMatchesCurrentList(PastedLibraries) then
+    begin
+      MessageDlg('The pasted library list does not match the current available list. This content cannot be pasted.', mtError, [mbOK], 0);
+      Exit;  //It is also possible to rematch by name instead of aborting the paste operation.
+    end;
+
+    i := 0;
+    repeat
+      if vstDevices.Selected[Node] then
+      begin
+        FDevices[Node^.Index].LibSel := PastedSelections.Strings[i];
+        Inc(i);
+      end;
+
+      Node := Node^.NextSibling;
+    until (i >= PastedSelections.Count) or (Node = nil);
+
+    vstDevices.Repaint;
+    Modified := True;
+  finally
+    PastedLibraries.Free;
+    PastedSelections.Free;
+  end;
+end;
+
+
+//same as above, but only the first item should be selected
+procedure TfrmLibSelMain.MenuItemPasteDevLibrarySelectionOverwriteStartingWithFirstSelClick
+  (Sender: TObject);
+var
+  PastedLibraries, PastedSelections: TStringList;
+  i: Integer;
+  Node: PVirtualNode;
+begin
+  Node := vstDevices.GetFirstSelected;
+
+  if Node = nil then
+  begin
+    MessageDlg('Please select at least one device to be updated.', mtInformation, [mbOK], 0);
+    Exit;
+  end;
+
+  PastedLibraries := TStringList.Create;
+  PastedSelections := TStringList.Create;
+  try
+    DecodePastedLibrarySelection(PastedLibraries, PastedSelections);
+
+    if not PastedLibraryListMatchesCurrentList(PastedLibraries) then
+    begin
+      MessageDlg('The pasted library list does not match the current available list. This content cannot be pasted.', mtError, [mbOK], 0);
+      Exit;  //It is also possible to rematch by name instead of aborting the paste operation.
+    end;
+
+    i := 0;
+    repeat
+      FDevices[Node^.Index].LibSel := PastedSelections.Strings[i];
+      Inc(i);
+
+      Node := Node^.NextSibling;
+    until (i >= PastedSelections.Count) or (Node = nil);
+
+    vstDevices.Repaint;
+    Modified := True;
+  finally
+    PastedLibraries.Free;
+    PastedSelections.Free;
+  end;
+end;
+
+
 procedure TfrmLibSelMain.MenuItemLibrarySelectionClick(Sender: TObject);
 const
   CTCheckStateToLibSel: array[TCheckState] of Char = (CNoLibStr, 'u', CLibSet, 'c', 'm', 'x');
@@ -996,7 +1229,9 @@ begin
   vstDevices.TreeOptions.PaintOptions := vstDevices.TreeOptions.PaintOptions - [toShowBackground];
   vstLibraries.TreeOptions.PaintOptions := vstLibraries.TreeOptions.PaintOptions - [toShowBackground];
   RecreateDevicesColumns;
-  GetInfoFromNewDevices(0);
+
+  if chkAutoLoadDevicesInfo.Checked then
+    GetInfoFromNewDevices(0);
 
   Modified := False;
 end;
@@ -1201,6 +1436,24 @@ end;
 procedure TfrmLibSelMain.MenuItemPluginInfoLogToClipboardClick(Sender: TObject);
 begin
   Clipboard.AsText := FInPlugin^.GetLogContent(0);
+end;
+
+
+procedure TfrmLibSelMain.MenuItemRefreshDeviceInformationStartAtSelectedClick(
+  Sender: TObject);
+var
+  Node: PVirtualNode;
+begin
+  Node := vstDevices.GetFirstSelected;
+  if Node <> nil then
+    GetInfoFromNewDevices(Node^.Index);
+end;
+
+
+procedure TfrmLibSelMain.MenuItemRefreshDeviceInformationEntireListClick(
+  Sender: TObject);
+begin
+  GetInfoFromNewDevices(0);
 end;
 
 
@@ -1568,7 +1821,7 @@ procedure TfrmLibSelMain.tmrStartupTimer(Sender: TObject);
 var
   ListOfModInPlugins: TStringList;
   PluginFileName: string;
-  i: Integer;
+  i, j: Integer;
   TempMenuItem: TMenuItem;
 begin
   tmrStartup.Enabled := False;
@@ -1605,6 +1858,15 @@ begin
     TempMenuItem.Caption := pmDevices.Items[i].Caption;
     TempMenuItem.OnClick := pmDevices.Items[i].OnClick;
     mmMain.Items[1].Add(TempMenuItem);
+
+    if pmDevices.Items[i].Count > 0 then
+      for j := 0 to pmDevices.Items[i].Count - 1 do
+      begin
+        TempMenuItem := TMenuItem.Create(mmMain);
+        TempMenuItem.Caption := pmDevices.Items[i].Items[j].Caption;
+        TempMenuItem.OnClick := pmDevices.Items[i].Items[j].OnClick;
+        mmMain.Items[1].Items[mmMain.Items[1].Count - 1].Add(TempMenuItem);
+      end;
   end;
 
   for i := 0 to pmLibraries.Items.Count - 1 do
@@ -1903,17 +2165,17 @@ begin
 end;
 
 
-procedure TfrmLibSelMain.GetInfoFromNewDevices(AInitialDevicesLength: Integer);
+procedure TfrmLibSelMain.GetInfoFromNewDevices(AInitialDeviceIndex: Integer);
 var
   i: Integer;
 begin
   if FInPlugin^.Info.Initialized then
   begin
-    prbMisc.Max := Length(FDevices) - AInitialDevicesLength;
+    prbMisc.Max := Length(FDevices) - AInitialDeviceIndex;
     prbMisc.Show;
     Enabled := False;
     try
-      for i := AInitialDevicesLength to Length(FDevices) - 1 do
+      for i := AInitialDeviceIndex to Length(FDevices) - 1 do
         if FDevices[i].ISA = '' then
         begin
           try
@@ -1929,7 +2191,7 @@ begin
               FDevices[i].MemInfo := E.Message + '   ' + FDevices[i].MemInfo;
           end;
 
-          prbMisc.Position := i - AInitialDevicesLength;
+          prbMisc.Position := i - AInitialDeviceIndex;
 
           if i and $F = $F then
           begin
@@ -1977,7 +2239,9 @@ begin
   vstDevices.TreeOptions.PaintOptions := vstDevices.TreeOptions.PaintOptions - [toShowBackground];
   vstDevices.RootNodeCount := Length(FDevices);
   vstDevices.Repaint;
-  GetInfoFromNewDevices(InitialDevicesLength);
+
+  if chkAutoLoadDevicesInfo.Checked then
+    GetInfoFromNewDevices(InitialDevicesLength);
 end;
 
 

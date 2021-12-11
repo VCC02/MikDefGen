@@ -13,7 +13,7 @@
         <WindowIndex Value="0"/>
         <TopLine Value="23"/>
         <CursorPos Y="56"/>
-        <UsageCount Value="158"/>
+        <UsageCount Value="167"/>
       </Unit>
       <Unit>
         <Filename Value="LibSelMainForm.pas"/>
@@ -25,9 +25,9 @@
         <IsVisibleTab Value="True"/>
         <EditorIndex Value="0"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="779"/>
-        <CursorPos X="33" Y="799"/>
-        <UsageCount Value="158"/>
+        <TopLine Value="218"/>
+        <CursorPos X="36" Y="233"/>
+        <UsageCount Value="167"/>
         <Loaded Value="True"/>
         <LoadedDesigner Value="True"/>
       </Unit>
@@ -42,7 +42,7 @@
         <WindowIndex Value="0"/>
         <TopLine Value="28"/>
         <CursorPos X="20" Y="45"/>
-        <UsageCount Value="141"/>
+        <UsageCount Value="150"/>
         <Loaded Value="True"/>
         <LoadedDesigner Value="True"/>
       </Unit>
@@ -57,7 +57,7 @@
         <WindowIndex Value="0"/>
         <TopLine Value="22"/>
         <CursorPos X="28" Y="42"/>
-        <UsageCount Value="136"/>
+        <UsageCount Value="145"/>
         <Loaded Value="True"/>
         <LoadedDesigner Value="True"/>
       </Unit>
@@ -68,7 +68,7 @@
         <WindowIndex Value="0"/>
         <TopLine Value="38"/>
         <CursorPos X="11" Y="43"/>
-        <UsageCount Value="123"/>
+        <UsageCount Value="132"/>
       </Unit>
       <Unit>
         <Filename Value="..\..\src\Common\PluginUtils.pas"/>
@@ -77,7 +77,7 @@
         <WindowIndex Value="0"/>
         <TopLine Value="33"/>
         <CursorPos X="3" Y="49"/>
-        <UsageCount Value="122"/>
+        <UsageCount Value="131"/>
       </Unit>
       <Unit>
         <Filename Value="C:\codetyphon\fpcsrc\rtl\objpas\classes\classesh.inc"/>
@@ -86,7 +86,7 @@
         <WindowIndex Value="0"/>
         <TopLine Value="596"/>
         <CursorPos X="3" Y="613"/>
-        <UsageCount Value="7"/>
+        <UsageCount Value="6"/>
       </Unit>
       <Unit>
         <Filename Value="C:\codetyphon\typhon\lcl\dialogs.pp"/>
@@ -96,7 +96,7 @@
         <WindowIndex Value="0"/>
         <TopLine Value="180"/>
         <CursorPos X="23" Y="193"/>
-        <UsageCount Value="7"/>
+        <UsageCount Value="6"/>
       </Unit>
       <Unit>
         <Filename Value="C:\codetyphon\fpcsrc\rtl\inc\sortbase.pp"/>
@@ -105,7 +105,7 @@
         <WindowIndex Value="0"/>
         <TopLine Value="17"/>
         <CursorPos X="54" Y="39"/>
-        <UsageCount Value="7"/>
+        <UsageCount Value="6"/>
       </Unit>
       <Unit>
         <Filename Value="C:\codetyphon\fpcsrc\rtl\objpas\types.pp"/>
@@ -115,7 +115,7 @@
         <WindowIndex Value="0"/>
         <TopLine Value="150"/>
         <CursorPos X="27" Y="167"/>
-        <UsageCount Value="7"/>
+        <UsageCount Value="6"/>
       </Unit>
       <Unit>
         <Filename Value="LibSelDevSelForm.pas"/>
@@ -124,7 +124,7 @@
         <ResourceBaseClass Value="Form"/>
         <EditorIndex Value="-1"/>
         <WindowIndex Value="0"/>
-        <UsageCount Value="8"/>
+        <UsageCount Value="7"/>
       </Unit>
       <Unit>
         <Filename Value="LibSelCatSel.pas"/>
@@ -133,7 +133,7 @@
         <ResourceBaseClass Value="Form"/>
         <EditorIndex Value="-1"/>
         <WindowIndex Value="0"/>
-        <UsageCount Value="8"/>
+        <UsageCount Value="7"/>
       </Unit>
       <Unit>
         <Filename Value="..\..\src\MikDefGenPluginLoader.pas"/>
@@ -142,7 +142,7 @@
         <WindowIndex Value="0"/>
         <TopLine Value="74"/>
         <CursorPos X="11" Y="55"/>
-        <UsageCount Value="1"/>
+        <UsageCount Value="0"/>
       </Unit>
       <Unit>
         <Filename Value="..\..\src\MikDefGenInPluginsAPI.pas"/>
@@ -151,7 +151,7 @@
         <WindowIndex Value="0"/>
         <TopLine Value="84"/>
         <CursorPos X="15" Y="101"/>
-        <UsageCount Value="5"/>
+        <UsageCount Value="4"/>
       </Unit>
       <Unit>
         <Filename Value="C:\codetyphon\fpcsrc\packages\fcl-xml\src\xmlread.pp"/>
@@ -161,7 +161,7 @@
         <WindowIndex Value="0"/>
         <TopLine Value="54"/>
         <CursorPos X="11" Y="38"/>
-        <UsageCount Value="2"/>
+        <UsageCount Value="1"/>
       </Unit>
       <Unit>
         <Filename Value="C:\codetyphon\fpcsrc\packages\fcl-xml\src\dom.pp"/>
@@ -171,7 +171,7 @@
         <WindowIndex Value="0"/>
         <TopLine Value="207"/>
         <CursorPos X="52" Y="235"/>
-        <UsageCount Value="2"/>
+        <UsageCount Value="1"/>
       </Unit>
       <Unit>
         <Filename Value="C:\codetyphon\typhon\lcl\include\menu.inc"/>
@@ -180,7 +180,7 @@
         <WindowIndex Value="0"/>
         <TopLine Value="317"/>
         <CursorPos Y="334"/>
-        <UsageCount Value="5"/>
+        <UsageCount Value="4"/>
       </Unit>
       <Unit>
         <Filename Value="C:\codetyphon\typhon\lcl\menus.pp"/>
@@ -190,125 +190,129 @@
         <WindowIndex Value="0"/>
         <TopLine Value="294"/>
         <CursorPos X="3" Y="147"/>
-        <UsageCount Value="6"/>
+        <UsageCount Value="5"/>
       </Unit>
     </Units>
     <JumpHistory HistoryIndex="29">
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="895" Column="34" TopLine="878"/>
+        <Caret Line="829" Column="37" TopLine="820"/>
       </Position>
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="929" Column="106" TopLine="899"/>
+        <Caret Line="814" Column="36" TopLine="785"/>
       </Position>
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="1016" Column="48" TopLine="996"/>
+        <Caret Line="811" Column="31" TopLine="784"/>
       </Position>
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="1283" Column="45" TopLine="1260"/>
+        <Caret Line="932" Column="19" TopLine="922"/>
       </Position>
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="1291" Column="52" TopLine="1265"/>
+        <Caret Line="954" Column="32" TopLine="944"/>
       </Position>
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="1400" Column="70" TopLine="1386"/>
+        <Caret Line="1386" Column="16" TopLine="1365"/>
       </Position>
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="1403" Column="109" TopLine="1392"/>
+        <Caret Line="208" Column="30" TopLine="193"/>
       </Position>
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="1660" Column="41" TopLine="1632"/>
+        <Caret Line="1226" Column="17" TopLine="1210"/>
       </Position>
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="166" Column="32" TopLine="147"/>
+        <Caret Line="2133" Column="44" TopLine="2123"/>
       </Position>
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="1395" Column="39" TopLine="1380"/>
+        <Caret Line="2148" Column="43" TopLine="2138"/>
       </Position>
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="1396" Column="129" TopLine="1381"/>
+        <Caret Line="1450" Column="40" TopLine="1421"/>
       </Position>
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="316" Column="16" TopLine="304"/>
+        <Caret Line="1451" Column="18" TopLine="1436"/>
       </Position>
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="1148" Column="14" TopLine="1126"/>
+        <Caret Line="232" Column="36" TopLine="217"/>
       </Position>
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="194" Column="30" TopLine="179"/>
+        <Caret Line="1229" Column="24" TopLine="1183"/>
       </Position>
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="929" Column="29" TopLine="912"/>
+        <Caret Line="1444" Column="26" TopLine="1434"/>
       </Position>
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
+        <Caret Line="1451" Column="24" TopLine="1434"/>
       </Position>
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="278" Column="40" TopLine="250"/>
+        <Caret Line="2189" Column="54" TopLine="2157"/>
       </Position>
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="1403" Column="46" TopLine="1376"/>
+        <Caret Line="1854" Column="40" TopLine="1842"/>
       </Position>
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
+        <Caret Line="452" Column="90" TopLine="432"/>
       </Position>
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="278" Column="40" TopLine="250"/>
+        <Caret Line="1234" Column="6" TopLine="1210"/>
       </Position>
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="1403" Column="46" TopLine="1376"/>
+        <Caret Line="1449" Column="26" TopLine="1433"/>
       </Position>
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
+        <Caret Line="1456" Column="24" TopLine="1439"/>
       </Position>
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="328" Column="35" TopLine="271"/>
+        <Caret Line="2168" Column="47" TopLine="2152"/>
       </Position>
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="1083" Column="25" TopLine="1069"/>
+        <Caret Line="2244" Column="26" TopLine="2216"/>
       </Position>
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
+        <Caret Line="233" Column="36" TopLine="218"/>
       </Position>
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="172" Column="13" TopLine="156"/>
+        <Caret Line="1234" Column="26" TopLine="1206"/>
       </Position>
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="409" Column="16" TopLine="402"/>
-      </Position>
-      <Position>
-        <Filename Value="LibSelChkForm.pas"/>
-        <Caret Line="42" Column="28" TopLine="22"/>
+        <Caret Line="1449" Column="26" TopLine="1421"/>
       </Position>
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="1181" Column="3" TopLine="1179"/>
+        <Caret Line="1456" Column="24" TopLine="1428"/>
       </Position>
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="1490" Column="3" TopLine="1485"/>
+        <Caret Line="2168" Column="47" TopLine="2140"/>
+      </Position>
+      <Position>
+        <Filename Value="LibSelMainForm.pas"/>
+        <Caret Line="2244" Column="26" TopLine="2217"/>
       </Position>
     </JumpHistory>
     <RunParams>
