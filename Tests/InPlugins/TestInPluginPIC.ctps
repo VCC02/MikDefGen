@@ -19,8 +19,8 @@
         <IsPartOfProject Value="True"/>
         <EditorIndex Value="2"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="99"/>
-        <CursorPos X="137" Y="122"/>
+        <TopLine Value="134"/>
+        <CursorPos X="56" Y="97"/>
         <UsageCount Value="210"/>
         <Loaded Value="True"/>
       </Unit>
@@ -48,8 +48,8 @@
         <IsVisibleTab Value="True"/>
         <EditorIndex Value="6"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="117"/>
-        <CursorPos X="10" Y="137"/>
+        <TopLine Value="93"/>
+        <CursorPos X="16" Y="102"/>
         <UsageCount Value="210"/>
         <Loaded Value="True"/>
       </Unit>
@@ -78,8 +78,8 @@
         <IsPartOfProject Value="True"/>
         <EditorIndex Value="1"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="29"/>
-        <CursorPos X="25" Y="65"/>
+        <TopLine Value="78"/>
+        <CursorPos X="145" Y="105"/>
         <UsageCount Value="202"/>
         <Loaded Value="True"/>
       </Unit>
@@ -130,7 +130,7 @@
         <WindowIndex Value="0"/>
         <TopLine Value="88"/>
         <CursorPos X="137" Y="107"/>
-        <UsageCount Value="108"/>
+        <UsageCount Value="125"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
@@ -140,14 +140,14 @@
         <WindowIndex Value="0"/>
         <TopLine Value="192"/>
         <CursorPos X="18" Y="210"/>
-        <UsageCount Value="1"/>
+        <UsageCount Value="9"/>
       </Unit>
       <Unit>
         <Filename Value="MikDefGenTestUtils.pas"/>
         <EditorIndex Value="-1"/>
         <WindowIndex Value="0"/>
         <CursorPos X="25" Y="3"/>
-        <UsageCount Value="5"/>
+        <UsageCount Value="3"/>
       </Unit>
       <Unit>
         <Filename Value="..\Common\ExpectedTestDataPIC.pas"/>
@@ -155,7 +155,7 @@
         <WindowIndex Value="-1"/>
         <TopLine Value="-1"/>
         <CursorPos X="-1" Y="-1"/>
-        <UsageCount Value="5"/>
+        <UsageCount Value="3"/>
       </Unit>
       <Unit>
         <Filename Value="C:\codetyphon\fpcsrc\rtl\win\sysutils.pp"/>
@@ -165,14 +165,10 @@
         <WindowIndex Value="0"/>
         <TopLine Value="1209"/>
         <CursorPos X="24" Y="1234"/>
-        <UsageCount Value="1"/>
+        <UsageCount Value="9"/>
       </Unit>
     </Units>
-    <JumpHistory HistoryIndex="29">
-      <Position>
-        <Filename Value="TestCaseInPlugindsPICMisc.pas"/>
-        <Caret Line="51" Column="18" TopLine="35"/>
-      </Position>
+    <JumpHistory HistoryIndex="28">
       <Position>
         <Filename Value="TestCaseInPlugindsPICMisc.pas"/>
         <Caret Line="110" Column="24" TopLine="80"/>

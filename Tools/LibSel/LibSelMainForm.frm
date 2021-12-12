@@ -710,6 +710,13 @@ object frmLibSelMain: TfrmLibSelMain
         OnClick = MenuItemRefreshDeviceInformationEntireListClick
       end
     end
+    object MenuItemSpaceCopyDev: TMenuItem
+      Caption = '-'
+    end
+    object MenuItemCopyPathsOfSelectedDeviceFiles: TMenuItem
+      Caption = 'Copy selected device file paths'
+      OnClick = MenuItemCopyPathsOfSelectedDeviceFilesClick
+    end
   end
   object imglstUsedLibs: TImageList
     BkColor = clWhite

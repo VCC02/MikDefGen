@@ -153,6 +153,26 @@ begin
 end;
 
 
+function IsReservedWord(AName: string): Boolean;
+const
+  CResWords: array[0..16] of string = ('BIT', 'SBIT', 'IN', 'OUT', 'ON', 'MOD', 'DIV', 'UNIT', 'MODULE', 'INT', 'PROGRAM',
+                                       'REPEAT', 'AS', 'OF', 'IS', 'CSTR', 'DIM');
+var
+  i: Integer;
+  ANameUpperCase: string;
+begin
+  Result := False;
+  ANameUpperCase := UpperCase(AName);
+
+  for i := 0 to High(CResWords) do
+    if ANameUpperCase = CResWords[i] then
+    begin
+      Result := True;
+      Exit;
+    end;
+end;
+
+
 //This function is far from perfect. For now, it attempts to be a working code.
 function GetBitsList(ASFRModeList: TDOMNode; RegisterName, ARegBitAvail: string; AFullRegSize: Integer): string;
 var
@@ -212,7 +232,7 @@ begin
                   else
                     RegBitNameArr[BitIndex] := BitName;
 
-                  AddBitNameToBitNameOffsetList(RegBitNameArr[BitIndex], BitSize, BitNameOffset_ListIndex);
+                  AddBitNameToBitNameOffsetList(BitName, BitSize, BitNameOffset_ListIndex);
 
                   OverridableName[BitIndex] := False;
                 end;
@@ -231,7 +251,7 @@ begin
                     if BitNameOffset > 0 then //the name is already used
                       RegBitNameArr[BitIndex + k] := BitName + CArcBitIndexSeparator[PluginArcBitSizeType] + IntToStr(k) + '_' + RegisterName
                     else
-                      RegBitNameArr[BitIndex + k] := BitName + CArcBitIndexSeparator[PluginArcBitSizeType] + IntToStr(k)
+                      RegBitNameArr[BitIndex + k] := BitName + CArcBitIndexSeparator[PluginArcBitSizeType] + IntToStr(k);
 
                     //RegBitNameArr[BitIndex + k] := BitName + CArcBitIndexSeparator[PluginArcBitSizeType] + IntToStr(k + BitNameOffset); //this gives a bitname with incremented offset across multiple registers
                     //OverridableName[BitIndex + k] := True; ////// not sure if this has to be set again
@@ -240,7 +260,6 @@ begin
                 Inc(BitIndex, BitSize);
 
                 AdjustArrLen(BitSize);
-                AddBitNameToBitNameOffsetList(RegBitNameArr[BitIndex], BitSize, BitNameOffset_ListIndex);
                 AddBitNameToBitNameOffsetList(BitName, BitSize, BitNameOffset_ListIndex);  //this will prevent some duplicated nambes, but it also prevents bit numbering across registers
               end;
             end
@@ -266,6 +285,9 @@ begin
         if (RegBitNameArr[j] = '') and (ARegBitAvail[AFullRegSize - j] <> '-') then
           RegBitNameArr[j] := RegisterName + CArcBitIndexSeparator[PluginArcBitSizeType] + IntToStr(j);
 
+        if IsReservedWord(RegBitNameArr[j]) then
+          RegBitNameArr[j] := RegisterName + '_' + RegBitNameArr[j];   //not sure which option is easier to have in code: <reg>_<bit> or <bit>_<reg>.
+
         BitsList := StringReplace(RegBitNameArr[j], 'n', 'NOT_', [rfReplaceAll]) + CBitNamesSeparator + BitsList;
       end;
 
@@ -290,6 +312,8 @@ begin
     SetLength(RegBitNameArr, 0);
     SetLength(OverridableName, 0);
   end;
+
+  //AddToLog('ListOfOffsetBitNames: ' + ListOfOffsetBitNames.Text);
 end;
 
 

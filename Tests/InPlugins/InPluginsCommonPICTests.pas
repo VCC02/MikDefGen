@@ -51,6 +51,16 @@ begin
 end;
 
 
+function GetPluginLog(APlugin: PInPlugin): string;
+begin
+  try
+    Result := APlugin^.GetLogContent;
+  except
+    Result := 'The plugin might not be loaded.';
+  end;
+end;
+
+
 procedure CommonTestGettingSFRNames(APlugin: PInPlugin; AExpectedHLSFRNames: PStrArr; AArraysLength: Integer);
 var
   SFRNames: TStringList;
@@ -68,7 +78,7 @@ end;
 procedure CommonTestGettingSFRs(APlugin: PInPlugin; AExpectedSFRNames, AExpectedSizes, AExpectedBitAvailabilities, AExpectedAddresses, AExpectedBitNames, AExpectedRegExtensions: PStrArr; AArraysLength: Integer);
 var
   SFRNames, Sizes, BitAvailabilities, Addresses, BitNames, RegExtensions: TStringList;
-  LastErr: string;
+  LastErr, Log: string;
 begin
   CreateStringLists([@SFRNames, @Sizes, @BitAvailabilities, @Addresses, @BitNames, @RegExtensions]);
 
@@ -76,11 +86,15 @@ begin
     try
       APlugin^.GetListOfSFRs(SFRNames, Sizes, BitAvailabilities, Addresses, BitNames, RegExtensions);
       LastErr := GetPluginLastErr(APlugin);
+      Log := GetPluginLog(APlugin);
     except
       on E: Exception do
       begin
         LastErr := GetPluginLastErr(APlugin);
-        raise Exception.Create('Exception calling GetListOfSFRs: ' + E.Message + '.  This is usually a plugin bug.  PluginLastError: ' + LastErr);
+        Log := GetPluginLog(APlugin);
+        raise Exception.Create('Exception calling GetListOfSFRs: ' + E.Message +
+                               '.  This is usually a plugin bug.  PluginLastError: ' + LastErr + LineEnding +
+                               'Plugin log: ' + LineEnding + Log);
       end;
     end;
 
@@ -88,7 +102,7 @@ begin
     Expect(Sizes).ToMatchContentOfStringArray(AExpectedSizes, AArraysLength, 'List=Sizes  PluginLastError: ' + LastErr);
     Expect(BitAvailabilities).ToMatchContentOfStringArray(AExpectedBitAvailabilities, AArraysLength, 'List=BitAvailabilities  PluginLastError: ' + LastErr);
     Expect(Addresses).ToMatchContentOfStringArray(AExpectedAddresses, AArraysLength, 'List=Addresses  PluginLastError: ' + LastErr);
-    Expect(BitNames).ToMatchContentOfStringArray(AExpectedBitNames, AArraysLength, 'List=BitNames  PluginLastError: ' + LastErr);
+    Expect(BitNames).ToMatchContentOfStringArray(AExpectedBitNames, AArraysLength, 'List=BitNames  PluginLastError: ' + LastErr + LineEnding + 'Plugin log: ' + LineEnding + Log);
     Expect(RegExtensions).ToMatchContentOfStringArray(AExpectedRegExtensions, AArraysLength, 'List=RegExtensions  PluginLastError: ' + LastErr);
   finally
     FreeStringLists([@SFRNames, @Sizes, @BitAvailabilities, @Addresses, @BitNames, @RegExtensions]);

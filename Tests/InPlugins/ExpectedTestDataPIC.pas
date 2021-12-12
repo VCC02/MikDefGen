@@ -35,42 +35,49 @@ uses
   Classes, SysUtils;
 
 const
-  CHLSFRCount = 13; //"High level" SFRs are the physical ones, without their subregisters
+  CHLSFRCount = 16; //"High level" SFRs are the physical ones, without their subregisters
   CExpectedHLSFRNames: array[0..CHLSFRCount - 1] of string =
     ('RXERRCNT', 'BRGCON1', 'BRGCON2', 'RXF6SIDL', 'RXF11SIDL', 'B2D0', 'RXM1EIDL', 'IPR3', 'T3CON',
     'TMR3',
     'FSR0',
     'TBLPTR',
-    'TOS');
+    'TOS',
+    'CLKRCON',
+    'MD9CON0',
+    'SPI1CON0');
 
-  CSFRCount = 23;
+  CSFRCount = 26;
   CExpectedSFRNames: array[0..CSFRCount - 1] of string =
     ('RXERRCNT', 'BRGCON1', 'BRGCON2', 'RXF6SIDL', 'RXF11SIDL', 'B2D0', 'RXM1EIDL', 'IPR3', 'T3CON',
       'TMR3', 'TMR3L', 'TMR3H',
       'FSR0', 'FSR0L', 'FSR0H',
       'TBLPTR', 'TBLPTRL', 'TBLPTRH', 'TBLPTRU',
-      'TOS', 'TOSL', 'TOSH', 'TOSU');
+      'TOS', 'TOSL', 'TOSH', 'TOSU',
+      'CLKRCON', 'MD9CON0', 'SPI1CON0');
 
   CExpectedSizes: array[0..CSFRCount - 1] of string =
     ('0x8', '0x8', '0x8', '0x8', '0x8', '0x8', '0x8', '0x8', '0x8',
      '0x10', '0x8', '0x8',
      '0x10', '0x8', '0x8',
      '0x18', '0x8', '0x8', '0x8',
-     '0x18', '0x8', '0x8', '0x8');
+     '0x18', '0x8', '0x8', '0x8',
+     '0x8', '0x8', '0x8');
 
   CExpectedBitAvailabilities: array[0..CSFRCount - 1] of string =
     ('rrrrrrrr', 'nnnnnnnn', 'nnnnnnnn', 'nnn-n-nn', 'nnn-n-nn', 'nnnnnnnn', 'nnnnnnnn', '--nnnnn-', 'nnnnnnnn',
      'nnnnnnnnnnnnnnnn', 'nnnnnnnn', 'nnnnnnnn',
      '----nnnnnnnnnnnn', 'nnnnnnnn', '----nnnn',
      '--nnnnnnnnnnnnnnnnnnnnnn', 'nnnnnnnn', 'nnnnnnnn', '--nnnnnn',
-     '---nnnnnnnnnnnnnnnnnnnnn', 'nnnnnnnn', 'nnnnnnnn', '---nnnnn');
+     '---nnnnnnnnnnnnnnnnnnnnn', 'nnnnnnnn', 'nnnnnnnn', '---nnnnn',
+     'n--nnnnn', 'n-rn---n', 'n----nnn');
 
   CExpectedAddresses: array[0..CSFRCount - 1] of string =
     ('0x0E41', '0x0E43', '0x0E44', '0x0E49', '0x0E5D', '0x0EA6', '0x0EFF', '0x0FA5', '0x0FB1',
      '0x0FB2', '0x0FB2', '0x0FB3',
      '0x0FE9', '0x0FE9', '0x0FEA',
      '0x0FF6', '0x0FF6', '0x0FF7', '0x0FF8',
-     '0x0FFD', '0x0FFD', '0x0FFE', '0x0FFF');
+     '0x0FFD', '0x0FFD', '0x0FFE', '0x0FFF',
+     '0x0039', '0x007A', '0x0084');
 
   CExpectedBitNames: array[0..CSFRCount - 1] of string =
     ('REC7\/REC6\/REC5\/REC4\/REC3\/REC2\/REC1\/REC0\/',
@@ -95,14 +102,18 @@ const
      '\/\/\/TOSU4\/TOSU3\/TOSU2\/TOSU1\/TOSU0\/TOSH7\/TOSH6\/TOSH5\/TOSH4\/TOSH3\/TOSH2\/TOSH1\/TOSH0\/TOSL7\/TOSL6\/TOSL5\/TOSL4\/TOSL3\/TOSL2\/TOSL1\/TOSL0\/',
      'TOSL7\/TOSL6\/TOSL5\/TOSL4\/TOSL3\/TOSL2\/TOSL1\/TOSL0\/',
      'TOSH7\/TOSH6\/TOSH5\/TOSH4\/TOSH3\/TOSH2\/TOSH1\/TOSH0\/',
-     '\/\/\/TOSU4\/TOSU3\/TOSU2\/TOSU1\/TOSU0\/');
+     '\/\/\/TOSU4\/TOSU3\/TOSU2\/TOSU1\/TOSU0\/',
+     'EN\/CLKRCON6\/CLKRCON5\/CLKRDC1\/CLKRDC0\/CLKRDIV2\/CLKRDIV1\/CLKRDIV0\/',
+     'EN_MD9CON0\/MD9CON0_6\/MD9CON0_OUT\/OPOL\/MD9CON0_3\/MD9CON0_2\/MD9CON0_1\/MD9CON0_BIT\/',
+     'EN_SPI1CON0\/SPI1CON0_6\/SPI1CON0_5\/SPI1CON0_4\/SPI1CON0_3\/LSBF\/MST\/BMODE\/');
 
   CExpectedRegExtensions: array[0..CSFRCount - 1] of string =
     ('- - -', '- - -', '- - -', '- - -', '- - -', '- - -', '- - -', '- - -', '- - -',
     '- - -', '- - -', '- - -',
     '- - -', '- - -', '- - -',
     '- - -', '- - -', '- - -', '- - -',
-    '- - -', '- - -', '- - -', '- - -');
+    '- - -', '- - -', '- - -', '- - -',
+    '- - -', '- - -', '- - -');
 
 
 const

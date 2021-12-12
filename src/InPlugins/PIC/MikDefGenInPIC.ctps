@@ -11,8 +11,8 @@
         <IsPartOfProject Value="True"/>
         <EditorIndex Value="0"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="85"/>
-        <CursorPos X="19" Y="79"/>
+        <TopLine Value="88"/>
+        <CursorPos X="15" Y="110"/>
         <UsageCount Value="203"/>
         <Loaded Value="True"/>
       </Unit>
@@ -36,10 +36,11 @@
       <Unit>
         <Filename Value="PICSFRs.pas"/>
         <IsPartOfProject Value="True"/>
+        <IsVisibleTab Value="True"/>
         <EditorIndex Value="3"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="21"/>
-        <CursorPos X="97" Y="90"/>
+        <TopLine Value="144"/>
+        <CursorPos X="90" Y="158"/>
         <UsageCount Value="213"/>
         <Loaded Value="True"/>
       </Unit>
@@ -56,11 +57,10 @@
       <Unit>
         <Filename Value="PICDeviceInfo.pas"/>
         <IsPartOfProject Value="True"/>
-        <IsVisibleTab Value="True"/>
         <EditorIndex Value="1"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="200"/>
-        <CursorPos X="36" Y="214"/>
+        <TopLine Value="176"/>
+        <CursorPos X="41" Y="201"/>
         <UsageCount Value="202"/>
         <Loaded Value="True"/>
       </Unit>
@@ -69,7 +69,7 @@
         <IsPartOfProject Value="True"/>
         <EditorIndex Value="2"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="42"/>
+        <TopLine Value="27"/>
         <CursorPos X="43" Y="61"/>
         <UsageCount Value="201"/>
         <Loaded Value="True"/>
@@ -80,7 +80,7 @@
         <EditorIndex Value="7"/>
         <WindowIndex Value="0"/>
         <CursorPos X="17" Y="22"/>
-        <UsageCount Value="191"/>
+        <UsageCount Value="202"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
@@ -88,9 +88,9 @@
         <IsPartOfProject Value="True"/>
         <EditorIndex Value="6"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="10"/>
-        <CursorPos X="5" Y="32"/>
-        <UsageCount Value="185"/>
+        <TopLine Value="43"/>
+        <CursorPos X="3" Y="71"/>
+        <UsageCount Value="207"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
@@ -99,14 +99,14 @@
         <EditorIndex Value="-1"/>
         <WindowIndex Value="0"/>
         <CursorPos X="14" Y="5"/>
-        <UsageCount Value="45"/>
+        <UsageCount Value="43"/>
       </Unit>
       <Unit>
         <Filename Value="..\Common\exports.inc"/>
         <FRMtype Value="0"/>
         <EditorIndex Value="-1"/>
         <WindowIndex Value="0"/>
-        <UsageCount Value="45"/>
+        <UsageCount Value="43"/>
       </Unit>
       <Unit>
         <Filename Value="C:\codetyphon\fpcsrc\packages\fcl-xml\src\xmlread.pp"/>
@@ -116,7 +116,7 @@
         <WindowIndex Value="0"/>
         <TopLine Value="21"/>
         <CursorPos X="26" Y="43"/>
-        <UsageCount Value="2"/>
+        <UsageCount Value="0"/>
       </Unit>
       <Unit>
         <Filename Value="C:\codetyphon\fpcsrc\packages\fv\src\dialogs.pas"/>
@@ -125,7 +125,7 @@
         <EditorIndex Value="-1"/>
         <WindowIndex Value="0"/>
         <TopLine Value="22"/>
-        <UsageCount Value="5"/>
+        <UsageCount Value="3"/>
       </Unit>
       <Unit>
         <Filename Value="C:\codetyphon\fpcsrc\rtl\objpas\sysutils\sysutilh.inc"/>
@@ -134,7 +134,7 @@
         <WindowIndex Value="0"/>
         <TopLine Value="258"/>
         <CursorPos X="33" Y="281"/>
-        <UsageCount Value="5"/>
+        <UsageCount Value="3"/>
       </Unit>
       <Unit>
         <Filename Value="C:\codetyphon\fpcsrc\rtl\win\syswinh.inc"/>
@@ -142,7 +142,7 @@
         <EditorIndex Value="-1"/>
         <WindowIndex Value="0"/>
         <CursorPos X="2" Y="20"/>
-        <UsageCount Value="5"/>
+        <UsageCount Value="3"/>
       </Unit>
       <Unit>
         <Filename Value="C:\codetyphon\fpcsrc\rtl\inc\systemh.inc"/>
@@ -151,7 +151,7 @@
         <WindowIndex Value="0"/>
         <TopLine Value="1514"/>
         <CursorPos X="10" Y="1531"/>
-        <UsageCount Value="2"/>
+        <UsageCount Value="0"/>
       </Unit>
       <Unit>
         <Filename Value="..\..\Common\PICCFGTypes.pas"/>
@@ -159,50 +159,10 @@
         <WindowIndex Value="-1"/>
         <TopLine Value="-1"/>
         <CursorPos X="-1" Y="-1"/>
-        <UsageCount Value="12"/>
+        <UsageCount Value="10"/>
       </Unit>
     </Units>
-    <JumpHistory HistoryIndex="29">
-      <Position>
-        <Filename Value="PICInterrupts.pas"/>
-        <Caret Line="177" Column="49" TopLine="152"/>
-      </Position>
-      <Position>
-        <Filename Value="PICInterrupts.pas"/>
-        <Caret Line="215" Column="61" TopLine="185"/>
-      </Position>
-      <Position>
-        <Filename Value="PICInterrupts.pas"/>
-        <Caret Line="68" Column="38" TopLine="56"/>
-      </Position>
-      <Position>
-        <Filename Value="PICInterrupts.pas"/>
-        <Caret Line="132" Column="99" TopLine="119"/>
-      </Position>
-      <Position>
-        <Filename Value="PICInterrupts.pas"/>
-        <Caret Line="151" Column="38" TopLine="135"/>
-      </Position>
-      <Position>
-        <Filename Value="PICInterrupts.pas"/>
-        <Caret Line="175" Column="27" TopLine="162"/>
-      </Position>
-      <Position>
-        <Filename Value="PICInterrupts.pas"/>
-        <Caret Line="176" Column="50" TopLine="162"/>
-      </Position>
-      <Position>
-        <Filename Value="PICInterrupts.pas"/>
-        <Caret Line="189" Column="90" TopLine="161"/>
-      </Position>
-      <Position>
-        <Filename Value="PICInterrupts.pas"/>
-        <Caret Line="217" Column="83" TopLine="189"/>
-      </Position>
-      <Position>
-        <Filename Value="PICInterrupts.pas"/>
-        <Caret Line="21" Column="17"/>
-      </Position>
+    <JumpHistory HistoryIndex="28">
       <Position>
         <Filename Value="PICInterrupts.pas"/>
         <Caret Line="40" Column="43" TopLine="40"/>
@@ -283,21 +243,50 @@
         <Filename Value="PICDeviceInfo.pas"/>
         <Caret Line="199" Column="22" TopLine="199"/>
       </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="215" Column="43" TopLine="207"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="294" Column="12" TopLine="196"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="239" Column="133" TopLine="228"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="203" Column="18" TopLine="189"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="201" Column="40" TopLine="199"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="271" Column="45" TopLine="248"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="272" Column="53" TopLine="245"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="163" Column="21" TopLine="143"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="156" Column="20" TopLine="274"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\PICSFRTypes.pas"/>
+        <Caret Line="71" Column="3" TopLine="43"/>
+      </Position>
     </JumpHistory>
     <RunParams>
       <FormatVersion Value="2"/>
       <Modes ActiveMode=""/>
     </RunParams>
   </ProjectSession>
-  <Debugging>
-    <BreakPoints>
-      <Item>
-        <Kind Value="bpkSource"/>
-        <WatchScope Value="wpsLocal"/>
-        <WatchKind Value="wpkWrite"/>
-        <Source Value="PICSFRs.pas"/>
-        <Line Value="200"/>
-      </Item>
-    </BreakPoints>
-  </Debugging>
 </CONFIG>

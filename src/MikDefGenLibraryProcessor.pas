@@ -517,13 +517,14 @@ begin
   for i := 0 to ASFRNames.Count - 1 do
   begin
     if Length(ASFRBitAvailabilities.Strings[i]) = CArcBitSize[ACurrentArchitecture] then
-    begin
-      AOutPlugin^.AddSFRBitsWithExtraName(ASFRNames.Strings[i],
-                                          ASFRBitAvailabilities.Strings[i],
-                                          StringReplace(ASFRBitNames.Strings[i], CBitNamesSeparator, LineEnding, [rfReplaceAll]),
-                                          CArchBitOrder[ACurrentArchitecture]);
-      AOutPlugin^.AddEmptyLine;
-    end;
+      if StrToIntDef(ASFRSizes.Strings[i], 8) <= CArcBitSize[ACurrentArchitecture] then  ///////////////// quick fix to avoid adding joined registers, which will lead to duplicate names
+      begin
+        AOutPlugin^.AddSFRBitsWithExtraName(ASFRNames.Strings[i],
+                                            ASFRBitAvailabilities.Strings[i],
+                                            StringReplace(ASFRBitNames.Strings[i], CBitNamesSeparator, LineEnding, [rfReplaceAll]),
+                                            CArchBitOrder[ACurrentArchitecture]);
+        AOutPlugin^.AddEmptyLine;
+      end;
 
     if ACurrentArchitecture = abs32bit then
     begin

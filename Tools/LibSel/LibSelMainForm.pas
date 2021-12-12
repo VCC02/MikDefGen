@@ -80,6 +80,8 @@ type
     lbeSearchForDevice: TLabeledEdit;
     lbeSearchForInstructionset: TLabeledEdit;
     lblDevices: TLabel;
+    MenuItemCopyPathsOfSelectedDeviceFiles: TMenuItem;
+    MenuItemSpaceCopyDev: TMenuItem;
     MenuItemRefreshDeviceInformationEntireList: TMenuItem;
     MenuItemRefreshDeviceInformationStartAtSelected: TMenuItem;
     MenuItemRefreshDeviceInformation: TMenuItem;
@@ -138,6 +140,7 @@ type
     procedure MenuItemAddDevicesToListClick(Sender: TObject);
     procedure MenuItemAddLibrariesClick(Sender: TObject);
     procedure MenuItemCopyDevLibrarySelectionClick(Sender: TObject);
+    procedure MenuItemCopyPathsOfSelectedDeviceFilesClick(Sender: TObject);
     procedure MenuItemExitClick(Sender: TObject);
     procedure MenuItemLibrarySelectionClick(Sender: TObject);
     procedure MenuItemNewFileClick(Sender: TObject);
@@ -782,6 +785,36 @@ begin
     Clipboard.AsText := Content.Text;
   finally
     Content.Free;
+  end;
+end;
+
+
+procedure TfrmLibSelMain.MenuItemCopyPathsOfSelectedDeviceFilesClick(
+  Sender: TObject);
+var
+  Node: PVirtualNode;
+  ListOfPaths: TStringList;
+begin
+  Node := vstDevices.GetFirstSelected;
+
+  if Node = nil then
+  begin
+    MessageDlg('Please select at least one device.', mtInformation, [mbOK], 0);
+    Exit;
+  end;
+
+  ListOfPaths := TStringList.Create;
+  try
+    repeat
+      if vstDevices.Selected[Node] then
+        ListOfPaths.Add(FDevices[Node^.Index].FileName);
+
+      Node := Node^.NextSibling;
+    until Node = nil;
+
+    Clipboard.AsText := ListOfPaths.Text;
+  finally
+    ListOfPaths.Free;
   end;
 end;
 

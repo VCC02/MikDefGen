@@ -194,7 +194,7 @@ begin
   BitIndexStr := IntToStr(BitIndex);
 
   AFileContent.Add('    const register unsigned short int ' + ABitName + ' = ' + BitIndexStr + ';');
-  AFileContent.Add('    sbit  ' + ABitName + '_bit at ' + ARegisterName + '.B' + BitIndexStr);
+  AFileContent.Add('    sbit  ' + ABitName + '_bit at ' + ARegisterName + '.B' + BitIndexStr + ';');
 end;
 
 

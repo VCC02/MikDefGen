@@ -9,21 +9,21 @@
         <Filename Value="MikDefGenOutPICC.ppr"/>
         <FRMtype Value="0"/>
         <IsPartOfProject Value="True"/>
-        <IsVisibleTab Value="True"/>
         <EditorIndex Value="0"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="60"/>
-        <CursorPos X="7" Y="78"/>
+        <TopLine Value="121"/>
+        <CursorPos X="30" Y="126"/>
         <UsageCount Value="32"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
         <Filename Value="..\..\Common\OutPluginUtilsC.pas"/>
         <IsPartOfProject Value="True"/>
+        <IsVisibleTab Value="True"/>
         <EditorIndex Value="1"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="68"/>
-        <CursorPos X="10" Y="84"/>
+        <TopLine Value="181"/>
+        <CursorPos X="84" Y="195"/>
         <UsageCount Value="32"/>
         <Loaded Value="True"/>
       </Unit>
@@ -46,7 +46,7 @@
         <UsageCount Value="32"/>
       </Unit>
     </Units>
-    <JumpHistory HistoryIndex="27">
+    <JumpHistory HistoryIndex="29">
       <Position>
         <Filename Value="MikDefGenOutPICC.ppr"/>
         <Caret Line="190" TopLine="129"/>
@@ -158,21 +158,18 @@
         <Filename Value="MikDefGenOutPICC.ppr"/>
         <Caret Line="29" Column="33" TopLine="16"/>
       </Position>
+      <Position>
+        <Filename Value="MikDefGenOutPICC.ppr"/>
+        <Caret Line="78" Column="7" TopLine="57"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenOutPICC.ppr"/>
+        <Caret Line="126" Column="30" TopLine="121"/>
+      </Position>
     </JumpHistory>
     <RunParams>
       <FormatVersion Value="2"/>
       <Modes ActiveMode=""/>
     </RunParams>
   </ProjectSession>
-  <Debugging>
-    <BreakPoints>
-      <Item>
-        <Kind Value="bpkSource"/>
-        <WatchScope Value="wpsLocal"/>
-        <WatchKind Value="wpkWrite"/>
-        <Source Value="..\..\Common\OutPluginUtilsC.pas"/>
-        <Line Value="114"/>
-      </Item>
-    </BreakPoints>
-  </Debugging>
 </CONFIG>
