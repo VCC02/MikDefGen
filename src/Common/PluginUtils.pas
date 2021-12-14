@@ -51,6 +51,8 @@ const
 
 function GenBlanks(ACount: Integer): string;
 function HexToInt(AHex: string): DWord;
+function FastReplaceBitNameSeparatorToCRLF(ASFRBits: string): string;
+function FastReplaceCRLFToBitNameSeparator(ASFRBits: string): string;
 
 
 implementation
@@ -101,6 +103,37 @@ begin
   end;
 end;
 
+
+function FastReplaceBitNameSeparatorToCRLF(ASFRBits: string): string;     //the ASFRBits string can be something like '\/\/\/\/\/PR2\/PR1\/PR0\/'
+var
+  i: Integer;
+begin
+  for i := 1 to Length(ASFRBits) - 1 do   //-1, because of indexing with +1
+    if (ASFRBits[i] = CBitNamesSeparator[1]) and (ASFRBits[i + 1] = CBitNamesSeparator[2]) then
+    begin
+      ASFRBits[i] := #13;
+      ASFRBits[i + 1] := #10;
+      Continue;
+    end;
+
+  Result := ASFRBits;
+end;
+
+
+function FastReplaceCRLFToBitNameSeparator(ASFRBits: string): string;     //the ASFRBits string can be something like CRLFCRLFCRLFCRLFCRLF + 'PR2' + CRLF + 'PR1' + CRLF + 'PR0' + CRLF
+var
+  i: Integer;
+begin
+  for i := 1 to Length(ASFRBits) - 1 do   //-1, because of indexing with +1
+    if (ASFRBits[i] = #13) and (ASFRBits[i + 1] = #10) then
+    begin
+      ASFRBits[i] := CBitNamesSeparator[1];
+      ASFRBits[i + 1] := CBitNamesSeparator[2];
+      Continue;
+    end;
+
+  Result := ASFRBits;
+end;
 
 
 end.

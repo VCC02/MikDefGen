@@ -52,6 +52,43 @@ threadvar
   ListOfOffsetBitNameOffsets: TStringList;
 
 
+function IsReservedWord(AName: string): Boolean;
+const
+  CResWords: array[0..21] of string = ('BIT', 'SBIT', 'IN', 'OUT', 'ON', 'MOD', 'DIV', 'UNIT', 'MODULE', 'INT', 'PROGRAM',
+                                       'REPEAT', 'AS', 'OF', 'IS', 'CSTR', 'DIM', 'IF', 'DO', 'TO', 'BEGIN', 'END');
+var
+  i: Integer;
+  ANameUpperCase: string;
+begin
+  Result := False;
+  ANameUpperCase := UpperCase(AName);
+
+  for i := 0 to High(CResWords) do
+    if ANameUpperCase = CResWords[i] then
+    begin
+      Result := True;
+      Exit;
+    end;
+end;
+
+
+procedure AddAliasListAsSFR(AListOfSFRs: TStringList; ASFRDefNode: TDOMNode);
+var
+  i: Integer;
+  AliasList: TDOMNodeList;
+  AliasListNode: TDOMNode;
+begin
+  AliasListNode := ASFRDefNode.FindNode('edc:AliasList');
+  if AliasListNode <> nil then
+  begin
+    AliasList := AliasListNode.GetChildNodes;
+    for i := 0 to AliasList.Count - 1 do
+      if AliasList.Item[i].NodeName = 'edc:LegacyAlias' then
+        AListOfSFRs.Add(GetPotentialNodeValue(AliasList.Item[i].Attributes.GetNamedItem('edc:cname'), 'unknown_alias'));
+  end;
+end;
+
+
 //Only top level SFRs are added to the list  (i.e. TOSL, TOSH, TOSU, which are part of TOS, will not be added).
 function GetListOfSFRNames(AListOfNames: Pointer): Integer; cdecl;
 var
@@ -61,6 +98,7 @@ var
   RegardlessOfModeNode: TDOMNode;
   RegardlessOfModeNodes: TDOMNodeList;
   SFRDataSectorNodes: TDOMNodeList;
+  SFRName: string;
 begin
   SFRs := TStringList.Create;
   try
@@ -87,7 +125,15 @@ begin
           begin
             if (SFRDataSectorNodes.Item[j].NodeName = 'edc:SFRDef') or
                (SFRDataSectorNodes.Item[j].NodeName = 'edc:JoinedSFRDef') then
-              SFRs.Add(SFRDataSectorNodes.Item[j].Attributes.GetNamedItem('edc:cname').NodeValue);
+              begin
+                SFRName := GetPotentialNodeValue(SFRDataSectorNodes.Item[j].Attributes.GetNamedItem('edc:cname'), '');
+
+                if IsReservedWord(SFRName) then
+                  SFRName := SFRName + '_REG';
+
+                SFRs.Add(SFRName);
+                AddAliasListAsSFR(SFRs, SFRDataSectorNodes.Item[j]);
+              end;
           end;
         end;
     finally
@@ -150,26 +196,6 @@ begin
     Result := HexToInt(SizeStr)
   else
     Result := StrToIntDef(SizeStr, 0);
-end;
-
-
-function IsReservedWord(AName: string): Boolean;
-const
-  CResWords: array[0..16] of string = ('BIT', 'SBIT', 'IN', 'OUT', 'ON', 'MOD', 'DIV', 'UNIT', 'MODULE', 'INT', 'PROGRAM',
-                                       'REPEAT', 'AS', 'OF', 'IS', 'CSTR', 'DIM');
-var
-  i: Integer;
-  ANameUpperCase: string;
-begin
-  Result := False;
-  ANameUpperCase := UpperCase(AName);
-
-  for i := 0 to High(CResWords) do
-    if ANameUpperCase = CResWords[i] then
-    begin
-      Result := True;
-      Exit;
-    end;
 end;
 
 
@@ -317,34 +343,70 @@ begin
 end;
 
 
+procedure AddSFRAliasesInfoToLists(SFRNode: TDOMNode; ASFRs, ASizes, ABitAvailabilities, AAddresses, ABitNames, ARegExtensions: TStringList; ASizeToAdd, ABitAvailToAdd, AAddrToAdd: string);
+var
+  ListOfSFRAliases: TStringList;
+  i: Integer;
+begin
+  ListOfSFRAliases := TStringList.Create;
+  try
+    AddAliasListAsSFR(ListOfSFRAliases, SFRNode);
+    for i := 0 to ListOfSFRAliases.Count - 1 do
+    begin
+      ASFRs.Add(ListOfSFRAliases.Strings[i]);
+      ASizes.Add(ASizeToAdd);
+      ABitAvailabilities.Add(ABitAvailToAdd);
+      AAddresses.Add(AAddrToAdd);
+      ABitNames.Add('');
+      ARegExtensions.Add('- - -');
+    end;
+  finally
+    ListOfSFRAliases.Free;
+  end;
+end;
+
+
+procedure ClearBitAvailability(var BitAvail: string);
+var
+  i: Integer;
+begin
+  for i := 1 to Length(BitAvail) do
+    BitAvail[i] := '-';
+end;
+
+
 procedure AddSFRInfoToLists(SFRNode: TDOMNode; ASFRs, ASizes, ABitAvailabilities, AAddresses, ABitNames, ARegExtensions: TStringList);
 var
-  Temp, RegisterName, TempBitAvail: string;
+  TempSize, TempAddr, TempPortals, RegisterName, TempBitAvail: string;
   SFRModeList: TDOMNode;
   FullRegSize: Integer;
 begin
   try
     RegisterName := GetPotentialNodeValue(SFRNode.Attributes.GetNamedItem('edc:cname'), '===UnknownReg');
+
+    if IsReservedWord(RegisterName) then
+      RegisterName := RegisterName + '_REG';
+
     ASFRs.Add(RegisterName);
 
-    Temp := GetPotentialNodeValue(SFRNode.Attributes.GetNamedItem('edc:nzwidth'), '0x0');
-    if Pos('0x', Temp) = 0 then
-      Temp := '0x' + IntToHex(StrToIntDef(Temp, 0), 1);  //hex is the default one
+    TempSize := GetPotentialNodeValue(SFRNode.Attributes.GetNamedItem('edc:nzwidth'), '0x0');
+    if Pos('0x', TempSize) = 0 then
+      TempSize := '0x' + IntToHex(StrToIntDef(TempSize, 0), 1);  //hex is the default one
 
-    ASizes.Add(Temp);
-    FullRegSize := HexToInt(Temp);
+    ASizes.Add(TempSize);
+    FullRegSize := HexToInt(TempSize);
 
-    Temp := GetPotentialNodeValue(SFRNode.Attributes.GetNamedItem('edc:_addr'), '===UnknownAddress');
+    TempAddr := GetPotentialNodeValue(SFRNode.Attributes.GetNamedItem('edc:_addr'), '===UnknownAddress');
 
     case PluginArcBitSizeType of
       abs8bit, abs16bit:
-        Temp := '0x' + IntToHex(HexToInt(Temp), 4);   //probably, it would be faster to generate 1, 2 or 3 '0's, and concatenate them, instead of converting to/from hex
+        TempAddr := '0x' + IntToHex(HexToInt(TempAddr), 4);   //probably, it would be faster to generate 1, 2 or 3 '0's, and concatenate them, instead of converting to/from hex
 
       abs32bit:
-        Temp := '0x' + IntToHex(HexToInt(Temp) or $A0000000, 8);  //convert to kseg
+        TempAddr := '0x' + IntToHex(HexToInt(TempAddr) or $A0000000, 8);  //convert to kseg
     end;
 
-    AAddresses.Add(Temp);
+    AAddresses.Add(TempAddr);
 
     TempBitAvail := GetPotentialNodeValue(SFRNode.Attributes.GetNamedItem('edc:access'), ''); //'===UnknownBitAvailabilities'
     ABitAvailabilities.Add(TempBitAvail);
@@ -358,12 +420,74 @@ begin
 
     ABitNames.Add(GetBitsList(SFRModeList, RegisterName, TempBitAvail, FullRegSize));
 
-    Temp := GetPotentialNodeValue(SFRNode.Attributes.GetNamedItem('edc:portals'), '- - -');
-    ARegExtensions.Add(Temp);
+    TempPortals := GetPotentialNodeValue(SFRNode.Attributes.GetNamedItem('edc:portals'), '- - -');
+    ARegExtensions.Add(TempPortals);
 
+    ClearBitAvailability(TempBitAvail);    //set none for aliases
+    AddSFRAliasesInfoToLists(SFRNode, ASFRs, ASizes, ABitAvailabilities, AAddresses, ABitNames, ARegExtensions, TempSize, TempBitAvail, TempAddr);
   except
     on E: Exception do
       PluginLastError := 'Exception on AddSFRInfoToLists: ' + E.Message;
+  end;
+end;
+
+
+//This function is faster if searching with pos, than unpacking every item into CRLF separated bitnames, then verify each of them.
+function IndexOfBitWithPosAndExcludedIndex(AStringList: TStringList; ASearchedBitName: string; AExcludedIndex: Integer): Integer;
+var
+  i, BitPos, SearchedBitNameLen: Integer;
+  CurrentItem: string;
+begin
+  SearchedBitNameLen := Length(ASearchedBitName);
+  Result := -1;
+
+  if SearchedBitNameLen = 0 then
+    Exit;
+
+  for i := 0 to AStringList.Count - 1 do
+    if i <> AExcludedIndex then  //AExcludedIndex is the index where the ASearchedItem might actually be found, so skip this
+    begin
+      CurrentItem := AStringList.Strings[i];
+      BitPos := Pos(ASearchedBitName + CBitNamesSeparator, CurrentItem);
+
+      if (BitPos = 1) or ((BitPos > 2) and (Copy(CurrentItem, BitPos - 2, 2) = CBitNamesSeparator)) then
+      begin
+        Result := i;
+        Exit;
+      end;
+    end; //for i, if
+end;
+
+
+procedure FixDuplicatedSFRBitNames(SFRs, BitNames: TStringList);
+var
+  ListOfSFRBits: TStringList;
+  i, j: Integer;
+  Found: Boolean;
+  CurrentBitName: string;
+begin
+  for i := 0 to BitNames.Count - 1 do
+  begin
+    ListOfSFRBits := TStringList.Create;
+    try
+      ListOfSFRBits.Text := FastReplaceBitNameSeparatorToCRLF(BitNames.Strings[i]);
+
+      Found := False;
+      for j := 0 to ListOfSFRBits.Count - 1 do
+      begin
+        CurrentBitName := ListOfSFRBits.Strings[j];
+        if (SFRs.IndexOf(CurrentBitName) > -1) or (IndexOfBitWithPosAndExcludedIndex(BitNames, CurrentBitName, i) > -1) then
+        begin
+          Found := True;
+          ListOfSFRBits.Strings[j] := SFRs.Strings[i] + '_' + CurrentBitName;
+        end;
+      end;
+
+      if Found then
+        BitNames.Strings[i] := FastReplaceCRLFToBitNameSeparator(ListOfSFRBits.Text);
+    finally
+      ListOfSFRBits.Free;
+    end;
   end;
 end;
 
@@ -471,6 +595,8 @@ begin
               end;
             end; //for j
           end; //data sector
+
+        FixDuplicatedSFRBitNames(SFRs, BitNames);
       except
         on E: Exception do
         begin

@@ -35,16 +35,16 @@ uses
   Classes, SysUtils;
 
 const
-  CHLSFRCount = 7; //"High level" SFRs are the physical ones, without their subregisters
+  CHLSFRCount = 8; //"High level" SFRs are the physical ones, without their subregisters
   CExpectedHLSFRNames: array[0..CHLSFRCount - 1] of string =
-    ('CFGCON', 'DEVID', 'SYSKEY', 'PMD1', 'PMD3', 'ETHRXWM', 'EMAC1MAXF');
+    ('CFGCON', 'DEVID', 'SYSKEY', 'PMD1', 'PMD3', 'ETHRXWM', 'EMAC1MAXF', 'EMACxMAXF');
 
-  CSFRCount = 7;
+  CSFRCount = 8;
   CExpectedSFRNames: array[0..CSFRCount - 1] of string =
-    ('CFGCON', 'DEVID', 'SYSKEY', 'PMD1', 'PMD3', 'ETHRXWM', 'EMAC1MAXF');
+    ('CFGCON', 'DEVID', 'SYSKEY', 'PMD1', 'PMD3', 'ETHRXWM', 'EMAC1MAXF', 'EMACxMAXF');
 
   CExpectedSizes: array[0..CSFRCount - 1] of string =
-    ('0x20', '0x20', '0x20', '0x20', '0x20', '0x20', '0x20');
+    ('0x20', '0x20', '0x20', '0x20', '0x20', '0x20', '0x20', '0x20');
 
   CExpectedBitAvailabilities: array[0..CSFRCount - 1] of string =
     ('------nn------nn--nnn--nn-nnnn-n',
@@ -53,10 +53,11 @@ const
     '-------------------n-----------n',
     '-------nnnnnnnnn-------nnnnnnnnn',
     '--------nnnnnnnn--------nnnnnnnn',
-    '----------------nnnnnnnnnnnnnnnn');
+    '----------------nnnnnnnnnnnnnnnn',
+    '--------------------------------');
 
   CExpectedAddresses: array[0..CSFRCount - 1] of string =
-    ('0xBF800000', '0xBF800020', '0xBF800030', '0xBF800040', '0xBF800060', '0xBF8820B0', '0xBF882250');
+    ('0xBF800000', '0xBF800020', '0xBF800030', '0xBF800040', '0xBF800060', '0xBF8820B0', '0xBF882250', '0xBF882250');
 
   CExpectedBitNames: array[0..CSFRCount - 1] of string =
     ('\/\/\/\/\/\/DMAPRI\/CPUPRI\/CFGCON23\/CFGCON22\/CFGCON21\/CFGCON20\/CFGCON19\/CFGCON18\/ICACLK\/OCACLK\/CFGCON15\/CFGCON14\/IOLOCK\/PMDLOCK\/PGLOCK\/CFGCON10\/CFGCON9\/USBSSEN\/IOANCPN\/CFGCON6\/ECCCON1\/ECCCON0\/JTAGEN\/TROEN\/CFGCON1\/TDOEN\/',
@@ -65,11 +66,11 @@ const
      '\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/CVRMD\/PMD1_11\/PMD1_10\/PMD1_9\/PMD1_8\/PMD1_7\/PMD1_6\/PMD1_5\/PMD1_4\/PMD1_3\/PMD1_2\/PMD1_1\/ADCMD\/',
      '\/\/\/\/\/\/\/OC9MD\/OC8MD\/OC7MD\/OC6MD\/OC5MD\/OC4MD\/OC3MD\/OC2MD\/OC1MD\/PMD3_15\/PMD3_14\/PMD3_13\/PMD3_12\/PMD3_11\/PMD3_10\/PMD3_9\/IC9MD\/IC8MD\/IC7MD\/IC6MD\/IC5MD\/IC4MD\/IC3MD\/IC2MD\/IC1MD\/',
      'w31\/w30\/w29\/w28\/w27\/w26\/w25\/w24\/RXFWM7\/RXFWM6\/RXFWM5\/RXFWM4\/RXFWM3\/RXFWM2\/RXFWM1\/RXFWM0\/ETHRXWM15\/ETHRXWM14\/ETHRXWM13\/ETHRXWM12\/ETHRXWM11\/ETHRXWM10\/ETHRXWM9\/ETHRXWM8\/RXEWM7\/RXEWM6\/RXEWM5\/RXEWM4\/RXEWM3\/RXEWM2\/RXEWM1\/RXEWM0\/',
-     'w31_EMAC1MAXF\/w30_EMAC1MAXF\/w29_EMAC1MAXF\/w28_EMAC1MAXF\/w27_EMAC1MAXF\/w26_EMAC1MAXF\/w25_EMAC1MAXF\/w24_EMAC1MAXF\/w23_EMAC1MAXF\/w22_EMAC1MAXF\/w21_EMAC1MAXF\/w20_EMAC1MAXF\/w19_EMAC1MAXF\/w18_EMAC1MAXF\/w17_EMAC1MAXF\/w16_EMAC1MAXF\/MACMAXF15\/MACMAXF14\/MACMAXF13\/MACMAXF12\/MACMAXF11\/MACMAXF10\/MACMAXF9\/MACMAXF8\/MACMAXF7\/MACMAXF6\/MACMAXF5\/MACMAXF4\/MACMAXF3\/MACMAXF2\/MACMAXF1\/MACMAXF0\/'
-     );
+     'w31_EMAC1MAXF\/w30_EMAC1MAXF\/w29_EMAC1MAXF\/w28_EMAC1MAXF\/w27_EMAC1MAXF\/w26_EMAC1MAXF\/w25_EMAC1MAXF\/w24_EMAC1MAXF\/w23_EMAC1MAXF\/w22_EMAC1MAXF\/w21_EMAC1MAXF\/w20_EMAC1MAXF\/w19_EMAC1MAXF\/w18_EMAC1MAXF\/w17_EMAC1MAXF\/w16_EMAC1MAXF\/MACMAXF15\/MACMAXF14\/MACMAXF13\/MACMAXF12\/MACMAXF11\/MACMAXF10\/MACMAXF9\/MACMAXF8\/MACMAXF7\/MACMAXF6\/MACMAXF5\/MACMAXF4\/MACMAXF3\/MACMAXF2\/MACMAXF1\/MACMAXF0\/',
+     '');
 
   CExpectedRegExtensions: array[0..CSFRCount - 1] of string =
-    ('- - -', '- - -', '- - -', 'CLR SET INV', 'CLR SET INV', 'CLR SET INV', 'CLR SET INV');
+    ('- - -', '- - -', '- - -', 'CLR SET INV', 'CLR SET INV', 'CLR SET INV', 'CLR SET INV', '- - -');
 
 const
   CExpectedDeviceName: string = 'PIC32MZ';

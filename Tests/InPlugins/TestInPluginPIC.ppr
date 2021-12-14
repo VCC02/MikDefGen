@@ -30,12 +30,11 @@ program TestInPluginPIC;
 {$mode objfpc}{$H+}
 
 uses
-  Interfaces, Forms, GuiTestRunner, MikDefGenTestUtils,
-  MikDefGenInPlugins, PluginUtils,
-  TestCaseBasicInPluginPIC, InPluginsCommonPICTests,
-  TestCaseInPluginPIC, ExpectedTestDataPIC,
-  TestCaseInPlugindsPIC, ExpectedTestDatadsPIC,
-  TestCaseInPluginPIC32, ExpectedTestDataPIC32, TestCaseInPlugindsPICMisc;
+  Interfaces, Forms, GuiTestRunner, MikDefGenTestUtils, MikDefGenInPlugins,
+  PluginUtils, TestCaseBasicInPluginPIC, InPluginsCommonPICTests,
+  TestCaseInPluginPIC, ExpectedTestDataPIC, TestCaseInPlugindsPIC,
+  ExpectedTestDatadsPIC, TestCaseInPluginPIC32, ExpectedTestDataPIC32,
+  TestCaseInPlugindsPICMisc, ExpectedTestDataPICDup, TestCaseInPluginPICDup;
 
 {$R *.res}
 
