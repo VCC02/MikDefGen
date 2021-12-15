@@ -44,6 +44,8 @@ type
   TArcBitSizeType = (abs8bit, abs16bit, abs32bit);
   TOutputLanguage = (olPas, olBas, olC);
 
+  PStringList = ^TStringList;
+
 const
   CArcBitShift: array[TArcBitSizeType] of Byte = (0, 1, 2);
   CArcBitSize: array[TArcBitSizeType] of Byte = (8, 16, 32);
@@ -53,6 +55,9 @@ function GenBlanks(ACount: Integer): string;
 function HexToInt(AHex: string): DWord;
 function FastReplaceBitNameSeparatorToCRLF(ASFRBits: string): string;
 function FastReplaceCRLFToBitNameSeparator(ASFRBits: string): string;
+
+procedure CreateStringLists(const ALists: array of PStringList);
+procedure FreeStringLists(const ALists: array of PStringList);
 
 
 implementation
@@ -135,6 +140,23 @@ begin
   Result := ASFRBits;
 end;
 
+
+procedure CreateStringLists(const ALists: array of PStringList);
+var
+  i: Integer;
+begin
+  for i := 0 to Length(ALists) - 1 do
+    ALists[i]^ := TStringList.Create;
+end;
+
+
+procedure FreeStringLists(const ALists: array of PStringList);
+var
+  i: Integer;
+begin
+  for i := 0 to Length(ALists) - 1 do
+    ALists[i]^.Free;
+end;
 
 end.
 

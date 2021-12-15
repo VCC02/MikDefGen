@@ -35,14 +35,20 @@ uses
   Classes, SysUtils, MikDefGenInDefPlugins, MikDefGenInPlugins, PluginUtils, LibMatrix;
 
 
-procedure GenerateMlk(AStringList: TStringList; AInDefPlugin: PInDefPlugin; AInPlugin: PInPlugin; ADeviceName, ADeviceNamePrefix: string; ACurrentArchitecture: TArcBitSizeType; ALanguage: TOutputLanguage; var ALibMatrix: TLibMatrixArr);
+type
+  TDevRAMInfo = record
+    SFRNames, Addresses, RegExtensions: TStringList;
+  end;
+
+
+procedure GenerateMlk(AStringList: TStringList; AInDefPlugin: PInDefPlugin; AInPlugin: PInPlugin; ADevRAMInfo: TDevRAMInfo; ADeviceName, ADeviceNamePrefix: string; ACurrentArchitecture: TArcBitSizeType; ALanguage: TOutputLanguage; var ALibMatrix: TLibMatrixArr);
 
 
 implementation
 
 
 uses
-  PICCFGTypes, IniFiles;
+  PICCFGTypes, IniFiles, MikDefGenLibraryProcessor;
 
 
 procedure GenerateROMSectionAsXML(AStringList: TStringList; AMemoryInfo: string);
@@ -681,7 +687,80 @@ begin
 end;
 
 
-procedure GenerateMlk(AStringList: TStringList; AInDefPlugin: PInDefPlugin; AInPlugin: PInPlugin; ADeviceName, ADeviceNamePrefix: string; ACurrentArchitecture: TArcBitSizeType; ALanguage: TOutputLanguage; var ALibMatrix: TLibMatrixArr);
+function IndexOfNext32bitSFRFromTheSameInterval(AStartIndex: Integer; ADevRAMInfo: TDevRAMInfo; out AStartAddress, ANextAddress: Int64): Integer;
+var
+  i: Integer;
+  RegExt: string;
+  CurrentAddress: Int64;
+begin
+  Result := AStartIndex;
+  AStartAddress := HexToInt(ADevRAMInfo.Addresses.Strings[AStartIndex]);
+
+  for i := AStartIndex to ADevRAMInfo.SFRNames.Count - 2 do
+  begin
+    CurrentAddress := HexToInt(ADevRAMInfo.Addresses.Strings[i]);
+    ANextAddress := HexToInt(ADevRAMInfo.Addresses.Strings[i + 1]);
+    RegExt := ADevRAMInfo.RegExtensions.Strings[i];
+
+    if ANextAddress - CurrentAddress = $4 then
+      Continue;
+
+    if (RegExt = '- - -') then
+    begin
+      Result := i + 1;
+      ANextAddress := CurrentAddress + $3;
+      Exit;
+    end
+    else
+      if ANextAddress - CurrentAddress > $10 then
+      begin
+        Result := i + 1;
+        ANextAddress := CurrentAddress + $F;
+        Exit;
+      end ;
+  end;
+
+  Result := ADevRAMInfo.SFRNames.Count - 1;
+  ANextAddress := HexToInt(ADevRAMInfo.Addresses.Strings[i]);
+
+  if ADevRAMInfo.RegExtensions.Strings[Result] = '- - -' then
+    ANextAddress := ANextAddress + $3
+  else
+    ANextAddress := ANextAddress + $F;
+end;
+
+
+procedure Generate32bitSFRIntervalsAsXML(AStringList: TStringList; ADevRAMInfo: TDevRAMInfo);
+var
+  i, NextIndex: Integer;
+  StartAddress, NextAddress: Int64;
+begin
+  AStringList.Add('');
+  AStringList.Add('	<SFR>');
+
+  i := 0;
+  repeat
+    NextIndex := IndexOfNext32bitSFRFromTheSameInterval(i, ADevRAMInfo, StartAddress, NextAddress);
+
+    if NextIndex = i then
+      Inc(i)
+    else
+      i := NextIndex;
+
+    StartAddress := StartAddress xor $A0000000;
+    NextAddress := NextAddress xor $A0000000;
+
+    AStringList.Add('		<SCOPE>');
+    AStringList.Add('			<MIN_ADDR>0x' + IntToHex(StartAddress, 8) + '</MIN_ADDR>');
+    AStringList.Add('			<MAX_ADDR>0x' + IntToHex(NextAddress, 8) + '</MAX_ADDR>');
+    AStringList.Add('		</SCOPE>');
+  until i >= ADevRAMInfo.SFRNames.Count - 1;
+
+  AStringList.Add('	</SFR>');
+end;
+
+
+procedure GenerateMlk(AStringList: TStringList; AInDefPlugin: PInDefPlugin; AInPlugin: PInPlugin; ADevRAMInfo: TDevRAMInfo; ADeviceName, ADeviceNamePrefix: string; ACurrentArchitecture: TArcBitSizeType; ALanguage: TOutputLanguage; var ALibMatrix: TLibMatrixArr);
 var
   MemoryInfo: string;
   BadRAM: string;
@@ -790,7 +869,7 @@ begin
       GeneratePIC32BootSectionAsXML(AStringList, MemoryInfo, ADeviceName);
 
       //CFGREG
-      //SFR
+      Generate32bitSFRIntervalsAsXML(AStringList, ADevRAMInfo);
 
       Interrupts := AInPlugin^.GetListOfInterrupts(False, True);
       if Pos(CNoContent, Copy(Interrupts, 1, 20)) = 0 then //at least a CRLF

@@ -19,8 +19,8 @@
         <IsPartOfProject Value="True"/>
         <EditorIndex Value="2"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="28"/>
-        <CursorPos X="56" Y="97"/>
+        <TopLine Value="136"/>
+        <CursorPos X="18" Y="151"/>
         <UsageCount Value="210"/>
         <Loaded Value="True"/>
       </Unit>
@@ -36,11 +36,12 @@
       <Unit>
         <Filename Value="..\..\src\Common\PluginUtils.pas"/>
         <IsPartOfProject Value="True"/>
-        <EditorIndex Value="-1"/>
+        <EditorIndex Value="12"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="25"/>
-        <CursorPos X="56" Y="50"/>
+        <TopLine Value="128"/>
+        <CursorPos X="7" Y="159"/>
         <UsageCount Value="210"/>
+        <Loaded Value="True"/>
       </Unit>
       <Unit>
         <Filename Value="ExpectedTestDataPIC.pas"/>
@@ -57,8 +58,8 @@
         <IsPartOfProject Value="True"/>
         <EditorIndex Value="11"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="24"/>
-        <CursorPos X="10" Y="41"/>
+        <TopLine Value="65"/>
+        <CursorPos X="6" Y="72"/>
         <UsageCount Value="210"/>
         <Loaded Value="True"/>
       </Unit>
@@ -75,10 +76,11 @@
       <Unit>
         <Filename Value="InPluginsCommonPICTests.pas"/>
         <IsPartOfProject Value="True"/>
+        <IsVisibleTab Value="True"/>
         <EditorIndex Value="1"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="78"/>
-        <CursorPos X="145" Y="105"/>
+        <TopLine Value="18"/>
+        <CursorPos X="73" Y="35"/>
         <UsageCount Value="202"/>
         <Loaded Value="True"/>
       </Unit>
@@ -133,6 +135,26 @@
         <Loaded Value="True"/>
       </Unit>
       <Unit>
+        <Filename Value="ExpectedTestDataPICDup.pas"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="8"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="40"/>
+        <CursorPos X="19" Y="59"/>
+        <UsageCount Value="43"/>
+        <Loaded Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="TestCaseInPluginPICDup.pas"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="3"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="25"/>
+        <CursorPos Y="42"/>
+        <UsageCount Value="43"/>
+        <Loaded Value="True"/>
+      </Unit>
+      <Unit>
         <Filename Value="C:\codetyphon\fpcsrc\packages\fcl-fpcunit\src\fpcunit.pp"/>
         <FRMtype Value="0"/>
         <EditorIndex Value="-1"/>
@@ -166,41 +188,8 @@
         <CursorPos X="24" Y="1234"/>
         <UsageCount Value="7"/>
       </Unit>
-      <Unit>
-        <Filename Value="ExpectedTestDataPICDup.pas"/>
-        <IsPartOfProject Value="True"/>
-        <IsVisibleTab Value="True"/>
-        <EditorIndex Value="8"/>
-        <WindowIndex Value="0"/>
-        <TopLine Value="40"/>
-        <CursorPos X="19" Y="59"/>
-        <UsageCount Value="43"/>
-        <Loaded Value="True"/>
-      </Unit>
-      <Unit>
-        <Filename Value="TestCaseInPluginPICDup.pas"/>
-        <IsPartOfProject Value="True"/>
-        <EditorIndex Value="3"/>
-        <WindowIndex Value="0"/>
-        <TopLine Value="25"/>
-        <CursorPos Y="42"/>
-        <UsageCount Value="43"/>
-        <Loaded Value="True"/>
-      </Unit>
     </Units>
     <JumpHistory HistoryIndex="29">
-      <Position>
-        <Filename Value="TestCaseInPlugindsPICMisc.pas"/>
-        <Caret Line="94" Column="53" TopLine="79"/>
-      </Position>
-      <Position>
-        <Filename Value="TestCaseInPlugindsPICMisc.pas"/>
-        <Caret Line="121" Column="65" TopLine="100"/>
-      </Position>
-      <Position>
-        <Filename Value="ExpectedTestDatadsPIC.pas"/>
-        <Caret Line="90" Column="72" TopLine="74"/>
-      </Position>
       <Position>
         <Filename Value="ExpectedTestDatadsPIC.pas"/>
         <Caret Line="93" Column="71" TopLine="79"/>
@@ -308,6 +297,18 @@
       <Position>
         <Filename Value="ExpectedTestDataPIC.pas"/>
         <Caret Line="81" Column="65" TopLine="79"/>
+      </Position>
+      <Position>
+        <Filename Value="TestCaseInPluginPIC.pas"/>
+        <Caret Line="151" Column="18" TopLine="136"/>
+      </Position>
+      <Position>
+        <Filename Value="InPluginsCommonPICTests.pas"/>
+        <Caret Line="83" Column="14" TopLine="60"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\src\Common\PluginUtils.pas"/>
+        <Caret Line="159" Column="7" TopLine="128"/>
       </Position>
     </JumpHistory>
     <RunParams>

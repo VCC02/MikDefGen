@@ -32,7 +32,7 @@ unit InPluginsCommonPICTests;
 interface
 
 uses
-  Classes, SysUtils, MikDefGenInPlugins, MikDefGenTestUtils;
+  Classes, SysUtils, MikDefGenInPlugins, MikDefGenTestUtils, PluginUtils;
 
 procedure CommonTestGettingSFRNames(APlugin: PInPlugin; AExpectedHLSFRNames: PStrArr; AArraysLength: Integer);
 procedure CommonTestGettingSFRs(APlugin: PInPlugin; AExpectedSFRNames, AExpectedSizes, AExpectedBitAvailabilities, AExpectedAddresses, AExpectedBitNames, AExpectedRegExtensions: PStrArr; AArraysLength: Integer);

@@ -45,19 +45,6 @@ type
   TPModOutPluginWithLangArr = array of TPModOutPluginWithLang;
 
 
-function GenerateLibrary(AInPlugin: PInPlugin; var AOutPlugins: TPModOutPluginWithLangArr; AFARPrefix: string; ACurrentArchitecture: TArcBitSizeType): string;
-
-
-implementation
-
-uses
-  Forms;
-
-type
-  TLangDataTypes = (dt8bit, dt16Bit, dt32bit, dt8bitPointer, dt8bitCodePointer);
-  TLangDataTypesArrStr = array[TLangDataTypes] of string;
-  PLangDataTypesArrStr = ^TLangDataTypesArrStr;
-
   T16bitRAMEntries = record
     C__XRAM_RAM_SIZE: string;
     C__XRAM_RAM_START: string;
@@ -74,6 +61,31 @@ type
     FlashWriteLatchSize: string;
   end;
 
+  TDevLibContent = record
+    SFRNames, Sizes, BitAvailabilities, Addresses, BitNames, RegExtensions: TStringList;
+    CurrentArchitecture: TArcBitSizeType;
+    DeviceName: string;
+    FlashConstants: TFlashConstants;
+    CurrentInstructionSet: string;
+    PrimaryInterruptsList, AlternateInterruptsList: string;
+    RamEntries: T16bitRAMEntries;
+  end;
+
+
+function GetDeviceContent(AInPlugin: PInPlugin; var ADeviceContent: TDevLibContent): string;
+function GenerateLibrary(var ADeviceContent: TDevLibContent; var AOutPlugins: TPModOutPluginWithLangArr; AFARPrefix: string): string;
+
+
+implementation
+
+uses
+  Forms;
+
+type
+  TLangDataTypes = (dt8bit, dt16Bit, dt32bit, dt8bitPointer, dt8bitCodePointer);
+  TLangDataTypesArrStr = array[TLangDataTypes] of string;
+  PLangDataTypesArrStr = ^TLangDataTypesArrStr;
+
 
 const
   CLangDataTypesPas: TLangDataTypesArrStr = ('byte', 'word', 'dword', '^byte', '^const byte');
@@ -82,6 +94,7 @@ const
 
   CDataTypesByLanguage: array[TOutputLanguage] of PLangDataTypesArrStr = (@CLangDataTypesPas, @CLangDataTypesBas, @CLangDataTypesC);
   C16bitIntegerDataTypesByLanguage: array[TOutputLanguage] of string = ('Integer', 'integer', 'signed int');
+
 
 function GetSFRDataType(SFRName: string; SFRBitSize: Integer; ACurrentArch: TArcBitSizeType; ACurrentLang: TOutputLanguage): string;
 begin
@@ -568,60 +581,42 @@ begin
   end;
 end;
 
-//Plugins should already be loaded when calling this procedure.
-//Also, the files have to be set (.PIC for input plugin, and .mpas, .mbas, .c or output plugins).
-function GenerateLibrary(AInPlugin: PInPlugin; var AOutPlugins: TPModOutPluginWithLangArr; AFARPrefix: string; ACurrentArchitecture: TArcBitSizeType): string;
+
+function GetDeviceContent(AInPlugin: PInPlugin; var ADeviceContent: TDevLibContent): string;
 var
-  OutPlugin: PModOutPlugin;
-  SFRNames, Sizes, BitAvailabilities, Addresses, BitNames, RegExtensions: TStringList;
-  op: Integer;
-  CurrentArchitecture: TArcBitSizeType;
-  ACurrentLang: TOutputLanguage;
-  MemoryInfo: TStringList;
-  DeviceName: string;
-  FlashConstants: TFlashConstants;
-  CurrentInstructionSet: string;
-  PrimaryInterruptsList, AlternateInterruptsList: string;
-  RamEntries: T16bitRAMEntries;
   TickCnt: QWord;
+  MemoryInfo: TStringList;
 begin
-  SFRNames := TStringList.Create;
-  Sizes := TStringList.Create;
-  BitAvailabilities := TStringList.Create;
-  Addresses := TStringList.Create;
-  BitNames := TStringList.Create;
-  RegExtensions := TStringList.Create;
-
-  CurrentArchitecture := ACurrentArchitecture;
-
+  TickCnt := GetTickCount64;
   MemoryInfo := TStringList.Create;
   try
-    TickCnt := GetTickCount64;
     try
-      AInPlugin^.SetArcBitSizeType(CurrentArchitecture);
+      AInPlugin^.SetArcBitSizeType(ADeviceContent.CurrentArchitecture);
 
-      DeviceName := AInPlugin^.GetDeviceName;
-      AInPlugin^.GetListOfSFRs(SFRNames, Sizes, BitAvailabilities, Addresses, BitNames, RegExtensions);
+      ADeviceContent.DeviceName := AInPlugin^.GetDeviceName;
+
+      with ADeviceContent do
+        AInPlugin^.GetListOfSFRs(SFRNames, Sizes, BitAvailabilities, Addresses, BitNames, RegExtensions);
 
       MemoryInfo.Text := AInPlugin^.GetMemoryInfo;
-      FlashConstants.FlashSize := MemoryInfo.Values['__FLASH_SIZE'];
-      FlashConstants.BootFlashSize := MemoryInfo.Values['__BOOT_FLASH_SIZE'];
-      FlashConstants.FlashEraseSize := MemoryInfo.Values['FlashEraseSize'];
-      FlashConstants.FlashWriteLatchSize := MemoryInfo.Values['FlashWriteLatchSize'];
+      ADeviceContent.FlashConstants.FlashSize := MemoryInfo.Values['__FLASH_SIZE'];
+      ADeviceContent.FlashConstants.BootFlashSize := MemoryInfo.Values['__BOOT_FLASH_SIZE'];
+      ADeviceContent.FlashConstants.FlashEraseSize := MemoryInfo.Values['FlashEraseSize'];
+      ADeviceContent.FlashConstants.FlashWriteLatchSize := MemoryInfo.Values['FlashWriteLatchSize'];
 
-      if CurrentArchitecture = abs16bit then
+      if ADeviceContent.CurrentArchitecture = abs16bit then
       begin
-        RamEntries.C__XRAM_RAM_SIZE := MemoryInfo.Values['__XRAM_RAM_SIZE'];
-        RamEntries.C__XRAM_RAM_START := MemoryInfo.Values['__XRAM_RAM_START'];
-        RamEntries.C__YRAM_RAM_SIZE := MemoryInfo.Values['__YRAM_RAM_SIZE'];
-        RamEntries.C__YRAM_RAM_START := MemoryInfo.Values['__YRAM_RAM_START'];
-        RamEntries.C__DMA_RAM_SIZE := MemoryInfo.Values['__DMA_RAM_SIZE'];
-        RamEntries.C__DMA_RAM_START := MemoryInfo.Values['__DMA_RAM_START'];
+        ADeviceContent.RamEntries.C__XRAM_RAM_SIZE := MemoryInfo.Values['__XRAM_RAM_SIZE'];
+        ADeviceContent.RamEntries.C__XRAM_RAM_START := MemoryInfo.Values['__XRAM_RAM_START'];
+        ADeviceContent.RamEntries.C__YRAM_RAM_SIZE := MemoryInfo.Values['__YRAM_RAM_SIZE'];
+        ADeviceContent.RamEntries.C__YRAM_RAM_START := MemoryInfo.Values['__YRAM_RAM_START'];
+        ADeviceContent.RamEntries.C__DMA_RAM_SIZE := MemoryInfo.Values['__DMA_RAM_SIZE'];
+        ADeviceContent.RamEntries.C__DMA_RAM_START := MemoryInfo.Values['__DMA_RAM_START'];
       end;
 
-      CurrentInstructionSet := AInPlugin^.GetInstructionSet;
-      PrimaryInterruptsList := AInPlugin^.GetListOfInterrupts(False, True);
-      AlternateInterruptsList := AInPlugin^.GetListOfInterrupts(True, True);
+      ADeviceContent.CurrentInstructionSet := AInPlugin^.GetInstructionSet;
+      ADeviceContent.PrimaryInterruptsList := AInPlugin^.GetListOfInterrupts(False, True);
+      ADeviceContent.AlternateInterruptsList := AInPlugin^.GetListOfInterrupts(True, True);
 
       Result := AInPlugin^.GetLogContent;
     except
@@ -638,72 +633,84 @@ begin
       end;
     end;
 
-    Result := Result + '   Done reading input file in ' + IntToStr(GetTickCount64 - TickCnt) + 'ms.';
+  finally
+    MemoryInfo.Free;
+    Result := 'Done reading input file in ' + IntToStr(GetTickCount64 - TickCnt) + 'ms.';
+  end;
+end;
 
-    Application.ProcessMessages;
 
-    try
-      for op := 0 to Length(AOutPlugins) - 1 do
+//Plugins should already be loaded when calling this procedure.
+//Also, the files have to be set (.PIC for input plugin, and .mpas, .mbas, .c or output plugins).
+function GenerateLibrary(var ADeviceContent: TDevLibContent; var AOutPlugins: TPModOutPluginWithLangArr; AFARPrefix: string): string;
+var
+  OutPlugin: PModOutPlugin;
+  TickCnt: QWord;
+  op: Integer;
+  ACurrentLang: TOutputLanguage;
+begin
+  TickCnt := GetTickCount64;
+
+  Result := 'Done reading input file in ' + IntToStr(GetTickCount64 - TickCnt) + 'ms.';
+
+  Application.ProcessMessages;
+
+  try
+    for op := 0 to Length(AOutPlugins) - 1 do
+    begin
+      TickCnt := GetTickCount64;
+      OutPlugin := AOutPlugins[op].Plugin;
+      ACurrentLang := OutPlugin^.GetPluginOutputLanguage;
+
+      OutPlugin^.SetArcBitSizeType(ADeviceContent.CurrentArchitecture);
+
+      OutPlugin^.AddDeviceNameToFile('P' + Copy(ADeviceContent.DeviceName, Pos('PIC', ADeviceContent.DeviceName) + 3, MaxInt));
+      OutPlugin^.AddEmptyLine;
+      OutPlugin^.AddIndividualBitAccessConstants;
+
+      AddFlashConstants(OutPlugin, ADeviceContent.FlashConstants, ADeviceContent.CurrentArchitecture, ACurrentLang);
+
+      if ADeviceContent.CurrentArchitecture = abs16bit then
       begin
-        TickCnt := GetTickCount64;
-        OutPlugin := AOutPlugins[op].Plugin;
-        ACurrentLang := OutPlugin^.GetPluginOutputLanguage;
-
-        OutPlugin^.SetArcBitSizeType(CurrentArchitecture);
-
-        OutPlugin^.AddDeviceNameToFile('P' + Copy(DeviceName, Pos('PIC', DeviceName) + 3, MaxInt));
-        OutPlugin^.AddEmptyLine;
-        OutPlugin^.AddIndividualBitAccessConstants;
-
-        AddFlashConstants(OutPlugin, FlashConstants, ACurrentArchitecture, ACurrentLang);
-
-        if CurrentArchitecture = abs16bit then
-        begin
-          Add16bitRAMEntries(OutPlugin, RamEntries, ACurrentArchitecture, ACurrentLang);
-          Add16bitAdditionalConstants(OutPlugin, AFARPrefix, CurrentInstructionSet, ACurrentArchitecture, ACurrentLang);
-        end;
-
-        OutPlugin^.AddEmptyLine;
-
-        if CurrentArchitecture = abs32bit then
-          Add32bitSConstants(OutPlugin, ACurrentArchitecture, ACurrentLang);
-
-        OutPlugin^.AddEmptyLine;
-
-        AddPrimaryInterrupts(OutPlugin, PrimaryInterruptsList, ACurrentArchitecture, ACurrentLang);
-
-        if CurrentArchitecture = abs16bit then
-          if AlternateInterruptsList <> CNoContent then
-            AddAlternateInterrupts(OutPlugin, AlternateInterruptsList, ACurrentArchitecture, ACurrentLang);
-
-        OutPlugin^.AddEmptyLine;
-
-        OutPlugin^.AddEmptyLine;
-        OutPlugin^.AddWorkingSpaceRegisters;
-
-        AddArchitectureSpecificRegisters(OutPlugin, DeviceName,  RamEntries.C__DMA_RAM_START, SFRNames, Addresses, ACurrentArchitecture, ACurrentLang);
-        AddICSConstants(OutPlugin, ACurrentArchitecture, ACurrentLang);
-        AddSFRDefinitions(OutPlugin, SFRNames, Sizes, Addresses, RegExtensions, ACurrentArchitecture, ACurrentLang);
-        AddSFRBits(OutPlugin, SFRNames, Sizes, BitAvailabilities, Addresses, BitNames, RegExtensions, ACurrentArchitecture, ACurrentLang);
-        AddEndingSection(OutPlugin, ACurrentLang);
-
-        Result := Result + LineEnding + 'Generated file [' + IntToStr(op) + ']  in ' + IntToStr(GetTickCount64 - TickCnt) + 'ms.';
-        Application.ProcessMessages;
+        Add16bitRAMEntries(OutPlugin, ADeviceContent.RamEntries, ADeviceContent.CurrentArchitecture, ACurrentLang);
+        Add16bitAdditionalConstants(OutPlugin, AFARPrefix, ADeviceContent.CurrentInstructionSet, ADeviceContent.CurrentArchitecture, ACurrentLang);
       end;
 
-    except
-      on E: Exception do
-        Result := Result + LineEnding + E.Message;
-    end;
-  finally
-    SFRNames.Free;
-    Sizes.Free;
-    BitAvailabilities.Free;
-    Addresses.Free;
-    BitNames.Free;
-    RegExtensions.Free;
+      OutPlugin^.AddEmptyLine;
 
-    MemoryInfo.Free;
+      if ADeviceContent.CurrentArchitecture = abs32bit then
+        Add32bitSConstants(OutPlugin, ADeviceContent.CurrentArchitecture, ACurrentLang);
+
+      OutPlugin^.AddEmptyLine;
+
+      AddPrimaryInterrupts(OutPlugin, ADeviceContent.PrimaryInterruptsList, ADeviceContent.CurrentArchitecture, ACurrentLang);
+
+      if ADeviceContent.CurrentArchitecture = abs16bit then
+        if ADeviceContent.AlternateInterruptsList <> CNoContent then
+          AddAlternateInterrupts(OutPlugin, ADeviceContent.AlternateInterruptsList, ADeviceContent.CurrentArchitecture, ACurrentLang);
+
+      OutPlugin^.AddEmptyLine;
+
+      OutPlugin^.AddEmptyLine;
+      OutPlugin^.AddWorkingSpaceRegisters;
+
+      with ADeviceContent do
+      begin
+        AddArchitectureSpecificRegisters(OutPlugin, DeviceName, RamEntries.C__DMA_RAM_START, SFRNames, Addresses, CurrentArchitecture, ACurrentLang);
+        AddICSConstants(OutPlugin, CurrentArchitecture, ACurrentLang);
+        AddSFRDefinitions(OutPlugin, SFRNames, Sizes, Addresses, RegExtensions, CurrentArchitecture, ACurrentLang);
+        AddSFRBits(OutPlugin, SFRNames, Sizes, BitAvailabilities, Addresses, BitNames, RegExtensions, CurrentArchitecture, ACurrentLang);
+      end;
+
+      AddEndingSection(OutPlugin, ACurrentLang);
+
+      Result := Result + LineEnding + 'Generated file [' + IntToStr(op) + ']  in ' + IntToStr(GetTickCount64 - TickCnt) + 'ms.';
+      Application.ProcessMessages;
+    end;
+
+  except
+    on E: Exception do
+      Result := Result + LineEnding + E.Message;
   end;
 end;
 

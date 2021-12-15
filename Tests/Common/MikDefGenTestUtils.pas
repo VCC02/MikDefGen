@@ -36,7 +36,6 @@ uses
 
 
 type
-  PStringList = ^TStringList;
   TStrArr = array[0..0] of string;
   PStrArr = ^TStrArr;
 
@@ -61,8 +60,6 @@ type
   end;
 
 
-procedure CreateStringLists(const ALists: array of PStringList);
-procedure FreeStringLists(const ALists: array of PStringList);
 function GetTextFileContent(APath: string): string;
 
 function Expect(ActualValue: string): TExpect; overload;
@@ -72,24 +69,6 @@ function Expect(ActualValue: TArcBitSizeType): TExpect; overload;
 
 
 implementation
-
-
-procedure CreateStringLists(const ALists: array of PStringList);
-var
-  i: Integer;
-begin
-  for i := 0 to Length(ALists) - 1 do
-    ALists[i]^ := TStringList.Create;
-end;
-
-
-procedure FreeStringLists(const ALists: array of PStringList);
-var
-  i: Integer;
-begin
-  for i := 0 to Length(ALists) - 1 do
-    ALists[i]^.Free;
-end;
 
 
 function GetTextFileContent(APath: string): string;

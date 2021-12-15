@@ -35,7 +35,7 @@ uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, ComCtrls,
   ExtCtrls,
   PluginUtils, MikDefGenInDefPlugins, MikDefGenInPlugins, MikDefGenLibraryProcessor,
-  MikDefGenModuleOutPlugins,
+  MikDefGenModuleOutPlugins, MikDefGenOutDef,
   LibMatrix;
 
 type
@@ -111,9 +111,10 @@ type
     function GetOutLangCheckedCount: Integer;
     function ResolvePathWithReplacements(APath: string): string;
     procedure UpdateGenericPluginInfo(APluginPath: string; APluginNameLabel: TLabel);
-    procedure GenerateDefinitionsFiles(AInDefPlugin: PInDefPlugin; AInPlugin: PInPlugin; ADeviceName, ADeviceNamePrefix: string; ACurrentArchitecture: TArcBitSizeType; ALanguage: TOutputLanguage; var ALibMatrix: TLibMatrixArr);
+    procedure GenerateDefinitionsFiles(AInDefPlugin: PInDefPlugin; AInPlugin: PInPlugin; ADevRAMInfo: TDevRAMInfo; ADeviceName, ADeviceNamePrefix: string; ACurrentArchitecture: TArcBitSizeType; ALanguage: TOutputLanguage; var ALibMatrix: TLibMatrixArr);
     procedure SaveLibrary(APlugin: PModOutPlugin; AFileName, ADeviceName: string);
     procedure SaveLibraryByLanguage(var OutPlugins: TPModOutPluginWithLangArr; ALanguage: TOutputLanguage; ADeviceName: string);
+    procedure GetListOfModOutPlugins(AListOfModOutPlugins: TStringList);
     procedure GenerateLibraries(var OutPlugins: TPModOutPluginWithLangArr; ADeviceName: string);
     procedure LoadLibMatrix;
   public
@@ -129,8 +130,7 @@ implementation
 
 uses
   IniFiles,
-  MikDefGenGenericPluginInfo,
-  MikDefGenOutDef
+  MikDefGenGenericPluginInfo
 
   {$IFDEF OutPreview}       //OutPreview is a project-level definition, available in the "Out Preview" version of the application.
     , MikDefGenOutPreviewForm
@@ -329,7 +329,7 @@ begin
 end;
 
 
-procedure TfrmMikDefGen.GenerateDefinitionsFiles(AInDefPlugin: PInDefPlugin; AInPlugin: PInPlugin; ADeviceName, ADeviceNamePrefix: string; ACurrentArchitecture: TArcBitSizeType; ALanguage: TOutputLanguage; var ALibMatrix: TLibMatrixArr);
+procedure TfrmMikDefGen.GenerateDefinitionsFiles(AInDefPlugin: PInDefPlugin; AInPlugin: PInPlugin; ADevRAMInfo: TDevRAMInfo; ADeviceName, ADeviceNamePrefix: string; ACurrentArchitecture: TArcBitSizeType; ALanguage: TOutputLanguage; var ALibMatrix: TLibMatrixArr);
 {$IFNDEF OutPreview}
   const
     COutDirByLanguage: array[TOutputLanguage] of string = ('def_pas', 'def_bas', 'def_c');
@@ -342,7 +342,7 @@ var
 begin
   Mlk := TStringList.Create;
   try
-    GenerateMlk(Mlk, AInDefPlugin, AInPlugin, ADeviceName, ADeviceNamePrefix, ACurrentArchitecture, ALanguage, ALibMatrix);
+    GenerateMlk(Mlk, AInDefPlugin, AInPlugin, ADevRAMInfo, ADeviceName, ADeviceNamePrefix, ACurrentArchitecture, ALanguage, ALibMatrix);
     {$IFDEF OutPreview}
       PreviewGeneratedMlk(Mlk, ALanguage);
     {$ELSE}
@@ -467,6 +467,54 @@ begin
 end;
 
 
+procedure TfrmMikDefGen.GetListOfModOutPlugins(AListOfModOutPlugins: TStringList);
+begin
+  if chkgrpOutputLanguages.Checked[chkgrpOutputLanguages.Items.IndexOf('Pascal')] then
+  begin
+    memLog.Lines.Add('Pas plugin: ' + ResolvePathWithReplacements(lbePICModuleOutPluginPas.Text));
+    AListOfModOutPlugins.Add(ResolvePathWithReplacements(lbePICModuleOutPluginPas.Text));
+  end;
+
+  if chkgrpOutputLanguages.Checked[chkgrpOutputLanguages.Items.IndexOf('Basic')] then
+  begin
+    memLog.Lines.Add('Bas plugin: ' + ResolvePathWithReplacements(lbePICModuleOutPluginBas.Text));
+    AListOfModOutPlugins.Add(ResolvePathWithReplacements(lbePICModuleOutPluginBas.Text));
+  end;
+
+  if chkgrpOutputLanguages.Checked[chkgrpOutputLanguages.Items.IndexOf('C')] then
+  begin
+    memLog.Lines.Add('C plugin: ' + ResolvePathWithReplacements(lbePICModuleOutPluginC.Text));
+    AListOfModOutPlugins.Add(ResolvePathWithReplacements(lbePICModuleOutPluginC.Text));
+  end;
+end;
+
+
+procedure GetDevRAMInfoFromDevLibContent(var ADeviceContent: TDevLibContent; var ADevRAMInfo: TDevRAMInfo);
+var
+  i: Integer;
+begin
+  ADevRAMInfo.SFRNames.AddStrings(ADeviceContent.SFRNames);
+  ADevRAMInfo.Addresses.AddStrings(ADeviceContent.Addresses);
+  ADevRAMInfo.RegExtensions.AddStrings(ADeviceContent.RegExtensions);
+
+  for i := ADevRAMInfo.SFRNames.Count - 1 downto 0 do
+    if ADeviceContent.BitNames.Strings[i] = '' then  //aliases have no bits
+    begin
+      ADevRAMInfo.SFRNames.Delete(i);
+      ADevRAMInfo.Addresses.Delete(i);
+      ADevRAMInfo.RegExtensions.Delete(i);
+    end;
+
+  for i := ADevRAMInfo.SFRNames.Count - 1 downto 1 do  //yes, downto 1
+    if ADevRAMInfo.Addresses.Strings[i] = ADevRAMInfo.Addresses.Strings[i - 1] then  //these should be the muxed registers
+    begin
+      ADevRAMInfo.SFRNames.Delete(i);
+      ADevRAMInfo.Addresses.Delete(i);
+      ADevRAMInfo.RegExtensions.Delete(i);
+    end;
+end;
+
+
 procedure TfrmMikDefGen.btnGenerateFromPICClick(Sender: TObject);
 const
   COutFileExtByLanguage: array[TOutputLanguage] of string = ('.mpas', '.mbas', '.c');
@@ -480,7 +528,10 @@ var
   i: Integer;
   OutDir, DeviceName, DeviceNamePrefix, DestFile: string;
   GenLib: string;
+  DeviceContentLog: string;
   ErrorsFound: Boolean;
+  DeviceContent: TDevLibContent;
+  DevRAMInfo: TDevRAMInfo;
 begin
   btnGenerateFromPIC.Enabled := False;
   try
@@ -507,10 +558,7 @@ begin
     memLog.Lines.Add('Starting..');
     ErrorsFound := False;
 
-    ListOfModInPlugins := TStringList.Create;
-    ListOfModOutPlugins := TStringList.Create;
-    ListOfDefInPlugins := TStringList.Create;
-
+    CreateStringLists([@ListOfModInPlugins, @ListOfModOutPlugins, @ListOfDefInPlugins]);
     try
       ListOfModInPlugins.Add(ResolvePathWithReplacements(lbePICModuleInPlugin.Text));
       LoadInPlugins(ListOfModInPlugins);
@@ -549,23 +597,7 @@ begin
 
 
         try
-          if chkgrpOutputLanguages.Checked[chkgrpOutputLanguages.Items.IndexOf('Pascal')] then
-          begin
-            memLog.Lines.Add('Pas plugin: ' + ResolvePathWithReplacements(lbePICModuleOutPluginPas.Text));
-            ListOfModOutPlugins.Add(ResolvePathWithReplacements(lbePICModuleOutPluginPas.Text));
-          end;
-
-          if chkgrpOutputLanguages.Checked[chkgrpOutputLanguages.Items.IndexOf('Basic')] then
-          begin
-            memLog.Lines.Add('Bas plugin: ' + ResolvePathWithReplacements(lbePICModuleOutPluginBas.Text));
-            ListOfModOutPlugins.Add(ResolvePathWithReplacements(lbePICModuleOutPluginBas.Text));
-          end;
-
-          if chkgrpOutputLanguages.Checked[chkgrpOutputLanguages.Items.IndexOf('C')] then
-          begin
-            memLog.Lines.Add('C plugin: ' + ResolvePathWithReplacements(lbePICModuleOutPluginC.Text));
-            ListOfModOutPlugins.Add(ResolvePathWithReplacements(lbePICModuleOutPluginC.Text));
-          end;
+          GetListOfModOutPlugins(ListOfModOutPlugins);
 
           LoadModOutPlugins(ListOfModOutPlugins);
           try
@@ -606,15 +638,32 @@ begin
                 end;
               end;
 
-              GenLib := GenerateLibrary(InPlugin,
-                                        OutPlugins,
-                                        lbe__CONST_FAR_PREFIX.Text,
-                                        CurrentArchitecture);
+              with DeviceContent do
+                CreateStringLists([@SFRNames, @Sizes, @BitAvailabilities, @Addresses, @BitNames, @RegExtensions]);
 
-              GenerateLibraries(OutPlugins, DeviceName);
+              with DevRAMInfo do
+                CreateStringLists([@SFRNames, @Addresses, @RegExtensions]);
+              try
+                DeviceContent.CurrentArchitecture := CurrentArchitecture;
+                DeviceContentLog := GetDeviceContent(InPlugin, DeviceContent);
+                memLog.Lines.Add(DeviceContentLog);
 
-              for i := 0 to Length(OutPlugins) - 1 do
-                GenerateDefinitionsFiles(InDefPlugin, InPlugin, DeviceName, DeviceNamePrefix, CurrentArchitecture, OutPlugins[i].Language, FLibMatrix);
+                GenLib := GenerateLibrary(DeviceContent, OutPlugins, lbe__CONST_FAR_PREFIX.Text);
+
+                GenerateLibraries(OutPlugins, DeviceName);
+                GetDevRAMInfoFromDevLibContent(DeviceContent, DevRAMInfo);
+                ////////////////////////////////// ToDo: extra "SFRs" from altconfig and config sectors on PIC32
+
+                for i := 0 to Length(OutPlugins) - 1 do
+                  GenerateDefinitionsFiles(InDefPlugin, InPlugin, DevRAMInfo, DeviceName, DeviceNamePrefix, CurrentArchitecture, OutPlugins[i].Language, FLibMatrix);
+
+              finally
+                with DeviceContent do
+                  FreeStringLists([@SFRNames, @Sizes, @BitAvailabilities, @Addresses, @BitNames, @RegExtensions]);
+
+                with DevRAMInfo do
+                  FreeStringLists([@SFRNames, @Addresses, @RegExtensions]);
+              end;
             finally
               SetLength(OutPlugins, 0);
             end;
@@ -634,9 +683,7 @@ begin
         UnloadInDefPlugins;
       end;
     finally
-      ListOfModInPlugins.Free;
-      ListOfModOutPlugins.Free;
-      ListOfDefInPlugins.Free;
+      FreeStringLists([@ListOfModInPlugins, @ListOfModOutPlugins, @ListOfDefInPlugins]);
 
       memLog.Lines.Add('');
 

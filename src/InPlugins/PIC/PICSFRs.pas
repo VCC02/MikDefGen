@@ -54,8 +54,9 @@ threadvar
 
 function IsReservedWord(AName: string): Boolean;
 const
-  CResWords: array[0..21] of string = ('BIT', 'SBIT', 'IN', 'OUT', 'ON', 'MOD', 'DIV', 'UNIT', 'MODULE', 'INT', 'PROGRAM',
-                                       'REPEAT', 'AS', 'OF', 'IS', 'CSTR', 'DIM', 'IF', 'DO', 'TO', 'BEGIN', 'END');
+  CResWords: array[0..26] of string = ('BIT', 'SBIT', 'IN', 'OUT', 'ON', 'MOD', 'DIV', 'UNIT', 'MODULE', 'INT', 'PROGRAM',
+                                       'REPEAT', 'AS', 'OF', 'IS', 'CSTR', 'DIM', 'IF', 'DO', 'TO', 'BEGIN', 'END',
+                                       'LO', 'LOW', 'HI', 'HIGH', 'DATA');
 var
   i: Integer;
   ANameUpperCase: string;
@@ -357,7 +358,7 @@ begin
       ASizes.Add(ASizeToAdd);
       ABitAvailabilities.Add(ABitAvailToAdd);
       AAddresses.Add(AAddrToAdd);
-      ABitNames.Add('');
+      ABitNames.Add('');  //the excutable expects this string to be '' for aliases
       ARegExtensions.Add('- - -');
     end;
   finally
@@ -413,12 +414,9 @@ begin
 
     SFRModeList := SFRNode.FindNode('edc:SFRModeList');
     if SFRModeList = nil then
-    begin
-      ABitNames.Add(RegisterName + '_bits');
-      Exit;
-    end;
-
-    ABitNames.Add(GetBitsList(SFRModeList, RegisterName, TempBitAvail, FullRegSize));
+      ABitNames.Add(RegisterName + '_bits')
+    else
+      ABitNames.Add(GetBitsList(SFRModeList, RegisterName, TempBitAvail, FullRegSize));
 
     TempPortals := GetPotentialNodeValue(SFRNode.Attributes.GetNamedItem('edc:portals'), '- - -');
     ARegExtensions.Add(TempPortals);
@@ -476,11 +474,12 @@ begin
       for j := 0 to ListOfSFRBits.Count - 1 do
       begin
         CurrentBitName := ListOfSFRBits.Strings[j];
-        if (SFRs.IndexOf(CurrentBitName) > -1) or (IndexOfBitWithPosAndExcludedIndex(BitNames, CurrentBitName, i) > -1) then
-        begin
-          Found := True;
-          ListOfSFRBits.Strings[j] := SFRs.Strings[i] + '_' + CurrentBitName;
-        end;
+        if CurrentBitName <> '' then
+          if (SFRs.IndexOf(CurrentBitName) > -1) or (IndexOfBitWithPosAndExcludedIndex(BitNames, CurrentBitName, i) > -1) then
+          begin
+            Found := True;
+            ListOfSFRBits.Strings[j] := SFRs.Strings[i] + '_' + CurrentBitName;
+          end;
       end;
 
       if Found then
