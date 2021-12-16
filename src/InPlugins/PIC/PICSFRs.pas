@@ -44,7 +44,7 @@ implementation
 
 
 uses
-  PICUtils, DOM, MikDefGenConsts, PluginInternals;
+  PICUtils, DOM, MikDefGenConsts, PluginInternals, IniFiles;
 
 
 threadvar
@@ -435,6 +435,7 @@ function IndexOfBitWithPosAndExcludedIndex(AStringList: TStringList; ASearchedBi
 var
   i, BitPos, SearchedBitNameLen: Integer;
   CurrentItem: string;
+  SearchedBitNameWithSeparator: string;
 begin
   SearchedBitNameLen := Length(ASearchedBitName);
   Result := -1;
@@ -442,11 +443,13 @@ begin
   if SearchedBitNameLen = 0 then
     Exit;
 
+  SearchedBitNameWithSeparator := ASearchedBitName + CBitNamesSeparator;
+
   for i := 0 to AStringList.Count - 1 do
     if i <> AExcludedIndex then  //AExcludedIndex is the index where the ASearchedItem might actually be found, so skip this
     begin
       CurrentItem := AStringList.Strings[i];
-      BitPos := Pos(ASearchedBitName + CBitNamesSeparator, CurrentItem);
+      BitPos := Pos(SearchedBitNameWithSeparator, CurrentItem);
 
       if (BitPos = 1) or ((BitPos > 2) and (Copy(CurrentItem, BitPos - 2, 2) = CBitNamesSeparator)) then
       begin
@@ -463,31 +466,42 @@ var
   i, j: Integer;
   Found: Boolean;
   CurrentBitName: string;
+  LocalSFRs: THashedStringList;
 begin
-  for i := 0 to BitNames.Count - 1 do
-  begin
-    ListOfSFRBits := TStringList.Create;
-    try
-      ListOfSFRBits.Text := FastReplaceBitNameSeparatorToCRLF(BitNames.Strings[i]);
+  LocalSFRs := THashedStringList.Create;
+  try
+    LocalSFRs.AddStrings(SFRs);
 
-      Found := False;
-      for j := 0 to ListOfSFRBits.Count - 1 do
-      begin
-        CurrentBitName := ListOfSFRBits.Strings[j];
-        if CurrentBitName <> '' then
-          if (SFRs.IndexOf(CurrentBitName) > -1) or (IndexOfBitWithPosAndExcludedIndex(BitNames, CurrentBitName, i) > -1) then
+    for i := 0 to BitNames.Count - 1 do
+    begin
+      ListOfSFRBits := TStringList.Create;
+      try
+        ListOfSFRBits.Text := FastReplaceBitNameSeparatorToCRLF(BitNames.Strings[i]);
+
+        Found := False;
+        for j := 0 to ListOfSFRBits.Count - 1 do
+        begin
+          CurrentBitName := ListOfSFRBits.Strings[j];
+          if CurrentBitName <> '' then
           begin
-            Found := True;
-            ListOfSFRBits.Strings[j] := SFRs.Strings[i] + '_' + CurrentBitName;
+            if (LocalSFRs.IndexOf(CurrentBitName) > -1) or (IndexOfBitWithPosAndExcludedIndex(BitNames, CurrentBitName, i) > -1) then
+            begin
+              Found := True;
+              ListOfSFRBits.Strings[j] := LocalSFRs.Strings[i] + '_' + CurrentBitName;
+            end;
           end;
-      end;
+        end;
 
-      if Found then
-        BitNames.Strings[i] := FastReplaceCRLFToBitNameSeparator(ListOfSFRBits.Text);
-    finally
-      ListOfSFRBits.Free;
+        if Found then
+          BitNames.Strings[i] := FastReplaceCRLFToBitNameSeparator(ListOfSFRBits.Text);
+      finally
+        ListOfSFRBits.Free;
+      end;
     end;
+  finally
+    LocalSFRs.Free;
   end;
+
 end;
 
 
