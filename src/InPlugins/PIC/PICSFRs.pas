@@ -502,7 +502,7 @@ var
   RegardlessOfModeNode: TDOMNode;
   RegardlessOfModeNodes: TDOMNodeList;
   SFRDataSectorNodes: TDOMNodeList;
-  JoinedNodes: TDOMNodeList;
+  JoinedNodes, MuxedNodes: TDOMNodeList;
 
   CurrentNodeName, CurrentSubNodeName: string;
   JoinedBitAvailabilities, JoinedBitNames: string;
@@ -587,7 +587,19 @@ begin
                     BitAvailabilities.Strings[JoinedRegisterIndex] := JoinedBitAvailabilities;
                     //bit names have to also be updated in joined register
                     BitNames.Strings[JoinedRegisterIndex] := JoinedBitNames;
-                  end; //if joined
+                  end //if joined
+                  else
+                    if CurrentNodeName = 'edc:MuxedSFRDef' then
+                    begin
+                      MuxedNodes := SFRDataSectorNodes.Item[j].ChildNodes;
+                      for k := 0 to MuxedNodes.Count - 1 do
+                        if MuxedNodes.Item[k].ChildNodes.Count > 0 then
+                        begin
+                          CurrentSubNodeName := MuxedNodes.Item[k].ChildNodes.Item[0].NodeName;
+                          if CurrentSubNodeName = 'edc:SFRDef' then
+                            AddSFRInfoToLists(MuxedNodes.Item[k].ChildNodes.Item[0], SFRs, Sizes, BitAvailabilities, Addresses, BitNames, RegExtensions)
+                        end;
+                    end;
               except
                 on E: Exception do
                   PluginLastError := 'Exception processing internal SFRs: ' + E.Message;

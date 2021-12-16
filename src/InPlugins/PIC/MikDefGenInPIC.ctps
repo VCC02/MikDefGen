@@ -40,8 +40,8 @@
         <IsVisibleTab Value="True"/>
         <EditorIndex Value="3"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="405"/>
-        <CursorPos X="33" Y="420"/>
+        <TopLine Value="464"/>
+        <CursorPos X="32" Y="476"/>
         <UsageCount Value="213"/>
         <Loaded Value="True"/>
       </Unit>
@@ -126,7 +126,7 @@
         <EditorIndex Value="-1"/>
         <WindowIndex Value="0"/>
         <TopLine Value="22"/>
-        <UsageCount Value="0"/>
+        <UsageCount Value="10"/>
       </Unit>
       <Unit>
         <Filename Value="C:\codetyphon\fpcsrc\rtl\objpas\sysutils\sysutilh.inc"/>
@@ -135,7 +135,7 @@
         <WindowIndex Value="0"/>
         <TopLine Value="258"/>
         <CursorPos X="33" Y="281"/>
-        <UsageCount Value="0"/>
+        <UsageCount Value="10"/>
       </Unit>
       <Unit>
         <Filename Value="C:\codetyphon\fpcsrc\rtl\win\syswinh.inc"/>
@@ -143,7 +143,7 @@
         <EditorIndex Value="-1"/>
         <WindowIndex Value="0"/>
         <CursorPos X="2" Y="20"/>
-        <UsageCount Value="0"/>
+        <UsageCount Value="10"/>
       </Unit>
       <Unit>
         <Filename Value="C:\codetyphon\fpcsrc\rtl\inc\systemh.inc"/>
@@ -164,18 +164,6 @@
       </Unit>
     </Units>
     <JumpHistory HistoryIndex="29">
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="398" Column="35" TopLine="378"/>
-      </Position>
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="350" Column="36" TopLine="328"/>
-      </Position>
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="343" Column="32" TopLine="328"/>
-      </Position>
       <Position>
         <Filename Value="PICSFRs.pas"/>
         <Caret Line="353" Column="38" TopLine="334"/>
@@ -282,6 +270,18 @@
       <Position>
         <Filename Value="PICSFRs.pas"/>
         <Caret Line="463" Column="22" TopLine="454"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="610" Column="26" TopLine="597"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="490" Column="79" TopLine="464"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="489" Column="23" TopLine="472"/>
       </Position>
     </JumpHistory>
     <RunParams>
