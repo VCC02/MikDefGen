@@ -515,6 +515,23 @@ begin
 end;
 
 
+procedure AddDevRAMInfoFromPlugin(AInDefPlugin: PInDefPlugin; var ADevRAMInfo: TDevRAMInfo);
+var
+  ListOfDPRNames, ListOfAddresses, ListOfRegExtensions: TStringList;
+begin
+  CreateStringLists([@ListOfDPRNames, @ListOfAddresses, @ListOfRegExtensions]);
+  try
+    AInDefPlugin^.GetListOfDPRs(ListOfDPRNames, ListOfAddresses, ListOfRegExtensions);
+
+    ADevRAMInfo.SFRNames.AddStrings(ListOfDPRNames);
+    ADevRAMInfo.Addresses.AddStrings(ListOfAddresses);
+    ADevRAMInfo.RegExtensions.AddStrings(ListOfRegExtensions);
+  finally
+    FreeStringLists([@ListOfDPRNames, @ListOfAddresses, @ListOfRegExtensions]);
+  end;
+end;
+
+
 procedure TfrmMikDefGen.btnGenerateFromPICClick(Sender: TObject);
 const
   COutFileExtByLanguage: array[TOutputLanguage] of string = ('.mpas', '.mbas', '.c');
@@ -652,7 +669,8 @@ begin
 
                 GenerateLibraries(OutPlugins, DeviceName);
                 GetDevRAMInfoFromDevLibContent(DeviceContent, DevRAMInfo);
-                ////////////////////////////////// ToDo: extra "SFRs" from altconfig and config sectors on PIC32
+                if CurrentArchitecture = abs32bit then
+                  AddDevRAMInfoFromPlugin(InDefPlugin, DevRAMInfo);
 
                 for i := 0 to Length(OutPlugins) - 1 do
                   GenerateDefinitionsFiles(InDefPlugin, InPlugin, DevRAMInfo, DeviceName, DeviceNamePrefix, CurrentArchitecture, OutPlugins[i].Language, FLibMatrix);

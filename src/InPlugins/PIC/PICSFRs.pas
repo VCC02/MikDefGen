@@ -38,6 +38,7 @@ uses
 
 function GetListOfSFRNames(AListOfNames: Pointer): Integer; cdecl;
 procedure GetListOfSFRs(AList: PSerializedSFRs); cdecl;
+procedure GetListOfDPRs(AList: PSerializedDPRs); cdecl;
 
 
 implementation
@@ -523,15 +524,8 @@ var
   JoinedRegisterIndex: Integer;
   Temp: string;
 begin
-  SFRs := TStringList.Create;
-  Sizes := TStringList.Create;
-  BitAvailabilities := TStringList.Create;
-  Addresses := TStringList.Create;
-  BitNames := TStringList.Create;
-  RegExtensions := TStringList.Create;
-
-  ListOfOffsetBitNames := TStringList.Create;
-  ListOfOffsetBitNameOffsets := TStringList.Create;
+  CreateStringLists([@SFRs, @Sizes, @BitAvailabilities, @Addresses, @BitNames, @RegExtensions]);
+  CreateStringLists([@ListOfOffsetBitNames, @ListOfOffsetBitNameOffsets]);
   try
     try
       try
@@ -651,15 +645,152 @@ begin
       AList^.LengthOfRegExtensions := SetPointedContentFromString(RegExtensionsAsString, AList^.ListOfRegExtensions, CMaxSharedStringLengthForSFRs);
     end;
   finally
-    SFRs.Free;
-    Sizes.Free;
-    BitAvailabilities.Free;
-    Addresses.Free;
-    BitNames.Free;
-    RegExtensions.Free;
+    FreeStringLists([@SFRs, @Sizes, @BitAvailabilities, @Addresses, @BitNames, @RegExtensions]);
+    FreeStringLists([@ListOfOffsetBitNames, @ListOfOffsetBitNameOffsets]);
+  end;
+end;
 
-    ListOfOffsetBitNames.Free;
-    ListOfOffsetBitNameOffsets.Free;
+
+procedure AddDPRInfoToLists(DPRNode: TDOMNode; ADPRs, AAddresses, ARegExtensions: TStringList);
+var
+  TempAddr, TempPortals, RegisterName: string;
+begin
+  try
+    RegisterName := GetPotentialNodeValue(DPRNode.Attributes.GetNamedItem('edc:cname'), '===UnknownReg');
+
+    if IsReservedWord(RegisterName) then
+      RegisterName := RegisterName + '_REG';
+
+    ADPRs.Add(RegisterName);
+
+    TempAddr := GetPotentialNodeValue(DPRNode.Attributes.GetNamedItem('edc:_addr'), '===UnknownAddress');
+
+    case PluginArcBitSizeType of
+      abs8bit, abs16bit:
+        TempAddr := '0x' + IntToHex(HexToInt(TempAddr), 4);   //probably, it would be faster to generate 1, 2 or 3 '0's, and concatenate them, instead of converting to/from hex
+
+      abs32bit:
+        TempAddr := '0x' + IntToHex(HexToInt(TempAddr) or $A0000000, 8);  //convert to kseg
+    end;
+
+    AAddresses.Add(TempAddr);
+
+    TempPortals := GetPotentialNodeValue(DPRNode.Attributes.GetNamedItem('edc:portals'), '- - -');
+    ARegExtensions.Add(TempPortals);
+  except
+    on E: Exception do
+      PluginLastError := 'Exception on AddDPRInfoToLists: ' + E.Message;
+  end;
+end;
+
+
+function GetDOMNodeByAttribute(ANodeContainer: TDOMNodeList; AAttributeName, ASearchedValue: string): TDOMNode;
+var
+  i: Integer;
+begin
+  Result := nil;
+  for i := 0 to ANodeContainer.Count - 1 do
+    if GetPotentialNodeValue(ANodeContainer.Item[i].Attributes.GetNamedItem(AAttributeName), '') = ASearchedValue then
+    begin
+      Result := ANodeContainer.Item[i];
+      Exit;
+    end;
+end;
+
+//used on PIC32 ConfigFuseSector and AltConfigFuseSector
+//this is a smaller version of GetListOfSFRs, i.e. with only a subset of the info, and also with sorted addresses
+procedure GetListOfDPRs(AList: PSerializedDPRs); cdecl;
+var
+  DPRs, Addresses, RegExtensions, InitialAddresses: TStringList;
+  DPRsAsString, AddressesAsString, RegExtensionsAsString: string;
+  i, j: Integer;
+  RegardlessOfModeNode: TDOMNode;
+  RegardlessOfModeNodes: TDOMNodeList;
+  DPRDataSectorNodes: TDOMNodeList;
+  ConfigNodes: array of TDOMNode;
+
+  CurrentNodeName: string;
+begin
+  CreateStringLists([@DPRs, @Addresses, @RegExtensions, @InitialAddresses]);
+  try
+    try
+      try
+        RegardlessOfModeNode := GetSFRDataSectorNodeContainer;
+        if RegardlessOfModeNode = nil then
+        begin
+          DPRs.Add('Can''t get RegardlessOfMode node');
+          Addresses.Add('0x0');
+          RegExtensions.Add('- - -');
+        end;
+      except
+        on E: Exception do
+        begin
+          DPRs.Add('Can''t get RegardlessOfMode node. Exception: ' + E.Message);
+          Addresses.Add('0x0');
+          RegExtensions.Add('- - -');
+          Exit;
+        end;
+      end;
+
+      try
+        RegardlessOfModeNodes := RegardlessOfModeNode.ChildNodes;
+
+        for i := 0 to RegardlessOfModeNodes.Count - 1 do
+          if (RegardlessOfModeNodes.Item[i].NodeName = 'edc:AltConfigFuseSector') or
+             (RegardlessOfModeNodes.Item[i].NodeName = 'edc:ConfigFuseSector') then
+            InitialAddresses.Add(GetPotentialNodeValue(RegardlessOfModeNodes.Item[i].Attributes.GetNamedItem('edc:beginaddr'), 'unknown_' + IntToStr(i)));
+
+        InitialAddresses.Sort;
+
+        SetLength(ConfigNodes, InitialAddresses.Count);
+        try
+          for i := 0 to InitialAddresses.Count - 1 do
+            ConfigNodes[i] := GetDOMNodeByAttribute(RegardlessOfModeNodes, 'edc:beginaddr', InitialAddresses.Strings[i]);
+
+          for i := 0 to Length(ConfigNodes) - 1 do
+          begin
+            if ConfigNodes[i] <> nil then
+            begin
+              DPRDataSectorNodes := ConfigNodes[i].ChildNodes;
+
+              for j := 0 to DPRDataSectorNodes.Count - 1 do
+              begin
+                CurrentNodeName := DPRDataSectorNodes.Item[j].NodeName;
+
+                try
+                  if CurrentNodeName = 'edc:DCRDef' then
+                    AddDPRInfoToLists(DPRDataSectorNodes.Item[j], DPRs, Addresses, RegExtensions)
+                except
+                  on E: Exception do
+                    PluginLastError := 'Exception processing internal DCRs: ' + E.Message;
+                end;
+              end; //for j
+            end; //data sector
+          end;
+        finally
+          SetLength(ConfigNodes, 0);
+        end;
+      except
+        on E: Exception do
+        begin
+          PluginLastError := 'Exception processing DPRs: ' + E.Message;
+
+          DPRs.Add(PluginLastError);
+          Addresses.Add('0x000');
+          RegExtensions.Add('- - -');
+        end;
+      end;
+    finally
+      DPRsAsString := DPRs.Text;
+      AddressesAsString := Addresses.Text;
+      RegExtensionsAsString := RegExtensions.Text;
+
+      AList^.LengthOfSFRNames := SetPointedContentFromString(DPRsAsString, AList^.ListOfSFRNames, CMaxSharedStringLengthForSFRs);
+      AList^.LengthOfAddresses := SetPointedContentFromString(AddressesAsString, AList^.ListOfAddresses, CMaxSharedStringLengthForSFRs);
+      AList^.LengthOfRegExtensions := SetPointedContentFromString(RegExtensionsAsString, AList^.ListOfRegExtensions, CMaxSharedStringLengthForSFRs);
+    end;
+  finally
+    FreeStringLists([@DPRs, @Addresses, @RegExtensions, @InitialAddresses]);
   end;
 end;
 

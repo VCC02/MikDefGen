@@ -20,7 +20,7 @@
         <EditorIndex Value="2"/>
         <WindowIndex Value="0"/>
         <TopLine Value="136"/>
-        <CursorPos X="18" Y="151"/>
+        <CursorPos X="12" Y="150"/>
         <UsageCount Value="210"/>
         <Loaded Value="True"/>
       </Unit>
@@ -79,8 +79,8 @@
         <IsVisibleTab Value="True"/>
         <EditorIndex Value="1"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="18"/>
-        <CursorPos X="73" Y="35"/>
+        <TopLine Value="36"/>
+        <CursorPos X="18" Y="41"/>
         <UsageCount Value="202"/>
         <Loaded Value="True"/>
       </Unit>
@@ -119,8 +119,8 @@
         <IsPartOfProject Value="True"/>
         <EditorIndex Value="10"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="53"/>
-        <CursorPos X="18" Y="70"/>
+        <TopLine Value="67"/>
+        <CursorPos X="30" Y="74"/>
         <UsageCount Value="200"/>
         <Loaded Value="True"/>
       </Unit>
@@ -131,7 +131,7 @@
         <WindowIndex Value="0"/>
         <TopLine Value="88"/>
         <CursorPos X="137" Y="107"/>
-        <UsageCount Value="149"/>
+        <UsageCount Value="153"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
@@ -141,7 +141,7 @@
         <WindowIndex Value="0"/>
         <TopLine Value="40"/>
         <CursorPos X="19" Y="59"/>
-        <UsageCount Value="43"/>
+        <UsageCount Value="47"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
@@ -151,7 +151,7 @@
         <WindowIndex Value="0"/>
         <TopLine Value="25"/>
         <CursorPos Y="42"/>
-        <UsageCount Value="43"/>
+        <UsageCount Value="47"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>

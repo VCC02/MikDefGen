@@ -33,7 +33,8 @@ unit MikDefGenInDefPluginsAPI;
 interface
 
 uses
-  Classes, SysUtils, MikDefGenPluginLoader, PluginUtils, PICCFGTypes;
+  Classes, SysUtils, MikDefGenPluginLoader, PluginUtils,
+  PICCFGTypes, PICSFRTypes;
 
 
 type
@@ -55,6 +56,7 @@ type
   TIn_GetMaxCallStack_Proc = function: Integer; cdecl;
   TIn_GetBadRAM_Proc = function(ABadRAM: Pointer): Integer; cdecl;
   TIn_GetAccessBank_Proc = function(AAccessBank: Pointer): Integer; cdecl;
+  TIn_GetListOfDPRs_Proc = procedure(AList: PSerializedDPRs); cdecl;
 
   TIn_LoadCFGBits_Proc = procedure; cdecl;
   TIn_ReleaseCFGBits_Proc = procedure; cdecl;
@@ -87,6 +89,7 @@ type
     GetMaxCallStackProc: TIn_GetMaxCallStack_Proc;
     GetBadRAMProc: TIn_GetBadRAM_Proc;
     GetAccessBankProc: TIn_GetAccessBank_Proc;
+    GetListOfDPRsProc: TIn_GetListOfDPRs_Proc;
 
     LoadCFGBitsProc: TIn_LoadCFGBits_Proc;
     ReleaseCFGBitsProc: TIn_ReleaseCFGBits_Proc;
@@ -123,6 +126,7 @@ type
     function GetMaxCallStack: Integer;
     function GetBadRAM: string;
     function GetAccessBank: string;
+    procedure GetListOfDPRs(AListOfSFRNames, AListOfAddresses, AListOfRegExtensions: TStringList);
 
     procedure LoadCFGBits;
     procedure ReleaseCFGBits;
@@ -278,6 +282,33 @@ begin
 
   SetLength(Result, CMaxSharedStringLength); //preallocate  - assume the content won't be that long
   SetLength(Result, LibProcs.GetAccessBankProc(@Result[1]));  //set content and reallocate
+end;
+
+
+procedure TInDefPlugin.GetListOfDPRs(AListOfSFRNames, AListOfAddresses, AListOfRegExtensions: TStringList);
+var
+  SFRNames, Addresses, RegExtensions: string;
+  SerializedDPRs: TSerializedDPRs;
+begin
+  RaiseExceptionOnUnassignedProc(Pointer(LibProcs.GetListOfDPRsProc), 'GetListOfDPRsProc');
+
+  SetLength(SFRNames, CMaxSharedStringLengthForSFRs); //preallocate  - assume the content won't be that long
+  SetLength(Addresses, CMaxSharedStringLengthForSFRs); //preallocate  - assume the content won't be that long
+  SetLength(RegExtensions, CMaxSharedStringLengthForSFRs); //preallocate  - assume the content won't be that long
+
+  SerializedDPRs.ListOfSFRNames := @SFRNames[1];
+  SerializedDPRs.ListOfAddresses := @Addresses[1];
+  SerializedDPRs.ListOfRegExtensions := @RegExtensions[1];
+
+  LibProcs.GetListOfDPRsProc(@SerializedDPRs);  //set content
+                                                    //and reallocate
+  SetLength(SFRNames, SerializedDPRs.LengthOfSFRNames);
+  SetLength(Addresses, SerializedDPRs.LengthOfAddresses);
+  SetLength(RegExtensions, SerializedDPRs.LengthOfRegExtensions);
+
+  AListOfSFRNames.Text := SFRNames;
+  AListOfAddresses.Text := Addresses;
+  AListOfRegExtensions.Text := RegExtensions;
 end;
 
 

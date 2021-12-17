@@ -11,9 +11,9 @@
         <IsPartOfProject Value="True"/>
         <EditorIndex Value="0"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="96"/>
-        <CursorPos X="16" Y="113"/>
-        <UsageCount Value="190"/>
+        <TopLine Value="97"/>
+        <CursorPos X="16" Y="114"/>
+        <UsageCount Value="191"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
@@ -23,16 +23,16 @@
         <WindowIndex Value="-1"/>
         <TopLine Value="-1"/>
         <CursorPos X="-1" Y="-1"/>
-        <UsageCount Value="190"/>
+        <UsageCount Value="191"/>
       </Unit>
       <Unit>
         <Filename Value="..\..\Common\PluginInternals.pas"/>
         <IsPartOfProject Value="True"/>
-        <EditorIndex Value="5"/>
+        <EditorIndex Value="6"/>
         <WindowIndex Value="0"/>
         <TopLine Value="29"/>
         <CursorPos X="3" Y="58"/>
-        <UsageCount Value="190"/>
+        <UsageCount Value="191"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
@@ -42,71 +42,60 @@
         <WindowIndex Value="0"/>
         <TopLine Value="72"/>
         <CursorPos X="10" Y="53"/>
-        <UsageCount Value="190"/>
+        <UsageCount Value="191"/>
       </Unit>
       <Unit>
         <Filename Value="..\PIC\PICDeviceInfo.pas"/>
         <IsPartOfProject Value="True"/>
-        <IsVisibleTab Value="True"/>
-        <EditorIndex Value="3"/>
+        <EditorIndex Value="4"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="872"/>
-        <CursorPos X="38" Y="874"/>
-        <UsageCount Value="190"/>
+        <TopLine Value="893"/>
+        <CursorPos X="21" Y="895"/>
+        <UsageCount Value="191"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
         <Filename Value="..\PIC\PICUtils.pas"/>
         <IsPartOfProject Value="True"/>
-        <EditorIndex Value="2"/>
+        <EditorIndex Value="3"/>
         <WindowIndex Value="0"/>
         <TopLine Value="289"/>
         <CursorPos X="33" Y="293"/>
-        <UsageCount Value="190"/>
+        <UsageCount Value="191"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
         <Filename Value="..\..\Common\PICCFGTypes.pas"/>
         <IsPartOfProject Value="True"/>
-        <EditorIndex Value="4"/>
+        <EditorIndex Value="5"/>
         <WindowIndex Value="0"/>
         <CursorPos X="17"/>
-        <UsageCount Value="190"/>
+        <UsageCount Value="191"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
         <Filename Value="PICCFG.pas"/>
         <IsPartOfProject Value="True"/>
-        <EditorIndex Value="1"/>
+        <EditorIndex Value="2"/>
         <WindowIndex Value="0"/>
         <TopLine Value="51"/>
         <CursorPos Y="55"/>
-        <UsageCount Value="190"/>
+        <UsageCount Value="191"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
         <Filename Value="..\PIC\PICSFRs.pas"/>
-        <FRMtype Value="0"/>
-        <EditorIndex Value="-1"/>
+        <IsPartOfProject Value="True"/>
+        <IsVisibleTab Value="True"/>
+        <EditorIndex Value="1"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="52"/>
-        <CursorPos X="60" Y="90"/>
-        <UsageCount Value="6"/>
+        <TopLine Value="692"/>
+        <CursorPos X="45" Y="703"/>
+        <UsageCount Value="21"/>
+        <Loaded Value="True"/>
       </Unit>
     </Units>
     <JumpHistory HistoryIndex="29">
-      <Position>
-        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
-        <Caret Line="671" Column="30" TopLine="643"/>
-      </Position>
-      <Position>
-        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
-        <Caret Line="680" Column="70" TopLine="652"/>
-      </Position>
-      <Position>
-        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
-        <Caret Line="687" Column="72" TopLine="659"/>
-      </Position>
       <Position>
         <Filename Value="..\PIC\PICDeviceInfo.pas"/>
         <Caret Line="42" Column="25" TopLine="25"/>
@@ -214,6 +203,18 @@
       <Position>
         <Filename Value="..\PIC\PICDeviceInfo.pas"/>
         <Caret Line="892" TopLine="874"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenInDefPIC.ppr"/>
+        <Caret Line="44" Column="68" TopLine="30"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenInDefPIC.ppr"/>
+        <Caret Line="114" Column="3" TopLine="97"/>
+      </Position>
+      <Position>
+        <Filename Value="..\PIC\PICSFRs.pas"/>
+        <Caret Line="41" Column="45" TopLine="25"/>
       </Position>
     </JumpHistory>
     <RunParams>

@@ -27,10 +27,10 @@
       <Unit>
         <Filename Value="..\..\Common\PluginUtils.pas"/>
         <IsPartOfProject Value="True"/>
-        <EditorIndex Value="6"/>
+        <EditorIndex Value="5"/>
         <WindowIndex Value="0"/>
         <TopLine Value="43"/>
-        <CursorPos X="20" Y="56"/>
+        <CursorPos X="26" Y="60"/>
         <UsageCount Value="200"/>
         <Loaded Value="True"/>
       </Unit>
@@ -40,15 +40,15 @@
         <IsVisibleTab Value="True"/>
         <EditorIndex Value="3"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="458"/>
-        <CursorPos Y="469"/>
+        <TopLine Value="25"/>
+        <CursorPos X="56" Y="41"/>
         <UsageCount Value="213"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
         <Filename Value="PICUtils.pas"/>
         <IsPartOfProject Value="True"/>
-        <EditorIndex Value="5"/>
+        <EditorIndex Value="4"/>
         <WindowIndex Value="0"/>
         <TopLine Value="34"/>
         <CursorPos X="10" Y="42"/>
@@ -78,7 +78,7 @@
       <Unit>
         <Filename Value="..\..\Common\PluginInternals.pas"/>
         <IsPartOfProject Value="True"/>
-        <EditorIndex Value="8"/>
+        <EditorIndex Value="7"/>
         <WindowIndex Value="0"/>
         <CursorPos X="17" Y="22"/>
         <UsageCount Value="202"/>
@@ -87,7 +87,7 @@
       <Unit>
         <Filename Value="..\..\Common\PICSFRTypes.pas"/>
         <IsPartOfProject Value="True"/>
-        <EditorIndex Value="7"/>
+        <EditorIndex Value="6"/>
         <WindowIndex Value="0"/>
         <TopLine Value="43"/>
         <CursorPos X="3" Y="71"/>
@@ -184,95 +184,34 @@
       <Unit>
         <Filename Value="C:\codetyphon\fpcsrc\rtl\objpas\classes\classes.inc"/>
         <FRMtype Value="0"/>
-        <EditorIndex Value="4"/>
+        <EditorIndex Value="-1"/>
         <WindowIndex Value="0"/>
         <TopLine Value="646"/>
         <CursorPos X="39" Y="655"/>
         <UsageCount Value="11"/>
-        <Loaded Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="C:\codetyphon\fpcsrc\packages\fcl-base\src\inifiles.pp"/>
+        <FRMtype Value="0"/>
+        <UnitName Value="IniFiles"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="351"/>
+        <CursorPos X="32" Y="363"/>
+        <UsageCount Value="10"/>
+      </Unit>
+      <Unit>
+        <Filename Value="C:\codetyphon\fpcsrc\packages\fcl-base\src\contnrs.pp"/>
+        <FRMtype Value="0"/>
+        <UnitName Value="Contnrs"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="183"/>
+        <CursorPos X="59" Y="208"/>
+        <UsageCount Value="10"/>
       </Unit>
     </Units>
-    <JumpHistory HistoryIndex="28">
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="308" Column="26" TopLine="286"/>
-      </Position>
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="381" Column="5" TopLine="359"/>
-      </Position>
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="110" Column="31" TopLine="86"/>
-      </Position>
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="109" TopLine="86"/>
-      </Position>
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="40" Column="17" TopLine="36"/>
-      </Position>
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="462" Column="25" TopLine="461"/>
-      </Position>
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="378" Column="24" TopLine="373"/>
-      </Position>
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="430" Column="57" TopLine="417"/>
-      </Position>
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="360" Column="83" TopLine="341"/>
-      </Position>
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="346" Column="23" TopLine="339"/>
-      </Position>
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="601" Column="9" TopLine="591"/>
-      </Position>
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="463" Column="22" TopLine="454"/>
-      </Position>
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="610" Column="26" TopLine="597"/>
-      </Position>
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="490" Column="79" TopLine="464"/>
-      </Position>
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="489" Column="23" TopLine="472"/>
-      </Position>
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="512" Column="28" TopLine="490"/>
-      </Position>
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="434" Column="42" TopLine="430"/>
-      </Position>
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="480" Column="87" TopLine="455"/>
-      </Position>
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="502" Column="85" TopLine="486"/>
-      </Position>
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="483" Column="24" TopLine="462"/>
-      </Position>
+    <JumpHistory HistoryIndex="29">
       <Position>
         <Filename Value="PICSFRs.pas"/>
         <Caret Line="47" Column="60" TopLine="35"/>
@@ -280,10 +219,6 @@
       <Position>
         <Filename Value="PICSFRs.pas"/>
         <Caret Line="527" Column="17" TopLine="515"/>
-      </Position>
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="539" Column="71" TopLine="587"/>
       </Position>
       <Position>
         <Filename Value="PICSFRs.pas"/>
@@ -308,6 +243,93 @@
       <Position>
         <Filename Value="PICSFRs.pas"/>
         <Caret Line="31" Column="39" TopLine="16"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="469" Column="24" TopLine="461"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="567" Column="31" TopLine="545"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="527" Column="43" TopLine="511"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="51" Column="23" TopLine="32"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="161" Column="23" TopLine="154"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="204" Column="16" TopLine="200"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="822" Column="35" TopLine="795"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="721" Column="13" TopLine="713"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="722" Column="20" TopLine="716"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="738" Column="79" TopLine="721"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="759" Column="26" TopLine="734"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="756" Column="33" TopLine="739"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="696" Column="9" TopLine="682"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="727" Column="34" TopLine="709"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="656" TopLine="647"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="756" Column="34" TopLine="740"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="425" Column="21" TopLine="413"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="347" Column="35" TopLine="330"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="425" Column="29" TopLine="394"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="347" Column="35" TopLine="330"/>
+      </Position>
+      <Position>
+        <Filename Value="PICSFRs.pas"/>
+        <Caret Line="701" TopLine="763"/>
       </Position>
     </JumpHistory>
     <RunParams>

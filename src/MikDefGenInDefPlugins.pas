@@ -78,6 +78,7 @@ begin
   SetProcedureAddr(Pointer(APlugin^.LibProcs.GetMaxCallStackProc), 'GetMaxCallStack', PluginInfoAddr);
   SetProcedureAddr(Pointer(APlugin^.LibProcs.GetBadRAMProc), 'GetBadRAM', PluginInfoAddr);
   SetProcedureAddr(Pointer(APlugin^.LibProcs.GetAccessBankProc), 'GetAccessBank', PluginInfoAddr);
+  SetProcedureAddr(Pointer(APlugin^.LibProcs.GetListOfDPRsProc), 'GetListOfDPRs', PluginInfoAddr);
 
   SetProcedureAddr(Pointer(APlugin^.LibProcs.LoadCFGBitsProc), 'LoadCFGBits', PluginInfoAddr);
   SetProcedureAddr(Pointer(APlugin^.LibProcs.ReleaseCFGBitsProc), 'ReleaseCFGBits', PluginInfoAddr);

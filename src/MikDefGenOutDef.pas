@@ -721,7 +721,7 @@ begin
   end;
 
   Result := ADevRAMInfo.SFRNames.Count - 1;
-  ANextAddress := HexToInt(ADevRAMInfo.Addresses.Strings[i]);
+  ANextAddress := HexToInt(ADevRAMInfo.Addresses.Strings[Result]);
 
   if ADevRAMInfo.RegExtensions.Strings[Result] = '- - -' then
     ANextAddress := ANextAddress + $3

@@ -111,6 +111,7 @@ exports
   GetMaxCallStack,
   GetBadRAM,
   GetAccessBank,
+  GetListOfDPRs,
 
   LoadCFGBits,
   ReleaseCFGBits,

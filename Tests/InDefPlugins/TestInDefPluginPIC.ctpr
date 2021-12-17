@@ -65,6 +65,14 @@
         <Filename Value="ExpectedTestDataPICBadRAM.pas"/>
         <IsPartOfProject Value="True"/>
       </Unit>
+      <Unit>
+        <Filename Value="TestCaseDPRsInDefPluginPIC32.pas"/>
+        <IsPartOfProject Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="ExpectedTestDataPIC32DPRs.pas"/>
+        <IsPartOfProject Value="True"/>
+      </Unit>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

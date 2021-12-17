@@ -46,6 +46,7 @@ type
 
   TSFRArr = array of TSFR;
 
+
   TSerializedSFRs = record
     //strings
     ListOfSFRNames: Pointer;
@@ -65,6 +66,21 @@ type
   end;
 
   PSerializedSFRs = ^TSerializedSFRs;
+
+
+  TSerializedDPRs = record
+    //strings
+    ListOfSFRNames: Pointer;
+    ListOfAddresses: Pointer;
+    ListOfRegExtensions: Pointer;
+
+    //string lengths
+    LengthOfSFRNames: Integer;
+    LengthOfAddresses: Integer;
+    LengthOfRegExtensions: Integer;
+  end;
+
+  PSerializedDPRs = ^TSerializedDPRs;
 
 
 const
