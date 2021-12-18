@@ -139,16 +139,16 @@ begin
 end;
 
 
-procedure CommonTestGettingDPRs(APlugin: PInDefPlugin; AExpectedSFRNames, AExpectedAddresses, AExpectedRegExtensions: PStrArr; AArraysLength: Integer);
+procedure CommonTestGettingDPRs(APlugin: PInDefPlugin; AExpectedSFRNames, AExpectedAddresses, AExpectedRegExtensions, AExpectedRegionIDs: PStrArr; AArraysLength: Integer);
 var
-  SFRNames, Addresses, RegExtensions: TStringList;
+  SFRNames, Addresses, RegExtensions, RegionIDs: TStringList;
   LastErr, Log: string;
 begin
-  CreateStringLists([@SFRNames, @Addresses, @RegExtensions]);
+  CreateStringLists([@SFRNames, @Addresses, @RegExtensions, @RegionIDs]);
 
   try
     try
-      APlugin^.GetListOfDPRs(SFRNames, Addresses, RegExtensions);
+      APlugin^.GetListOfDPRs(SFRNames, Addresses, RegExtensions, RegionIDs);
       LastErr := GetPluginLastErr(APlugin);
       Log := GetPluginLog(APlugin);
     except
@@ -165,8 +165,9 @@ begin
     Expect(SFRNames).ToMatchContentOfStringArray(AExpectedSFRNames, AArraysLength, 'List=DPRNames  PluginLastError: ' + LastErr);
     Expect(Addresses).ToMatchContentOfStringArray(AExpectedAddresses, AArraysLength, 'List=Addresses  PluginLastError: ' + LastErr);
     Expect(RegExtensions).ToMatchContentOfStringArray(AExpectedRegExtensions, AArraysLength, 'List=RegExtensions  PluginLastError: ' + LastErr);
+    Expect(RegionIDs).ToMatchContentOfStringArray(AExpectedRegionIDs, AArraysLength, 'List=RegionIDs  PluginLastError: ' + LastErr);
   finally
-    FreeStringLists([@SFRNames, @Addresses, @RegExtensions]);
+    FreeStringLists([@SFRNames, @Addresses, @RegExtensions, @RegionIDs]);
   end;
 end;
 
@@ -175,7 +176,7 @@ procedure TInDefPluginsPIC32DPRs.TestGettingDPRs;
 begin
   FPlugin^.LoadInputFile(Get32bitTestDataFilePath_DPR);
   try
-    CommonTestGettingDPRs(FPlugin, @CExpectedDPRNames, @CExpectedAddresses, @CExpectedRegExtensions, Length(CExpectedDPRNames));
+    CommonTestGettingDPRs(FPlugin, @CExpectedDPRNames, @CExpectedAddresses, @CExpectedRegExtensions, @CExpectedRegionIDs, Length(CExpectedDPRNames));
   finally
     FPlugin^.UnloadInputFile;
   end;

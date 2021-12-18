@@ -73,11 +73,13 @@ type
     ListOfSFRNames: Pointer;
     ListOfAddresses: Pointer;
     ListOfRegExtensions: Pointer;
+    ListOfRegionIDs: Pointer;
 
     //string lengths
     LengthOfSFRNames: Integer;
     LengthOfAddresses: Integer;
     LengthOfRegExtensions: Integer;
+    LengthOfRegionIDs: Integer;
   end;
 
   PSerializedDPRs = ^TSerializedDPRs;

@@ -701,17 +701,17 @@ end;
 //this is a smaller version of GetListOfSFRs, i.e. with only a subset of the info, and also with sorted addresses
 procedure GetListOfDPRs(AList: PSerializedDPRs); cdecl;
 var
-  DPRs, Addresses, RegExtensions, InitialAddresses: TStringList;
-  DPRsAsString, AddressesAsString, RegExtensionsAsString: string;
+  DPRs, Addresses, RegExtensions, RegionIDs, InitialAddresses: TStringList;
+  DPRsAsString, AddressesAsString, RegExtensionsAsString, RegionIDsAsString: string;
   i, j: Integer;
   RegardlessOfModeNode: TDOMNode;
   RegardlessOfModeNodes: TDOMNodeList;
   DPRDataSectorNodes: TDOMNodeList;
   ConfigNodes: array of TDOMNode;
 
-  CurrentNodeName: string;
+  CurrentNodeName, SectorNodeRegionID: string;
 begin
-  CreateStringLists([@DPRs, @Addresses, @RegExtensions, @InitialAddresses]);
+  CreateStringLists([@DPRs, @Addresses, @RegExtensions, @RegionIDs, @InitialAddresses]);
   try
     try
       try
@@ -721,6 +721,7 @@ begin
           DPRs.Add('Can''t get RegardlessOfMode node');
           Addresses.Add('0x0');
           RegExtensions.Add('- - -');
+          RegionIDs.Add('');
         end;
       except
         on E: Exception do
@@ -728,6 +729,7 @@ begin
           DPRs.Add('Can''t get RegardlessOfMode node. Exception: ' + E.Message);
           Addresses.Add('0x0');
           RegExtensions.Add('- - -');
+          RegionIDs.Add('');
           Exit;
         end;
       end;
@@ -752,6 +754,7 @@ begin
             if ConfigNodes[i] <> nil then
             begin
               DPRDataSectorNodes := ConfigNodes[i].ChildNodes;
+              SectorNodeRegionID := GetPotentialNodeValue(ConfigNodes[i].Attributes.GetNamedItem('edc:regionid'), '.');
 
               for j := 0 to DPRDataSectorNodes.Count - 1 do
               begin
@@ -759,7 +762,10 @@ begin
 
                 try
                   if CurrentNodeName = 'edc:DCRDef' then
-                    AddDPRInfoToLists(DPRDataSectorNodes.Item[j], DPRs, Addresses, RegExtensions)
+                  begin
+                    AddDPRInfoToLists(DPRDataSectorNodes.Item[j], DPRs, Addresses, RegExtensions);
+                    RegionIDs.Add(SectorNodeRegionID);
+                  end;
                 except
                   on E: Exception do
                     PluginLastError := 'Exception processing internal DCRs: ' + E.Message;
@@ -778,16 +784,19 @@ begin
           DPRs.Add(PluginLastError);
           Addresses.Add('0x000');
           RegExtensions.Add('- - -');
+          RegionIDs.Add('');
         end;
       end;
     finally
       DPRsAsString := DPRs.Text;
       AddressesAsString := Addresses.Text;
       RegExtensionsAsString := RegExtensions.Text;
+      RegionIDsAsString := RegionIDs.Text;
 
       AList^.LengthOfSFRNames := SetPointedContentFromString(DPRsAsString, AList^.ListOfSFRNames, CMaxSharedStringLengthForSFRs);
       AList^.LengthOfAddresses := SetPointedContentFromString(AddressesAsString, AList^.ListOfAddresses, CMaxSharedStringLengthForSFRs);
       AList^.LengthOfRegExtensions := SetPointedContentFromString(RegExtensionsAsString, AList^.ListOfRegExtensions, CMaxSharedStringLengthForSFRs);
+      AList^.LengthOfRegionIDs := SetPointedContentFromString(RegionIDsAsString, AList^.ListOfRegionIDs, CMaxSharedStringLengthForSFRs);
     end;
   finally
     FreeStringLists([@DPRs, @Addresses, @RegExtensions, @InitialAddresses]);

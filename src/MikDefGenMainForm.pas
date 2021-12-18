@@ -512,22 +512,65 @@ begin
       ADevRAMInfo.Addresses.Delete(i);
       ADevRAMInfo.RegExtensions.Delete(i);
     end;
+
+  for i := 0 to ADevRAMInfo.SFRNames.Count - 1 do
+    ADevRAMInfo.RegionIDs.Add('');
+end;
+
+
+procedure ComputeCFGMinMaxAddr(AListOfAddresses, AListOfRegionIDs: TStringList; var ADevRAMInfo: TDevRAMInfo);
+var
+  i: Integer;
+  TempAddr: DWord;
+  CurrentRegionID, LastIDOnMax: string;
+begin
+  ADevRAMInfo.MinCFGAddr := $FFFFFFFF;
+  ADevRAMInfo.MaxCFGAddr := 0;
+  LastIDOnMax := '';
+
+  for i := 0 to AListOfAddresses.Count - 1 do
+  begin
+    CurrentRegionID := AListOfRegionIDs.Strings[i];
+
+    if (CurrentRegionID = 'config') or
+       (CurrentRegionID = 'lowerbootaliasconfig') or
+       (CurrentRegionID = 'lowerbootaliasaltconfig') then
+    begin
+      TempAddr := HexToInt(AListOfAddresses.Strings[i]);
+
+      if ADevRAMInfo.MinCFGAddr > TempAddr then
+        ADevRAMInfo.MinCFGAddr := TempAddr;
+
+      if ADevRAMInfo.MaxCFGAddr < TempAddr then
+      begin
+        ADevRAMInfo.MaxCFGAddr := TempAddr;
+        LastIDOnMax := CurrentRegionID;
+      end;
+    end;
+  end;
+
+  if LastIDOnMax = 'config' then
+    if ADevRAMInfo.MaxCFGAddr and $F > 0 then
+      ADevRAMInfo.MaxCFGAddr := ADevRAMInfo.MaxCFGAddr or $F;  //not sure if this is needed, but it makes the value look like the one from PIC32MX
 end;
 
 
 procedure AddDevRAMInfoFromPlugin(AInDefPlugin: PInDefPlugin; var ADevRAMInfo: TDevRAMInfo);
 var
-  ListOfDPRNames, ListOfAddresses, ListOfRegExtensions: TStringList;
+  ListOfDPRNames, ListOfAddresses, ListOfRegExtensions, ListOfRegionIDs: TStringList;
 begin
-  CreateStringLists([@ListOfDPRNames, @ListOfAddresses, @ListOfRegExtensions]);
+  CreateStringLists([@ListOfDPRNames, @ListOfAddresses, @ListOfRegExtensions, @ListOfRegionIDs]);
   try
-    AInDefPlugin^.GetListOfDPRs(ListOfDPRNames, ListOfAddresses, ListOfRegExtensions);
+    AInDefPlugin^.GetListOfDPRs(ListOfDPRNames, ListOfAddresses, ListOfRegExtensions, ListOfRegionIDs);
 
     ADevRAMInfo.SFRNames.AddStrings(ListOfDPRNames);
     ADevRAMInfo.Addresses.AddStrings(ListOfAddresses);
     ADevRAMInfo.RegExtensions.AddStrings(ListOfRegExtensions);
+    ADevRAMInfo.RegionIDs.AddStrings(ListOfRegionIDs);
+
+    ComputeCFGMinMaxAddr(ListOfAddresses, ListOfRegionIDs, ADevRAMInfo);
   finally
-    FreeStringLists([@ListOfDPRNames, @ListOfAddresses, @ListOfRegExtensions]);
+    FreeStringLists([@ListOfDPRNames, @ListOfAddresses, @ListOfRegExtensions, @ListOfRegionIDs]);
   end;
 end;
 
@@ -659,7 +702,7 @@ begin
                 CreateStringLists([@SFRNames, @Sizes, @BitAvailabilities, @Addresses, @BitNames, @RegExtensions]);
 
               with DevRAMInfo do
-                CreateStringLists([@SFRNames, @Addresses, @RegExtensions]);
+                CreateStringLists([@SFRNames, @Addresses, @RegExtensions, @RegionIDs]);
               try
                 DeviceContent.CurrentArchitecture := CurrentArchitecture;
                 DeviceContentLog := GetDeviceContent(InPlugin, DeviceContent);
@@ -680,7 +723,7 @@ begin
                   FreeStringLists([@SFRNames, @Sizes, @BitAvailabilities, @Addresses, @BitNames, @RegExtensions]);
 
                 with DevRAMInfo do
-                  FreeStringLists([@SFRNames, @Addresses, @RegExtensions]);
+                  FreeStringLists([@SFRNames, @Addresses, @RegExtensions, @RegionIDs]);
               end;
             finally
               SetLength(OutPlugins, 0);

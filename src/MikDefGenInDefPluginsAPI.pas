@@ -126,7 +126,7 @@ type
     function GetMaxCallStack: Integer;
     function GetBadRAM: string;
     function GetAccessBank: string;
-    procedure GetListOfDPRs(AListOfSFRNames, AListOfAddresses, AListOfRegExtensions: TStringList);
+    procedure GetListOfDPRs(AListOfSFRNames, AListOfAddresses, AListOfRegExtensions, AListOfRegionID: TStringList);
 
     procedure LoadCFGBits;
     procedure ReleaseCFGBits;
@@ -285,9 +285,9 @@ begin
 end;
 
 
-procedure TInDefPlugin.GetListOfDPRs(AListOfSFRNames, AListOfAddresses, AListOfRegExtensions: TStringList);
+procedure TInDefPlugin.GetListOfDPRs(AListOfSFRNames, AListOfAddresses, AListOfRegExtensions, AListOfRegionID: TStringList);
 var
-  SFRNames, Addresses, RegExtensions: string;
+  SFRNames, Addresses, RegExtensions, RegionIDs: string;
   SerializedDPRs: TSerializedDPRs;
 begin
   RaiseExceptionOnUnassignedProc(Pointer(LibProcs.GetListOfDPRsProc), 'GetListOfDPRsProc');
@@ -295,20 +295,24 @@ begin
   SetLength(SFRNames, CMaxSharedStringLengthForSFRs); //preallocate  - assume the content won't be that long
   SetLength(Addresses, CMaxSharedStringLengthForSFRs); //preallocate  - assume the content won't be that long
   SetLength(RegExtensions, CMaxSharedStringLengthForSFRs); //preallocate  - assume the content won't be that long
+  SetLength(RegionIDs, CMaxSharedStringLengthForSFRs); //preallocate  - assume the content won't be that long
 
   SerializedDPRs.ListOfSFRNames := @SFRNames[1];
   SerializedDPRs.ListOfAddresses := @Addresses[1];
   SerializedDPRs.ListOfRegExtensions := @RegExtensions[1];
+  SerializedDPRs.ListOfRegionIDs := @RegionIDs[1];
 
   LibProcs.GetListOfDPRsProc(@SerializedDPRs);  //set content
                                                     //and reallocate
   SetLength(SFRNames, SerializedDPRs.LengthOfSFRNames);
   SetLength(Addresses, SerializedDPRs.LengthOfAddresses);
   SetLength(RegExtensions, SerializedDPRs.LengthOfRegExtensions);
+  SetLength(RegionIDs, SerializedDPRs.LengthOfRegionIDs);
 
   AListOfSFRNames.Text := SFRNames;
   AListOfAddresses.Text := Addresses;
   AListOfRegExtensions.Text := RegExtensions;
+  AListOfRegionID.Text := RegionIDs;
 end;
 
 

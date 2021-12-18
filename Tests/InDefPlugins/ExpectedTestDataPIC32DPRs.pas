@@ -49,6 +49,25 @@ const
     ('- - -', '- - -', '- - -', '- - -', '- - -', '- - -', '- - -', '- - -',
      '- - -', '- - -', '- - -', '- - -', '- - -', '- - -', '- - -', '- - -');
 
+  CExpectedRegionIDs: array[0..CDPRCount - 1] of string =
+    ('lowerbootaliasaltconfig',
+    'lowerbootaliasaltconfig',
+    'lowerbootaliasaltconfig',
+    'lowerbootaliasaltconfig',
+    'lowerbootaliasaltconfig',
+    'lowerbootaliasaltconfig',
+    'lowerbootaliasconfig',
+    'lowerbootaliasconfig',
+    'serial',
+    'serial',
+    'serial',
+    'serial',
+    'serial',
+    'serial',
+    'serial',
+    'serial');
+
+
 implementation
 
 end.

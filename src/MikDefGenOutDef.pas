@@ -37,7 +37,8 @@ uses
 
 type
   TDevRAMInfo = record
-    SFRNames, Addresses, RegExtensions: TStringList;
+    SFRNames, Addresses, RegExtensions, RegionIDs: TStringList;
+    MinCFGAddr, MaxCFGAddr: DWord;
   end;
 
 
@@ -687,6 +688,15 @@ begin
 end;
 
 
+procedure Generate32bitCFGREGAsXML(AStringList: TStringList; ADevRAMInfo: TDevRAMInfo);
+begin
+  AStringList.Add('	<CFGREG>');
+  AStringList.Add('		<MIN_ADDR>0x' + IntToHex(ADevRAMInfo.MinCFGAddr xor $A0000000, 8) + '</MIN_ADDR>');
+  AStringList.Add('		<MAX_ADDR>0x' + IntToHex(ADevRAMInfo.MaxCFGAddr xor $A0000000, 8) + '</MAX_ADDR>');
+  AStringList.Add('	</CFGREG>');
+end;
+
+
 function IndexOfNext32bitSFRFromTheSameInterval(AStartIndex: Integer; ADevRAMInfo: TDevRAMInfo; out AStartAddress, ANextAddress: Int64): Integer;
 var
   i: Integer;
@@ -868,7 +878,7 @@ begin
       GeneratePIC32bitRXSectionAsXML(AStringList);
       GeneratePIC32BootSectionAsXML(AStringList, MemoryInfo, ADeviceName);
 
-      //CFGREG
+      Generate32bitCFGREGAsXML(AStringList, ADevRAMInfo);
       Generate32bitSFRIntervalsAsXML(AStringList, ADevRAMInfo);
 
       Interrupts := AInPlugin^.GetListOfInterrupts(False, True);
