@@ -22,11 +22,8 @@
         <ComponentName Value="frmMikDefGen"/>
         <HasResources Value="True"/>
         <ResourceBaseClass Value="Form"/>
-        <IsVisibleTab Value="True"/>
         <EditorIndex Value="0"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="512"/>
-        <CursorPos X="55" Y="521"/>
         <UsageCount Value="203"/>
         <Loaded Value="True"/>
         <LoadedDesigner Value="True"/>
@@ -36,7 +33,7 @@
         <IsPartOfProject Value="True"/>
         <EditorIndex Value="5"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="28"/>
+        <TopLine Value="53"/>
         <CursorPos X="24" Y="28"/>
         <UsageCount Value="203"/>
         <Loaded Value="True"/>
@@ -46,6 +43,7 @@
         <IsPartOfProject Value="True"/>
         <EditorIndex Value="12"/>
         <WindowIndex Value="0"/>
+        <TopLine Value="52"/>
         <CursorPos Y="27"/>
         <UsageCount Value="203"/>
         <Loaded Value="True"/>
@@ -82,7 +80,7 @@
         <IsPartOfProject Value="True"/>
         <EditorIndex Value="11"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="163"/>
+        <TopLine Value="118"/>
         <CursorPos X="38" Y="178"/>
         <UsageCount Value="200"/>
         <Loaded Value="True"/>
@@ -99,10 +97,11 @@
       <Unit>
         <Filename Value="MikDefGenLibraryProcessor.pas"/>
         <IsPartOfProject Value="True"/>
+        <IsVisibleTab Value="True"/>
         <EditorIndex Value="3"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="594"/>
-        <CursorPos X="10" Y="75"/>
+        <TopLine Value="528"/>
+        <CursorPos X="15" Y="533"/>
         <UsageCount Value="200"/>
         <Loaded Value="True"/>
       </Unit>
@@ -111,8 +110,8 @@
         <IsPartOfProject Value="True"/>
         <EditorIndex Value="4"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="50"/>
-        <CursorPos X="17" Y="112"/>
+        <TopLine Value="65"/>
+        <CursorPos X="39" Y="102"/>
         <UsageCount Value="201"/>
         <Loaded Value="True"/>
       </Unit>
@@ -148,9 +147,9 @@
         <IsPartOfProject Value="True"/>
         <EditorIndex Value="2"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="681"/>
-        <CursorPos X="37" Y="688"/>
-        <UsageCount Value="176"/>
+        <TopLine Value="170"/>
+        <CursorPos X="12" Y="191"/>
+        <UsageCount Value="177"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
@@ -158,9 +157,9 @@
         <IsPartOfProject Value="True"/>
         <EditorIndex Value="1"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="3"/>
-        <CursorPos X="11" Y="20"/>
-        <UsageCount Value="91"/>
+        <TopLine Value="12"/>
+        <CursorPos X="27" Y="33"/>
+        <UsageCount Value="92"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
@@ -186,8 +185,8 @@
         <FRMtype Value="0"/>
         <EditorIndex Value="7"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="36"/>
-        <CursorPos X="18" Y="45"/>
+        <TopLine Value="33"/>
+        <CursorPos X="43" Y="56"/>
         <UsageCount Value="104"/>
         <Loaded Value="True"/>
       </Unit>
@@ -241,46 +240,6 @@
       </Unit>
     </Units>
     <JumpHistory HistoryIndex="28">
-      <Position>
-        <Filename Value="MikDefGenMainForm.pas"/>
-        <Caret Line="471" Column="31" TopLine="459"/>
-      </Position>
-      <Position>
-        <Filename Value="MikDefGenLibraryProcessor.pas"/>
-        <Caret Line="696" Column="35" TopLine="630"/>
-      </Position>
-      <Position>
-        <Filename Value="MikDefGenLibraryProcessor.pas"/>
-        <Caret Line="75" Column="26" TopLine="58"/>
-      </Position>
-      <Position>
-        <Filename Value="MikDefGenOutDef.pas"/>
-        <Caret Line="44" Column="19" TopLine="31"/>
-      </Position>
-      <Position>
-        <Filename Value="MikDefGenOutDef.pas"/>
-        <Caret Line="690" Column="41" TopLine="680"/>
-      </Position>
-      <Position>
-        <Filename Value="MikDefGenMainForm.pas"/>
-        <Caret Line="626" Column="58" TopLine="612"/>
-      </Position>
-      <Position>
-        <Filename Value="MikDefGenMainForm.pas"/>
-        <Caret Line="333" Column="36" TopLine="329"/>
-      </Position>
-      <Position>
-        <Filename Value="MikDefGenMainForm.pas"/>
-        <Caret Line="632" Column="63" TopLine="604"/>
-      </Position>
-      <Position>
-        <Filename Value="MikDefGenMainForm.pas"/>
-        <Caret Line="114" Column="30" TopLine="107"/>
-      </Position>
-      <Position>
-        <Filename Value="MikDefGenMainForm.pas"/>
-        <Caret Line="345" Column="47" TopLine="320"/>
-      </Position>
       <Position>
         <Filename Value="MikDefGenMainForm.pas"/>
         <Caret Line="121" Column="50" TopLine="104"/>
@@ -356,6 +315,46 @@
       <Position>
         <Filename Value="MikDefGenMainForm.pas"/>
         <Caret Line="526" Column="32" TopLine="508"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenMainForm.pas"/>
+        <Caret Line="495" Column="33" TopLine="488"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenOutDef.pas"/>
+        <Caret Line="688" Column="37" TopLine="681"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenOutDef.pas"/>
+        <Caret Line="27" Column="33" TopLine="16"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenOutDef.pas"/>
+        <Caret Line="189" Column="45" TopLine="170"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenOutDef.pas"/>
+        <Caret Line="191" Column="72" TopLine="170"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenOutDef.pas"/>
+        <Caret Line="189" Column="45" TopLine="170"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenOutDef.pas"/>
+        <Caret Line="191" Column="72" TopLine="170"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenOutDef.pas"/>
+        <Caret Line="189" Column="45" TopLine="170"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenLibraryProcessor.pas"/>
+        <Caret Line="598" Column="40" TopLine="595"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenLibraryProcessor.pas"/>
+        <Caret Line="27" Column="38"/>
       </Position>
     </JumpHistory>
     <RunParams>

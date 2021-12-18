@@ -76,7 +76,6 @@
       <Unit>
         <Filename Value="InPluginsCommonPICTests.pas"/>
         <IsPartOfProject Value="True"/>
-        <IsVisibleTab Value="True"/>
         <EditorIndex Value="1"/>
         <WindowIndex Value="0"/>
         <TopLine Value="36"/>
@@ -97,10 +96,11 @@
       <Unit>
         <Filename Value="ExpectedTestDatadsPIC.pas"/>
         <IsPartOfProject Value="True"/>
+        <IsVisibleTab Value="True"/>
         <EditorIndex Value="9"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="27"/>
-        <CursorPos X="25" Y="29"/>
+        <TopLine Value="81"/>
+        <CursorPos X="62" Y="101"/>
         <UsageCount Value="200"/>
         <Loaded Value="True"/>
       </Unit>

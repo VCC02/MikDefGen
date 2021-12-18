@@ -67,120 +67,128 @@ var
   PosSemiColon: Integer;
 begin
   PluginLastError := '';
-  ConfigSectorNode := GetConfigSectorNode;
+  try
+    ConfigSectorNode := GetConfigSectorNode;
 
-  if ConfigSectorNode = nil then
-  begin
-    SetLength(CFGBits, 0);
-    PluginLastError := 'Can''t get ConfigSectorNode';
-    Exit;
-  end;
-
-  ConfigBitCount := 0;
-  for i := 0 to ConfigSectorNode.ChildNodes.Count - 1 do
-  begin
-    if ConfigSectorNode.ChildNodes.Item[i].NodeName = 'edc:DCRDef' then
+    if ConfigSectorNode = nil then
     begin
-      Inc(ConfigBitCount);
-      SetLength(CFGBits, ConfigBitCount);
-      DCRDefNode := ConfigSectorNode.ChildNodes.Item[i];
-
-      CFGBits[ConfigBitCount - 1].SKEY := GetPotentialNodeValue(DCRDefNode.Attributes.GetNamedItem('edc:cname'), '');
-      CFGBits[ConfigBitCount - 1].WADDR := HexToInt(GetPotentialNodeValue(DCRDefNode.Attributes.GetNamedItem('edc:_addr'), ''));
-      CFGBits[ConfigBitCount - 1].WUNUSED := (not HexToInt(GetPotentialNodeValue(DCRDefNode.Attributes.GetNamedItem('edc:impl'), ''))) and $FF; // $FFFF  $FFFFFFFF     may not be valid approach for all devices
-      CFGBits[ConfigBitCount - 1].DEFVALUE := GetPotentialNodeValue(DCRDefNode.Attributes.GetNamedItem('edc:default'), '');
-
-      DCRModeNode := nil;
-      if DCRDefNode.ChildNodes.Count > 0 then
-      begin
-        DCRModeListNode := DCRDefNode.FindNode('edc:DCRModeList');
-
-        if DCRModeListNode <> nil then
-        begin
-          if DCRModeListNode.ChildNodes.Count > 0 then
-            DCRModeNode := DCRModeListNode.FindNode('edc:DCRMode');
-        end;
-      end;
-
-      if DCRModeNode <> nil then
-      begin
-        BitOffset := 0;
-        FieldCount := 0;
-        for j := 0 to DCRModeNode.ChildNodes.Count - 1 do
-        begin
-          if DCRModeNode.ChildNodes.Item[j].NodeName = 'edc:DCRFieldDef' then
-               if Pos('RESERVED', GetPotentialNodeValue(DCRModeNode.ChildNodes.Item[j].Attributes.GetNamedItem('edc:cname'), '')) = 0 then
-                 if GetPotentialNodeValue(DCRModeNode.ChildNodes.Item[j].Attributes.GetNamedItem('edc:isidehidden'), '') <> 'true' then
-          begin
-            Inc(FieldCount);
-            DCRFieldDef := DCRModeNode.ChildNodes.Item[j];
-            SetLength(CFGBits[ConfigBitCount - 1].FIELD, FieldCount);
-
-            CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].SKEY := GetPotentialNodeValue(DCRFieldDef.Attributes.GetNamedItem('edc:cname'), '');
-            CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].WMASK := HexToInt(GetPotentialNodeValue(DCRFieldDef.Attributes.GetNamedItem('edc:mask'), '')) shl BitOffset;
-            CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].SDESC := GetPotentialNodeValue(DCRFieldDef.Attributes.GetNamedItem('edc:desc'), '');
-            CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].WINIT := CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].WMASK; ///////////////////////////// should be one of the available settings, or none of them   (to be none, the field has to be converted to string)    may also be edc:access combined with edc:default/edc:factorydefault
-
-            if GetPotentialNodeValue(DCRFieldDef.Attributes.GetNamedItem('edc:ishidden'), '') = 'true' then //not sure if this is the rule
-              CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].SFLAGS := 'h';    //also, not sure when to set the "x" flag, as in "xh".
-
-            CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].WMIN := 0; ///////////////////////////// TBD
-            CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].WFUSEADDR := 0; ///////////probably, address of WORMHole (+ reg offset) + bit offset
-            CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].WFUSEMASK := CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].WMASK; ////////////////// TBD
-
-            SettingCount := 0;
-            for k := 0 to DCRFieldDef.ChildNodes.Count - 1 do
-            begin
-              DCRFieldSemanticNode := DCRFieldDef.ChildNodes.Item[k];
-
-              if DCRFieldDef.ChildNodes.Item[k].NodeName = 'edc:DCRFieldSemantic' then
-                if Pos('RESERVED', GetPotentialNodeValue(DCRFieldSemanticNode.Attributes.GetNamedItem('edc:cname'), '')) = 0 then
-                  if GetPotentialNodeValue(DCRFieldSemanticNode.Attributes.GetNamedItem('edc:isidehidden'), '') <> 'true' then
-                  begin
-                    Inc(SettingCount);
-                    SetLength(CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].SETTING, SettingCount);
-
-                    CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].SETTING[SettingCount - 1].SDESC := GetPotentialNodeValue(DCRFieldSemanticNode.Attributes.GetNamedItem('edc:desc'), '');
-                    PosSemiColon := Pos(';', CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].SETTING[SettingCount - 1].SDESC);
-                    Delete(CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].SETTING[SettingCount - 1].SDESC, PosSemiColon, MaxInt);
-
-                    CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].SETTING[SettingCount - 1].WREQ := CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].WMASK; /////looks weird
-
-                    WVALUEStr := GetPotentialNodeValue(DCRFieldSemanticNode.Attributes.GetNamedItem('edc:when'), '');
-                    WVALUEStr := Copy(WVALUEStr, Pos('== ', WVALUEStr) + 3, MaxInt);
-                    WVALUETemp := HexToInt(WVALUEStr) shl BitOffset;
-
-                    CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].SETTING[SettingCount - 1].WVALUE := WVALUETemp;
-                  end;
-            end; //for k
-
-            BitOffset := BitOffset + Integer(HexToInt(GetPotentialNodeValue(DCRFieldDef.Attributes.GetNamedItem('edc:nzwidth'), '0')));
-
-            //delete the whole field if it contains no settings
-            if SettingCount = 0 then
-            begin
-              Dec(FieldCount);
-              SetLength(CFGBits[ConfigBitCount - 1].FIELD, FieldCount);
-            end;
-          end; //DCRFieldDef
-
-          if DCRModeNode.ChildNodes.Item[j].NodeName = 'edc:AdjustPoint' then
-          begin
-            DCRFieldDef := DCRModeNode.ChildNodes.Item[j];
-            BitOffset := BitOffset + Integer(HexToInt(GetPotentialNodeValue(DCRFieldDef.Attributes.GetNamedItem('edc:offset'), '0')));
-          end;
-        end; //for j
-      end
-      else
-        AddToLog('can''t find edc:DCRMode');
-    end; //for if
-
-    if FieldCount = 0 then
-    begin
-      Dec(ConfigBitCount);
-      SetLength(CFGBits, ConfigBitCount);
+      SetLength(CFGBits, 0);
+      PluginLastError := 'Can''t get ConfigSectorNode';
+      Exit;
     end;
-  end; //for i
+
+    ConfigBitCount := 0;
+    for i := 0 to ConfigSectorNode.ChildNodes.Count - 1 do
+    begin
+      if ConfigSectorNode.ChildNodes.Item[i].NodeName = 'edc:DCRDef' then
+      begin
+        Inc(ConfigBitCount);
+        SetLength(CFGBits, ConfigBitCount);
+        DCRDefNode := ConfigSectorNode.ChildNodes.Item[i];
+
+        CFGBits[ConfigBitCount - 1].SKEY := GetPotentialNodeValue(DCRDefNode.Attributes.GetNamedItem('edc:cname'), '');
+        CFGBits[ConfigBitCount - 1].WADDR := HexToInt(GetPotentialNodeValue(DCRDefNode.Attributes.GetNamedItem('edc:_addr'), ''));
+        CFGBits[ConfigBitCount - 1].WUNUSED := (not HexToInt(GetPotentialNodeValue(DCRDefNode.Attributes.GetNamedItem('edc:impl'), ''))) and $FF; // $FFFF  $FFFFFFFF     may not be valid approach for all devices
+        CFGBits[ConfigBitCount - 1].DEFVALUE := GetPotentialNodeValue(DCRDefNode.Attributes.GetNamedItem('edc:default'), '');
+
+        DCRModeNode := nil;
+        if DCRDefNode.ChildNodes.Count > 0 then
+        begin
+          DCRModeListNode := DCRDefNode.FindNode('edc:DCRModeList');
+
+          if DCRModeListNode <> nil then
+          begin
+            if DCRModeListNode.ChildNodes.Count > 0 then
+              DCRModeNode := DCRModeListNode.FindNode('edc:DCRMode');
+          end;
+        end;
+
+        if DCRModeNode <> nil then
+        begin
+          BitOffset := 0;
+          FieldCount := 0;
+          for j := 0 to DCRModeNode.ChildNodes.Count - 1 do
+          begin
+            if DCRModeNode.ChildNodes.Item[j].NodeName = 'edc:DCRFieldDef' then
+              if Pos('RESERVED', GetPotentialNodeValue(DCRModeNode.ChildNodes.Item[j].Attributes.GetNamedItem('edc:cname'), '')) = 0 then
+                if GetPotentialNodeValue(DCRModeNode.ChildNodes.Item[j].Attributes.GetNamedItem('edc:isidehidden'), '') <> 'true' then
+                begin
+                  Inc(FieldCount);
+                  DCRFieldDef := DCRModeNode.ChildNodes.Item[j];
+                  SetLength(CFGBits[ConfigBitCount - 1].FIELD, FieldCount);
+
+                  CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].SKEY := GetPotentialNodeValue(DCRFieldDef.Attributes.GetNamedItem('edc:cname'), '');
+                  CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].WMASK := HexToInt(GetPotentialNodeValue(DCRFieldDef.Attributes.GetNamedItem('edc:mask'), '')) shl BitOffset;
+                  CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].SDESC := GetPotentialNodeValue(DCRFieldDef.Attributes.GetNamedItem('edc:desc'), '');
+                  CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].WINIT := CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].WMASK; ///////////////////////////// should be one of the available settings, or none of them   (to be none, the field has to be converted to string)    may also be edc:access combined with edc:default/edc:factorydefault
+
+                  if GetPotentialNodeValue(DCRFieldDef.Attributes.GetNamedItem('edc:ishidden'), '') = 'true' then //not sure if this is the rule
+                    CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].SFLAGS := 'h';    //also, not sure when to set the "x" flag, as in "xh".
+
+                  CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].WMIN := 0; ///////////////////////////// TBD
+                  CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].WFUSEADDR := 0; ///////////probably, address of WORMHole (+ reg offset) + bit offset
+                  CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].WFUSEMASK := CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].WMASK; ////////////////// TBD
+
+                  SettingCount := 0;
+                  for k := 0 to DCRFieldDef.ChildNodes.Count - 1 do
+                  begin
+                    DCRFieldSemanticNode := DCRFieldDef.ChildNodes.Item[k];
+
+                    if DCRFieldDef.ChildNodes.Item[k].NodeName = 'edc:DCRFieldSemantic' then
+                      if Pos('RESERVED', GetPotentialNodeValue(DCRFieldSemanticNode.Attributes.GetNamedItem('edc:cname'), '')) = 0 then
+                        if GetPotentialNodeValue(DCRFieldSemanticNode.Attributes.GetNamedItem('edc:isidehidden'), '') <> 'true' then
+                        begin
+                          Inc(SettingCount);
+                          SetLength(CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].SETTING, SettingCount);
+
+                          CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].SETTING[SettingCount - 1].SDESC := GetPotentialNodeValue(DCRFieldSemanticNode.Attributes.GetNamedItem('edc:desc'), '');
+                          PosSemiColon := Pos(';', CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].SETTING[SettingCount - 1].SDESC);
+                          Delete(CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].SETTING[SettingCount - 1].SDESC, PosSemiColon, MaxInt);
+
+                          CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].SETTING[SettingCount - 1].WREQ := CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].WMASK; /////looks weird
+
+                          WVALUEStr := GetPotentialNodeValue(DCRFieldSemanticNode.Attributes.GetNamedItem('edc:when'), '');
+                          WVALUEStr := Copy(WVALUEStr, Pos('== ', WVALUEStr) + 3, MaxInt);
+                          WVALUETemp := HexToInt(WVALUEStr) shl BitOffset;
+
+                          CFGBits[ConfigBitCount - 1].FIELD[FieldCount - 1].SETTING[SettingCount - 1].WVALUE := WVALUETemp;
+                        end;
+                  end; //for k
+
+                  BitOffset := BitOffset + Integer(HexToInt(GetPotentialNodeValue(DCRFieldDef.Attributes.GetNamedItem('edc:nzwidth'), '0')));
+
+                  //delete the whole field if it contains no settings
+                  if SettingCount = 0 then
+                  begin
+                    Dec(FieldCount);
+                    SetLength(CFGBits[ConfigBitCount - 1].FIELD, FieldCount);
+                  end;
+                end; //DCRFieldDef
+
+            if DCRModeNode.ChildNodes.Item[j].NodeName = 'edc:AdjustPoint' then
+            begin
+              DCRFieldDef := DCRModeNode.ChildNodes.Item[j];
+              BitOffset := BitOffset + Integer(HexToInt(GetPotentialNodeValue(DCRFieldDef.Attributes.GetNamedItem('edc:offset'), '0')));
+            end;
+          end; //for j
+        end
+        else
+          AddToLog('can''t find edc:DCRMode');
+
+        if FieldCount = 0 then
+        begin
+          Dec(ConfigBitCount);
+          SetLength(CFGBits, ConfigBitCount);
+        end;
+      end; //for if
+    end; //for i
+  except
+    on E: Exception do
+    begin
+      PluginLastError := 'LoadCFGBits exception: ' + E.Message;
+      AddToLog(PluginLastError);
+    end;
+  end;
 end;
 
 

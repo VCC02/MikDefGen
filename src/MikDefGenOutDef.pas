@@ -745,7 +745,6 @@ var
   i, NextIndex: Integer;
   StartAddress, NextAddress: Int64;
 begin
-  AStringList.Add('');
   AStringList.Add('	<SFR>');
 
   i := 0;
@@ -767,6 +766,29 @@ begin
   until i >= ADevRAMInfo.SFRNames.Count - 1;
 
   AStringList.Add('	</SFR>');
+end;
+
+
+procedure Generate16bitSFRRangeSectionAsXML(AStringList: TStringList; AMemoryInfo: string);
+var
+  MemoryInfo: TStringList;
+  MaxAddr: string;
+begin
+  MemoryInfo := TStringList.Create;
+  try
+    MemoryInfo.Text := AMemoryInfo;
+    MaxAddr := MemoryInfo.Values['SFR_max_addr'];
+
+    if MaxAddr <> '' then
+    begin
+      AStringList.Add('	<SFR>');
+      AStringList.Add('		<MIN_ADDR>0x0020</MIN_ADDR>');
+      AStringList.Add('		<MAX_ADDR>' + MaxAddr + '</MAX_ADDR>');
+      AStringList.Add('	</SFR>');
+    end;
+  finally
+    MemoryInfo.Free;
+  end;
 end;
 
 
@@ -854,8 +876,7 @@ begin
       GenerateEEPROMSectionAsXML(AStringList, MemoryInfo);
 
       GeneratePIC16bitRXSectionAsXML(AStringList);
-
-      //SFR
+      Generate16bitSFRRangeSectionAsXML(AStringList, MemoryInfo);
       //XRAM
       //YRAM
       //DMA

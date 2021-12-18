@@ -534,7 +534,7 @@ begin
       begin
         AOutPlugin^.AddSFRBitsWithExtraName(ASFRNames.Strings[i],
                                             ASFRBitAvailabilities.Strings[i],
-                                            StringReplace(ASFRBitNames.Strings[i], CBitNamesSeparator, LineEnding, [rfReplaceAll]),
+                                            FastReplaceBitNameSeparatorToCRLF(ASFRBitNames.Strings[i]),
                                             CArchBitOrder[ACurrentArchitecture]);
         AOutPlugin^.AddEmptyLine;
       end;

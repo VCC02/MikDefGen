@@ -274,9 +274,9 @@ end;
 
 procedure GetPIC16bitMemoryInfo(AListOfMemoryInfo: TStringList);
 var
-  DataSpaceNode, DataSpaceSubNode, SFRDataSectorNodeContainer, CodeSectorNode, GPRDataSector: TDOMNode;
+  DataSpaceNode, DataSpaceSubNode, SFRSpaceSubNode, SFRDataSectorNodeContainer, CodeSectorNode, GPRDataSector: TDOMNode;
   i: Integer;
-  XRAMBeginAddrStr, YRAMBeginAddrStr, DMABeginAddrStr, FlashBeginAddrStr, EndAddrStr: string;
+  XRAMBeginAddrStr, YRAMBeginAddrStr, DMABeginAddrStr, FlashBeginAddrStr, EndAddrStr, SFREndAddrStr: string;
 begin
   try
     CodeSectorNode := GetCodeSectorNode;
@@ -378,6 +378,18 @@ begin
   end;
 
   AddEEPROMAddresses(AListOfMemoryInfo);
+
+  for i := 0 to SFRDataSectorNodeContainer.ChildNodes.Count - 1 do
+  begin
+    SFRSpaceSubNode := SFRDataSectorNodeContainer.ChildNodes.Item[i];
+    if SFRSpaceSubNode.NodeName = 'edc:SFRDataSector' then   //SFR
+      if GetPotentialNodeValue(SFRSpaceSubNode.Attributes.GetNamedItem('edc:regionid'), '') = 'sfrs' then
+      begin
+        SFREndAddrStr := GetPotentialNodeValue(SFRSpaceSubNode.Attributes.GetNamedItem('edc:endaddr'), '');
+        AListOfMemoryInfo.Add('SFR_max_addr=0x' + IntToHex(HexToInt(SFREndAddrStr) - 1, 4));
+        Break;
+      end;
+  end;
 end;
 
 

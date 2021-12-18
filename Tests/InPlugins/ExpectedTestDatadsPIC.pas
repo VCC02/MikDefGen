@@ -97,7 +97,8 @@ const
                            '__DMA_RAM_START=0x00007800' + LineEnding +
                            '__DMA_RAM_max_addr=0x00007FFF' + LineEnding +
                            'EEPROM_min_addr=0x3E000' + LineEnding +
-                           'EEPROM_max_addr=0x3E1FF' + LineEnding;
+                           'EEPROM_max_addr=0x3E1FF' + LineEnding +
+                           'SFR_max_addr=0x07FF' + LineEnding;
 
   //Flash, XRAM     - XRAM limits are set as attributes of <edc:GPRDataSector
   CExpectedGetMemoryInfo2 = '__FLASH_SIZE=0x00010000' + LineEnding +
