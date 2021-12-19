@@ -35,7 +35,7 @@ uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, ComCtrls,
   ExtCtrls,
   PluginUtils, MikDefGenInDefPlugins, MikDefGenInPlugins, MikDefGenLibraryProcessor,
-  MikDefGenModuleOutPlugins, MikDefGenOutDef,
+  MikDefGenModuleOutPlugins, MikDefGenOutDef, MikDefGenOutUtils,
   LibMatrix;
 
 type
@@ -485,92 +485,6 @@ begin
   begin
     memLog.Lines.Add('C plugin: ' + ResolvePathWithReplacements(lbePICModuleOutPluginC.Text));
     AListOfModOutPlugins.Add(ResolvePathWithReplacements(lbePICModuleOutPluginC.Text));
-  end;
-end;
-
-
-procedure GetDevRAMInfoFromDevLibContent(var ADeviceContent: TDevLibContent; var ADevRAMInfo: TDevRAMInfo);
-var
-  i: Integer;
-begin
-  ADevRAMInfo.SFRNames.AddStrings(ADeviceContent.SFRNames);
-  ADevRAMInfo.Addresses.AddStrings(ADeviceContent.Addresses);
-  ADevRAMInfo.RegExtensions.AddStrings(ADeviceContent.RegExtensions);
-
-  for i := ADevRAMInfo.SFRNames.Count - 1 downto 0 do
-    if ADeviceContent.BitNames.Strings[i] = '' then  //aliases have no bits
-    begin
-      ADevRAMInfo.SFRNames.Delete(i);
-      ADevRAMInfo.Addresses.Delete(i);
-      ADevRAMInfo.RegExtensions.Delete(i);
-    end;
-
-  for i := ADevRAMInfo.SFRNames.Count - 1 downto 1 do  //yes, downto 1
-    if ADevRAMInfo.Addresses.Strings[i] = ADevRAMInfo.Addresses.Strings[i - 1] then  //these should be the muxed registers
-    begin
-      ADevRAMInfo.SFRNames.Delete(i);
-      ADevRAMInfo.Addresses.Delete(i);
-      ADevRAMInfo.RegExtensions.Delete(i);
-    end;
-
-  for i := 0 to ADevRAMInfo.SFRNames.Count - 1 do
-    ADevRAMInfo.RegionIDs.Add('');
-end;
-
-
-procedure ComputeCFGMinMaxAddr(AListOfAddresses, AListOfRegionIDs: TStringList; var ADevRAMInfo: TDevRAMInfo);
-var
-  i: Integer;
-  TempAddr: DWord;
-  CurrentRegionID, LastIDOnMax: string;
-begin
-  ADevRAMInfo.MinCFGAddr := $FFFFFFFF;
-  ADevRAMInfo.MaxCFGAddr := 0;
-  LastIDOnMax := '';
-
-  for i := 0 to AListOfAddresses.Count - 1 do
-  begin
-    CurrentRegionID := AListOfRegionIDs.Strings[i];
-
-    if (CurrentRegionID = 'config') or
-       (CurrentRegionID = 'lowerbootaliasconfig') or
-       (CurrentRegionID = 'lowerbootaliasaltconfig') then
-    begin
-      TempAddr := HexToInt(AListOfAddresses.Strings[i]);
-
-      if ADevRAMInfo.MinCFGAddr > TempAddr then
-        ADevRAMInfo.MinCFGAddr := TempAddr;
-
-      if ADevRAMInfo.MaxCFGAddr < TempAddr then
-      begin
-        ADevRAMInfo.MaxCFGAddr := TempAddr;
-        LastIDOnMax := CurrentRegionID;
-      end;
-    end;
-  end;
-
-  if LastIDOnMax = 'config' then
-    if ADevRAMInfo.MaxCFGAddr and $F > 0 then
-      ADevRAMInfo.MaxCFGAddr := ADevRAMInfo.MaxCFGAddr or $F;  //not sure if this is needed, but it makes the value look like the one from PIC32MX
-end;
-
-
-procedure AddDevRAMInfoFromPlugin(AInDefPlugin: PInDefPlugin; var ADevRAMInfo: TDevRAMInfo);
-var
-  ListOfDPRNames, ListOfAddresses, ListOfRegExtensions, ListOfRegionIDs: TStringList;
-begin
-  CreateStringLists([@ListOfDPRNames, @ListOfAddresses, @ListOfRegExtensions, @ListOfRegionIDs]);
-  try
-    AInDefPlugin^.GetListOfDPRs(ListOfDPRNames, ListOfAddresses, ListOfRegExtensions, ListOfRegionIDs);
-
-    ADevRAMInfo.SFRNames.AddStrings(ListOfDPRNames);
-    ADevRAMInfo.Addresses.AddStrings(ListOfAddresses);
-    ADevRAMInfo.RegExtensions.AddStrings(ListOfRegExtensions);
-    ADevRAMInfo.RegionIDs.AddStrings(ListOfRegionIDs);
-
-    ComputeCFGMinMaxAddr(ListOfAddresses, ListOfRegionIDs, ADevRAMInfo);
-  finally
-    FreeStringLists([@ListOfDPRNames, @ListOfAddresses, @ListOfRegExtensions, @ListOfRegionIDs]);
   end;
 end;
 

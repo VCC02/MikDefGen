@@ -32,7 +32,7 @@ unit MikDefGenLibraryProcessor;
 interface
 
 uses
-  Classes, SysUtils, MikDefGenInPlugins, MikDefGenModuleOutPlugins, PluginUtils;
+  Classes, SysUtils, MikDefGenInPlugins, MikDefGenModuleOutPlugins, PluginUtils, MikDefGenOutUtils;
 
 
 type
@@ -45,34 +45,6 @@ type
   TPModOutPluginWithLangArr = array of TPModOutPluginWithLang;
 
 
-  T16bitRAMEntries = record
-    C__XRAM_RAM_SIZE: string;
-    C__XRAM_RAM_START: string;
-    C__YRAM_RAM_SIZE: string;
-    C__YRAM_RAM_START: string;
-    C__DMA_RAM_SIZE: string;
-    C__DMA_RAM_START: string;
-  end;
-
-  TFlashConstants = record
-    BootFlashSize: string;
-    FlashSize: string;
-    FlashEraseSize: string;
-    FlashWriteLatchSize: string;
-  end;
-
-  TDevLibContent = record
-    SFRNames, Sizes, BitAvailabilities, Addresses, BitNames, RegExtensions: TStringList;
-    CurrentArchitecture: TArcBitSizeType;
-    DeviceName: string;
-    FlashConstants: TFlashConstants;
-    CurrentInstructionSet: string;
-    PrimaryInterruptsList, AlternateInterruptsList: string;
-    RamEntries: T16bitRAMEntries;
-  end;
-
-
-function GetDeviceContent(AInPlugin: PInPlugin; var ADeviceContent: TDevLibContent): string;
 function GenerateLibrary(var ADeviceContent: TDevLibContent; var AOutPlugins: TPModOutPluginWithLangArr; AFARPrefix: string): string;
 
 
@@ -161,13 +133,8 @@ begin
   AFARPrefix := '0x' + AFARPrefix;
   AOutPlugin^.AddLibConst('__CONST_FAR_PREFIX', DataType, AFARPrefix, '', Length('__CONST_FAR_PREFIX') + 1, Length(AFARPrefix) + 1);
   AOutPlugin^.AddEmptyLine;
-  AOutPlugin^.AddCommentLine('//////////////////// ToDo:  __CONST_FAR_PREFIX will have a value > 0 for some devices.');
-  AOutPlugin^.AddEmptyLine;
 
-  if (ACurrentInstructionSet = 'dspic') or (ACurrentInstructionSet = 'pic24') then
-    OscPerCycle := '4'
-  else //dspicv2, pic24v2, lightning
-    OscPerCycle := '2';
+  OscPerCycle := GetOscPerCycle(ACurrentInstructionSet);
 
   DataType := '';
   if ACurrentLang = olC then
@@ -578,64 +545,6 @@ begin
 
     olC:
       ;
-  end;
-end;
-
-
-function GetDeviceContent(AInPlugin: PInPlugin; var ADeviceContent: TDevLibContent): string;
-var
-  TickCnt: QWord;
-  MemoryInfo: TStringList;
-begin
-  TickCnt := GetTickCount64;
-  MemoryInfo := TStringList.Create;
-  try
-    try
-      AInPlugin^.SetArcBitSizeType(ADeviceContent.CurrentArchitecture);
-
-      ADeviceContent.DeviceName := AInPlugin^.GetDeviceName;
-
-      with ADeviceContent do
-        AInPlugin^.GetListOfSFRs(SFRNames, Sizes, BitAvailabilities, Addresses, BitNames, RegExtensions);
-
-      MemoryInfo.Text := AInPlugin^.GetMemoryInfo;
-      ADeviceContent.FlashConstants.FlashSize := MemoryInfo.Values['__FLASH_SIZE'];
-      ADeviceContent.FlashConstants.BootFlashSize := MemoryInfo.Values['__BOOT_FLASH_SIZE'];
-      ADeviceContent.FlashConstants.FlashEraseSize := MemoryInfo.Values['FlashEraseSize'];
-      ADeviceContent.FlashConstants.FlashWriteLatchSize := MemoryInfo.Values['FlashWriteLatchSize'];
-
-      if ADeviceContent.CurrentArchitecture = abs16bit then
-      begin
-        ADeviceContent.RamEntries.C__XRAM_RAM_SIZE := MemoryInfo.Values['__XRAM_RAM_SIZE'];
-        ADeviceContent.RamEntries.C__XRAM_RAM_START := MemoryInfo.Values['__XRAM_RAM_START'];
-        ADeviceContent.RamEntries.C__YRAM_RAM_SIZE := MemoryInfo.Values['__YRAM_RAM_SIZE'];
-        ADeviceContent.RamEntries.C__YRAM_RAM_START := MemoryInfo.Values['__YRAM_RAM_START'];
-        ADeviceContent.RamEntries.C__DMA_RAM_SIZE := MemoryInfo.Values['__DMA_RAM_SIZE'];
-        ADeviceContent.RamEntries.C__DMA_RAM_START := MemoryInfo.Values['__DMA_RAM_START'];
-      end;
-
-      ADeviceContent.CurrentInstructionSet := AInPlugin^.GetInstructionSet;
-      ADeviceContent.PrimaryInterruptsList := AInPlugin^.GetListOfInterrupts(False, True);
-      ADeviceContent.AlternateInterruptsList := AInPlugin^.GetListOfInterrupts(True, True);
-
-      Result := AInPlugin^.GetLogContent;
-    except
-      on E: Exception do
-      begin
-        Result := E.Message;
-        try
-          Result := Result + '   PluginLastError: ' + AInPlugin^.GetPluginLastError;
-        except
-          on E: Exception do
-            Result := Result + '   Can''t get PluginLastError';
-        end;
-        Exit;
-      end;
-    end;
-
-  finally
-    MemoryInfo.Free;
-    Result := 'Done reading input file in ' + IntToStr(GetTickCount64 - TickCnt) + 'ms.';
   end;
 end;
 

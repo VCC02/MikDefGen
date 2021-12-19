@@ -32,14 +32,8 @@ unit MikDefGenOutDef;
 interface
 
 uses
-  Classes, SysUtils, MikDefGenInDefPlugins, MikDefGenInPlugins, PluginUtils, LibMatrix;
-
-
-type
-  TDevRAMInfo = record
-    SFRNames, Addresses, RegExtensions, RegionIDs: TStringList;
-    MinCFGAddr, MaxCFGAddr: DWord;
-  end;
+  Classes, SysUtils, MikDefGenInDefPlugins, MikDefGenInPlugins, PluginUtils, LibMatrix,
+  MikDefGenOutUtils;
 
 
 procedure GenerateMlk(AStringList: TStringList; AInDefPlugin: PInDefPlugin; AInPlugin: PInPlugin; ADevRAMInfo: TDevRAMInfo; ADeviceName, ADeviceNamePrefix: string; ACurrentArchitecture: TArcBitSizeType; ALanguage: TOutputLanguage; var ALibMatrix: TLibMatrixArr);
@@ -49,7 +43,7 @@ implementation
 
 
 uses
-  PICCFGTypes, IniFiles, MikDefGenLibraryProcessor;
+  PICCFGTypes, IniFiles;
 
 
 procedure GenerateROMSectionAsXML(AStringList: TStringList; AMemoryInfo: string);
@@ -792,6 +786,55 @@ begin
 end;
 
 
+procedure Generate16bitMemoryInfoSectionsAsXML(AStringList: TStringList; AMemoryInfo: string);
+var
+  MemoryInfo: TStringList;
+  C__XRAM_RAM_START: string;
+  C__XRAM_RAM_max: string;
+  C__YRAM_RAM_START: string;
+  C__YRAM_RAM_max: string;
+  C__DMA_RAM_START: string;
+  C__DMA_RAM_max: string;
+begin
+  MemoryInfo := TStringList.Create;
+  try
+    MemoryInfo.Text := AMemoryInfo;
+    C__XRAM_RAM_START := MemoryInfo.Values['__XRAM_RAM_START'];
+    C__XRAM_RAM_max := MemoryInfo.Values['__XRAM_RAM_max_addr'];
+    C__YRAM_RAM_START := MemoryInfo.Values['__YRAM_RAM_START'];
+    C__YRAM_RAM_max := MemoryInfo.Values['__YRAM_RAM_max_addr'];
+    C__DMA_RAM_START := MemoryInfo.Values['__DMA_RAM_START'];
+    C__DMA_RAM_max := MemoryInfo.Values['__DMA_RAM_max_addr'];
+
+    if C__XRAM_RAM_START <> '' then
+    begin
+      AStringList.Add('	<XRAM>');
+      AStringList.Add('		<MIN_ADDR>' + C__XRAM_RAM_START + '</MIN_ADDR>');
+      AStringList.Add('		<MAX_ADDR>' + C__XRAM_RAM_max + '</MAX_ADDR>');
+      AStringList.Add('	</XRAM>');
+    end;
+
+    if C__YRAM_RAM_START <> '' then
+    begin
+      AStringList.Add('	<YRAM>');
+      AStringList.Add('		<MIN_ADDR>' + C__YRAM_RAM_START + '</MIN_ADDR>');
+      AStringList.Add('		<MAX_ADDR>' + C__YRAM_RAM_max + '</MAX_ADDR>');
+      AStringList.Add('	</YRAM>');
+    end;
+
+    if C__DMA_RAM_START <> '' then
+    begin
+      AStringList.Add('	<DMA>');
+      AStringList.Add('		<MIN_ADDR>' + C__DMA_RAM_START + '</MIN_ADDR>');
+      AStringList.Add('		<MAX_ADDR>' + C__DMA_RAM_max + '</MAX_ADDR>');
+      AStringList.Add('	</DMA>');
+    end;
+  finally
+    MemoryInfo.Free;
+  end;
+end;
+
+
 procedure GenerateMlk(AStringList: TStringList; AInDefPlugin: PInDefPlugin; AInPlugin: PInPlugin; ADevRAMInfo: TDevRAMInfo; ADeviceName, ADeviceNamePrefix: string; ACurrentArchitecture: TArcBitSizeType; ALanguage: TOutputLanguage; var ALibMatrix: TLibMatrixArr);
 var
   MemoryInfo: string;
@@ -854,10 +897,6 @@ begin
       GenerateACCESSBANKSectionAsXML(AStringList, AccessBankInfo);
       GeneratePIC8bitRXSectionAsXML(AStringList, ADeviceName);
       Generate8bitRAMRangeSectionAsXML(AStringList, MemoryInfo);
-
-      //ICD
-      //CODEGRIP_ICD
-      //PROG_OPTIONS
     end;
 
     if ACurrentArchitecture = abs16bit then
@@ -877,13 +916,8 @@ begin
 
       GeneratePIC16bitRXSectionAsXML(AStringList);
       Generate16bitSFRRangeSectionAsXML(AStringList, MemoryInfo);
-      //XRAM
-      //YRAM
-      //DMA
-      //<FCY>2</FCY>
-      //ICD
-      //CODEGRIP_ICD   /////////// not sure
-      //PROG_OPTIONS   /////////// not sure
+      Generate16bitMemoryInfoSectionsAsXML(AStringList, MemoryInfo);
+      AStringList.Add('	<FCY>' + GetOscPerCycle(ADevRAMInfo.CurrentInstructionSet) + '</FCY>');
     end;
 
     if ACurrentArchitecture = abs32bit then
@@ -908,6 +942,11 @@ begin
 
       GenerateEEPROMSectionAsXML(AStringList, MemoryInfo);  //no PIC32 has EEPROM so far, but this is here for possible future devices
     end;
+
+    //Remaining ToDo: /////////////////////////////////////////
+    //ICD
+    //CODEGRIP_ICD
+    //PROG_OPTIONS
 
     GenerateLIBRARIESSectionAsXML(AStringList, ADeviceName, ADeviceNamePrefix, ACurrentArchitecture, ALanguage, ALibMatrix);
     GenerateCFGSectionAsXML(AStringList, AInDefPlugin, ACurrentArchitecture);
