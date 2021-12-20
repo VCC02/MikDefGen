@@ -40,7 +40,7 @@ function GetMemoryInfo(AMemoryInfo: Pointer): Integer; cdecl;
 function GetVoltages(AListOfVoltages: Pointer): Integer; cdecl;
 function GetArchDefName: string;
 function GetMaxCallStack: Integer; cdecl;
-function GetBadRAM(ABadRAM: Pointer): Integer; cdecl;
+function GetBadRAM(ABadRAM: Pointer; AddUnmarkedEndpoints: LongBool): Integer; cdecl;
 function GetAccessBank(AAccessBank: Pointer): Integer; cdecl;
 
 procedure SetArcBitSizeTypeByArcName;
@@ -50,6 +50,11 @@ implementation
 
 uses
   PluginUtils, PICUtils, DOM, PluginInternals, MikDefGenConsts;
+
+
+type
+  TArchGetMemoryInfo = procedure(AListOfMemoryInfo: TStringList);
+  TArchGetBadRAMInfo = procedure(AListOfMemoryInfo: TStringList; AddUnmarkedEndpoints: LongBool);
 
 
 function GetDevName: string;
@@ -194,9 +199,6 @@ begin
 end;
 
 
-type
-  TArchGetMemoryInfo = procedure(AListOfMemoryInfo: TStringList);
-
 procedure AddEEPROMAddresses(AListOfMemoryInfo: TStringList);
 var
   EEPROMSectorNode: TDOMNode;
@@ -227,7 +229,8 @@ procedure GetPIC8bitMemoryInfo(AListOfMemoryInfo: TStringList);
 var
   BeginAddrStr, EndAddrStr: string;
   MinExtFlashAddr, MaxExtFlashAddr: string;
-  CodeSectorNode, DataSectorNode: TDOMNode;
+  CodeSectorNode, DataSectorNode, RegardlessNode: TDOMNode;
+  i: Integer;
 begin
   try
     CodeSectorNode := GetCodeSectorNode;
@@ -259,12 +262,24 @@ begin
     DataSectorNode := GetDataSpaceNode;
   except
     on E: Exception do
+    begin
+      DataSectorNode := nil;
       AListOfMemoryInfo.Add(E.Message);
+    end;
   end;
 
   if DataSectorNode <> nil then
   begin
     EndAddrStr := GetPotentialNodeValue(DataSectorNode.Attributes.GetNamedItem('edc:endaddr'), '');
+
+    if EndAddrStr = '' then
+    begin
+      RegardlessNode := GetSFRDataSectorNodeContainer(DataSectorNode);
+      for i := 0 to RegardlessNode.ChildNodes.Count - 1 do
+        if RegardlessNode.ChildNodes.Item[i].NodeName = 'edc:SFRDataSector' then
+          EndAddrStr := GetPotentialNodeValue(RegardlessNode.ChildNodes.Item[i].Attributes.GetNamedItem('edc:endaddr'), '');  //end with the highest value
+    end;
+
     AListOfMemoryInfo.Add('RAM_max_addr=' + EndAddrStr);
   end;
 
@@ -722,36 +737,6 @@ begin
 end;
 
 
-procedure GetAdjustPointAddresses(ANode: TDOMNode; AIsFirstAdjustPoint: Boolean; ALastGPRAddress: Integer; var BeginAddrStr, EndAddrStr: string);
-var
-  OffsetStr: string;
-  Offset: Integer;
-  BeginAddr: Integer;
-begin
-  BeginAddrStr := GetPotentialNodeValue(ANode.Attributes.GetNamedItem('edc:_addr'), '');
-  OffsetStr := GetPotentialNodeValue(ANode.Attributes.GetNamedItem('edc:offset'), '');
-
-  if Pos('0x', OffsetStr) = 0 then
-    Offset := StrToIntDef(OffsetStr, 0)
-  else
-    Offset := HexToInt(OffsetStr);
-
-  BeginAddr := HexToInt(BeginAddrStr);
-
-  EndAddrStr := '0x' + IntToHex(BeginAddr + Offset - 1, 4);
-
-  if AIsFirstAdjustPoint then  //when the very first "SFR" is a blank
-  begin
-    if ALastGPRAddress < BeginAddr then
-      BeginAddrStr := '0x' + IntToHex(ALastGPRAddress, 4)       //GPR, then AdjustPoint, then SFR
-    else
-      BeginAddrStr := '0x' + IntToHex(BeginAddr, 4);            //AdjustPoint, then SFR (probably GPR is somewhere far away, after all SFRs)
-  end
-  else
-    BeginAddrStr := '0x' + IntToHex(BeginAddr, 4);
-end;
-
-
 procedure GetGPRSFRBoundary(ASFRDataSectorContainerNode: TDOMNode; out AFirstSFRDataSectorIndex, ALastSFRDataSectorIndex, AFirstGPRAddress, ALastGPRAddress: Integer);
 var
   FirstGPRSectorNode, LastGPRSectorNode: TDOMNode;
@@ -952,13 +937,49 @@ begin
 end;
 
 
-procedure AddBadRAMEntry(AListOfBadRAM: TStringList; ACurrentNode: TDOMNode;
-                         AIsFirstAdjustPoint: Boolean; ALastGPRAddress: Integer;
-                         AOldBeginAddrStr, AOldEndAddrStr: string; var ABeginAddrStr, AEndAddrStr: string);
+procedure GetAdjustPointAddresses(ANode: TDOMNode; AIsFirstAdjustPoint: Boolean; ALastGPRAddress: Integer; AIsLastEntryInSector: Boolean; var BeginAddrStr, EndAddrStr: string);
+var
+  OffsetStr: string;
+  Offset: Integer;
+  BeginAddr: Integer;
 begin
-  GetAdjustPointAddresses(ACurrentNode, AIsFirstAdjustPoint, ALastGPRAddress, ABeginAddrStr, AEndAddrStr);
+  BeginAddrStr := GetPotentialNodeValue(ANode.Attributes.GetNamedItem('edc:_addr'), '');
+  OffsetStr := GetPotentialNodeValue(ANode.Attributes.GetNamedItem('edc:offset'), '');
 
-  if Integer(HexToInt(ABeginAddrStr)) = Integer(HexToInt(AOldEndAddrStr)) + 1 then
+  if Pos('0x', OffsetStr) = 0 then
+    Offset := StrToIntDef(OffsetStr, 0)
+  else
+    Offset := HexToInt(OffsetStr);
+
+  BeginAddr := HexToInt(BeginAddrStr);
+
+  if AIsLastEntryInSector then
+    EndAddrStr := '0x' + IntToHex(BeginAddr + Offset, 4)
+  else
+    EndAddrStr := '0x' + IntToHex(BeginAddr + Offset - 1, 4);
+
+  if AIsFirstAdjustPoint then  //when the very first "SFR" is a blank
+  begin
+    if ALastGPRAddress < BeginAddr then
+      BeginAddrStr := '0x' + IntToHex(ALastGPRAddress, 4)       //GPR, then AdjustPoint, then SFR
+    else
+      BeginAddrStr := '0x' + IntToHex(BeginAddr, 4);            //AdjustPoint, then SFR (probably GPR is somewhere far away, after all SFRs)
+  end
+  else
+    BeginAddrStr := '0x' + IntToHex(BeginAddr, 4);
+end;
+
+
+procedure AddBadRAMEntry(AListOfBadRAM: TStringList; ACurrentNode: TDOMNode;
+                         AIsFirstAdjustPoint: Boolean; ALastGPRAddress: Integer; AIsLastEntryInSector: Boolean;
+                         AOldBeginAddrStr, AOldEndAddrStr: string; var ABeginAddrStr, AEndAddrStr: string);
+var
+  OldAddr: Integer;
+begin
+  GetAdjustPointAddresses(ACurrentNode, AIsFirstAdjustPoint, ALastGPRAddress, AIsLastEntryInSector, ABeginAddrStr, AEndAddrStr);
+  OldAddr := HexToInt(AOldEndAddrStr);
+
+  if {(Integer(HexToInt(ABeginAddrStr)) = OldAddr) or} (Integer(HexToInt(ABeginAddrStr)) = OldAddr + 1) then
   begin    //merge with next entry
     if AListOfBadRAM.Count > 0 then  //overwrite
     begin
@@ -1000,15 +1021,16 @@ begin
 end;
 
 
-procedure GetPIC8bitBadRAM(AListOfBadRAM: TStringList);
+procedure GetPIC8bitBadRAM(AListOfBadRAM: TStringList; AddUnmarkedEndpoints: LongBool);
 var
   BeginAddrStr, EndAddrStr, OldBeginAddrStr, OldEndAddrStr: string;
+  TempBeginAddrStr, TempEndAddrStr: string;
   SFRDataSectorNode, SFRDataSectorContainerNode: TDOMNode;
   CurrentNode, CurrentSubNode: TDOMNode;
   i, j, k: Integer;
   FirstSFRDataSectorIndex, LastSFRDataSectorIndex: Integer;
   FirstGPRAddress, LastGPRAddress: Integer;
-  IsFirstAdjustPoint: Boolean;
+  IsFirstAdjustPoint, IsLastEntryInSector, PrevNodeIsGPR: Boolean;
 begin
   try
     SFRDataSectorContainerNode := GetSFRDataSectorNodeContainer;
@@ -1023,6 +1045,9 @@ begin
   EndAddrStr := '';
 
   for j := 0 to SFRDataSectorContainerNode.ChildNodes.Count - 1 do
+  begin
+    PrevNodeIsGPR := (j > 0) and (SFRDataSectorContainerNode.ChildNodes.Item[j - 1].NodeName = 'edc:GPRDataSector');
+
     if SFRDataSectorContainerNode.ChildNodes.Item[j].NodeName = 'edc:SFRDataSector' then
     begin
       if (j > 0) and (SFRDataSectorContainerNode.ChildNodes.Item[j - 1].NodeName = 'edc:DPRDataSector') then //see PIC18F14K50.PIC
@@ -1044,13 +1069,15 @@ begin
           for i := 0 to SFRDataSectorNode.ChildNodes.Count - 1 do
           begin
             CurrentNode := SFRDataSectorNode.ChildNodes.Item[i];
-            if CurrentNode.NodeName = 'edc:AdjustPoint' then
+            IsLastEntryInSector := i = SFRDataSectorNode.ChildNodes.Count - 1;
+
+            if (CurrentNode.NodeName = 'edc:AdjustPoint') {or (CurrentNode.NodeName = 'edc:SFRDef')} then  /////////////the second condition needs more constraints for the case of having a valid SFR, after a GPR sector with a blank between them.  See PIC18F1230.PIC.
             begin
-              IsFirstAdjustPoint := (i = 0) and (j = FirstSFRDataSectorIndex);
+              IsFirstAdjustPoint := (i = 0) and (j = FirstSFRDataSectorIndex) and PrevNodeIsGPR;
               OldBeginAddrStr := BeginAddrStr;
               OldEndAddrStr := EndAddrStr;
 
-              AddBadRAMEntry(AListOfBadRAM, CurrentNode, IsFirstAdjustPoint, LastGPRAddress, OldBeginAddrStr, OldEndAddrStr, BeginAddrStr, EndAddrStr);
+              AddBadRAMEntry(AListOfBadRAM, CurrentNode, IsFirstAdjustPoint, LastGPRAddress, IsLastEntryInSector, OldBeginAddrStr, OldEndAddrStr, BeginAddrStr, EndAddrStr);
             end //AdjustPoint
             else
               if CurrentNode.NodeName = 'edc:JoinedSFRDef' then
@@ -1064,17 +1091,32 @@ begin
                     OldBeginAddrStr := BeginAddrStr;
                     OldEndAddrStr := EndAddrStr;
 
-                    AddBadRAMEntry(AListOfBadRAM, CurrentSubNode, IsFirstAdjustPoint, LastGPRAddress, OldBeginAddrStr, OldEndAddrStr, BeginAddrStr, EndAddrStr);
+                    AddBadRAMEntry(AListOfBadRAM, CurrentSubNode, IsFirstAdjustPoint, LastGPRAddress, IsLastEntryInSector and (k = CurrentNode.ChildNodes.Count - 1), OldBeginAddrStr, OldEndAddrStr, BeginAddrStr, EndAddrStr);
                   end //AdjustPoint
                 end;
               end; //if
+
+
+            if AddUnmarkedEndpoints then
+              if IsLastEntryInSector then
+              begin
+                TempBeginAddrStr := GetPotentialNodeValue(CurrentNode.Attributes.GetNamedItem('edc:_addr'), '');
+                TempEndAddrStr := '0x' + IntToHex(HexToInt(GetPotentialNodeValue(SFRDataSectorNode.Attributes.GetNamedItem('edc:endaddr'), '')) - 1, 4);
+
+                if HexToInt(TempEndAddrStr) - HexToInt(TempBeginAddrStr) > 0 then
+                begin
+                  TempBeginAddrStr := '0x' + IntToHex(Integer(HexToInt(TempBeginAddrStr) + 1), 4);
+                  AListOfBadRAM.Add(TempBeginAddrStr + CBitNamesSeparator + TempEndAddrStr);
+                end;
+              end;
           end; //for i
       end; //if
+    end; // for j, if
   end; // for j
 end;
 
 
-procedure GetPIC16bitBadRAM(AListOfBadRAM: TStringList);
+procedure GetPIC16bitBadRAM(AListOfBadRAM: TStringList; AddUnmarkedEndpoints: LongBool);
 var
   BeginAddrStr, EndAddrStr, OffsetStr: string;
   SFREndAddrStr: string;
@@ -1134,9 +1176,9 @@ end;
 //This function assumes that the string is already allocated and is big enough to fit the plugin name
 //Returns a CRLF / LF separated list of flash related values, like __BOOT_FLASH_SIZE, __FLASH_SIZE, _FLASH_ERASE, _FLASH_WRITE_LATCH etc.
 //Each line is a "key=value" pair, so that each architecture gets the required data. Some keys will have no value.
-function GetBadRAM(ABadRAM: Pointer): Integer; cdecl;
+function GetBadRAM(ABadRAM: Pointer; AddUnmarkedEndpoints: LongBool): Integer; cdecl;
 const
-  CArchGetBadRAM: array[TArcBitSizeType] of TArchGetMemoryInfo =
+  CArchGetBadRAM: array[TArcBitSizeType] of TArchGetBadRAMInfo =
     (@GetPIC8bitBadRAM, @GetPIC16bitBadRAM, @GetPIC16bitBadRAM);
 var
   ListOfBADRAM: TStringList;
@@ -1155,7 +1197,7 @@ begin
             Exit;
           end;
 
-          CArchGetBadRAM[PluginArcBitSizeType](ListOfBADRAM);
+          CArchGetBadRAM[PluginArcBitSizeType](ListOfBADRAM, AddUnmarkedEndpoints);
         except
           on E: Exception do
           begin

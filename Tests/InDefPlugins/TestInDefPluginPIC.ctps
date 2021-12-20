@@ -12,7 +12,7 @@
         <EditorIndex Value="4"/>
         <WindowIndex Value="0"/>
         <TopLine Value="11"/>
-        <CursorPos X="33" Y="32"/>
+        <CursorPos Y="44"/>
         <UsageCount Value="42"/>
         <Loaded Value="True"/>
       </Unit>
@@ -64,10 +64,11 @@
       <Unit>
         <Filename Value="TestCaseBadRAMInDefPluginPIC.pas"/>
         <IsPartOfProject Value="True"/>
+        <IsVisibleTab Value="True"/>
         <EditorIndex Value="1"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="23"/>
-        <CursorPos X="14" Y="33"/>
+        <TopLine Value="45"/>
+        <CursorPos X="43" Y="63"/>
         <UsageCount Value="36"/>
         <Loaded Value="True"/>
       </Unit>
@@ -94,11 +95,10 @@
       <Unit>
         <Filename Value="ExpectedTestDataPIC32DPRs.pas"/>
         <IsPartOfProject Value="True"/>
-        <IsVisibleTab Value="True"/>
         <EditorIndex Value="3"/>
         <WindowIndex Value="0"/>
         <TopLine Value="40"/>
-        <CursorPos X="22" Y="63"/>
+        <CursorPos X="51" Y="53"/>
         <UsageCount Value="23"/>
         <Loaded Value="True"/>
       </Unit>
@@ -121,19 +121,7 @@
         <UsageCount Value="10"/>
       </Unit>
     </Units>
-    <JumpHistory HistoryIndex="28">
-      <Position>
-        <Filename Value="TestCaseInDefPluginPIC.pas"/>
-        <Caret Line="58" Column="34" TopLine="45"/>
-      </Position>
-      <Position>
-        <Filename Value="TestCaseInDefPluginPIC.pas"/>
-        <Caret Line="59" Column="40" TopLine="45"/>
-      </Position>
-      <Position>
-        <Filename Value="TestCaseInDefPluginPIC.pas"/>
-        <Caret Line="312" Column="39" TopLine="296"/>
-      </Position>
+    <JumpHistory HistoryIndex="29">
       <Position>
         <Filename Value="TestCaseInDefPluginPIC.pas"/>
         <Caret Line="71" Column="29" TopLine="46"/>
@@ -237,6 +225,22 @@
       <Position>
         <Filename Value="TestCaseDPRsInDefPluginPIC32.pas"/>
         <Caret Line="179" Column="82" TopLine="157"/>
+      </Position>
+      <Position>
+        <Filename Value="ExpectedTestDataPIC32DPRs.pas"/>
+        <Caret Line="53" Column="51" TopLine="40"/>
+      </Position>
+      <Position>
+        <Filename Value="TestInDefPluginPIC.ppr"/>
+        <Caret Line="44" TopLine="11"/>
+      </Position>
+      <Position>
+        <Filename Value="TestCaseBadRAMInDefPluginPIC.pas"/>
+        <Caret Line="132" Column="41" TopLine="116"/>
+      </Position>
+      <Position>
+        <Filename Value="TestCaseBadRAMInDefPluginPIC.pas"/>
+        <Caret Line="139" Column="34" TopLine="122"/>
       </Position>
     </JumpHistory>
     <RunParams>

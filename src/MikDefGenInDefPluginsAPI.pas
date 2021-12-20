@@ -54,7 +54,7 @@ type
   TIn_GetMemoryInfo_Proc = function(AMemoryInfo: Pointer): Integer; cdecl;
   TIn_GetVoltages_Proc = function(AListOfVoltages: Pointer): Integer; cdecl;
   TIn_GetMaxCallStack_Proc = function: Integer; cdecl;
-  TIn_GetBadRAM_Proc = function(ABadRAM: Pointer): Integer; cdecl;
+  TIn_GetBadRAM_Proc = function(ABadRAM: Pointer; AddUnmarkedEndpoints: LongBool): Integer; cdecl;
   TIn_GetAccessBank_Proc = function(AAccessBank: Pointer): Integer; cdecl;
   TIn_GetListOfDPRs_Proc = procedure(AList: PSerializedDPRs); cdecl;
 
@@ -124,7 +124,7 @@ type
     function GetMemoryInfo: string;
     function GetVoltages: string;
     function GetMaxCallStack: Integer;
-    function GetBadRAM: string;
+    function GetBadRAM(AddUnmarkedEndpoints: Boolean): string;
     function GetAccessBank: string;
     procedure GetListOfDPRs(AListOfSFRNames, AListOfAddresses, AListOfRegExtensions, AListOfRegionID: TStringList);
 
@@ -267,12 +267,12 @@ begin
 end;
 
 
-function TInDefPlugin.GetBadRAM: string;
+function TInDefPlugin.GetBadRAM(AddUnmarkedEndpoints: Boolean): string;
 begin
   RaiseExceptionOnUnassignedProc(Pointer(LibProcs.GetBadRAMProc), 'GetBadRAMProc');
 
   SetLength(Result, CMaxSharedGeneratedFileContent); //preallocate  - assume the content won't be that long
-  SetLength(Result, LibProcs.GetBadRAMProc(@Result[1]));  //set content and reallocate
+  SetLength(Result, LibProcs.GetBadRAMProc(@Result[1], AddUnmarkedEndpoints));  //set content and reallocate
 end;
 
 

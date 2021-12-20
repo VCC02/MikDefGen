@@ -59,8 +59,7 @@ implementation
 
 
 uses
-  PluginUtils, MikDefGenInDefPlugins, MikDefGenTestUtils, PICCFGTypes,
-  ExpectedTestDataPICBadRAM;
+  MikDefGenInDefPlugins, MikDefGenTestUtils, ExpectedTestDataPICBadRAM;
 
 var
   FListOfPlugins: TStringList;
@@ -130,7 +129,7 @@ procedure TInDefPluginsPICBadRAM.TestBADRAM_GPR_DPR_SFR;
 begin
   FPlugin^.LoadInputFile(Get8bitTestDataFilePath_GPR_DPR_SFR);
   try
-    Expect(FPlugin^.GetBadRAM).ToBe(ExpectedGetBadRAM_GPR_DFR_SFR);
+    Expect(FPlugin^.GetBadRAM(False)).ToBe(ExpectedGetBadRAM_GPR_DFR_SFR);
   finally
     FPlugin^.UnloadInputFile;
   end;
@@ -141,7 +140,7 @@ procedure TInDefPluginsPICBadRAM.TestBADRAM_SFR_GPR;
 begin
   FPlugin^.LoadInputFile(Get8bitTestDataFilePath_SFR_GPR);
   try
-    Expect(FPlugin^.GetBadRAM).ToBe(ExpectedGetBadRAM_SFR_GPR);
+    Expect(FPlugin^.GetBadRAM(False)).ToBe(ExpectedGetBadRAM_SFR_GPR);
   finally
     FPlugin^.UnloadInputFile;
   end;

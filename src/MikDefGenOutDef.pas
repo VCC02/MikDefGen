@@ -104,13 +104,44 @@ begin
 end;
 
 
-procedure Generate8bitRAMSectionAsXML(AStringList: TStringList; AMemoryInfo: string);
+function GetDeviceSeriesNumber(ADeviceName: string): string;
+var
+  SeriesPrefixPos, i: Integer;
+begin
+  Result := '';
+  if (Pos('P10', ADeviceName) = 1) or
+     (Pos('P12', ADeviceName) = 1) or
+     (Pos('P16', ADeviceName) = 1) then
+    Delete(ADeviceName, 1, 3);
+
+  SeriesPrefixPos := Pos('F', ADeviceName);   //can have an 'L' prefix
+  if SeriesPrefixPos = 0 then
+  begin
+    SeriesPrefixPos := Pos('C', ADeviceName);
+    if SeriesPrefixPos = 0 then
+      SeriesPrefixPos := Pos('HV', ADeviceName) + 1;  // +1, to point to the next character
+  end;
+
+  if SeriesPrefixPos > 0 then
+  begin
+    Delete(ADeviceName, 1, SeriesPrefixPos);  //after this, ADeviceName should contain only numbers and maybe an extension
+    for i := Length(ADeviceName) downto 1 do
+      if not (ADeviceName[i] in ['0'..'9']) then
+        Delete(ADeviceName, i, 1);
+
+    Result := ADeviceName;
+  end;
+end;
+
+
+procedure Generate8bitRAMSectionAsXML(AStringList: TStringList; AMemoryInfo, ADeviceName, SeriesNumber: string);
 var
   MemoryInfo: TStringList;
   //MinRAMAddr: string;
   MaxRAMAddr: string;
   MaxAddr: Integer;
   i: Integer;
+  BankDiv: Byte;
 begin
   MemoryInfo := TStringList.Create;
   try
@@ -118,12 +149,21 @@ begin
     //MinRAMAddr := MemoryInfo.Values['RAM_min_addr'];     ////////// not sure yet if RAM always starts at 0, or there is an offset (e.g. special registers)
     MaxRAMAddr := MemoryInfo.Values['RAM_max_addr'];
 
+    if Pos('P18', ADeviceName) = 1 then
+      BankDiv := 8
+    else
+    begin
+      BankDiv := 7; //P10, P12, P16Fxxx, P16Fxxxx
+      if (Length(SeriesNumber) = 2) or (Length(SeriesNumber) = 3) then //this expects that two and three digit series are low RAM devices with a maximum of 4 banks
+        MaxRAMAddr := '0x200';
+    end;
+
     MaxAddr := HexToInt(MaxRAMAddr);
-    for i := 0 to MaxAddr shr 8 - 1 do
+    for i := 0 to MaxAddr shr BankDiv - 1 do
     begin
       AStringList.Add('	<BANK>');
-      AStringList.Add('		<MIN_ADDR>0x' + IntToHex(i shl 8, 4) + '</MIN_ADDR>');
-      AStringList.Add('		<MAX_ADDR>0x' + IntToHex((i + 1) shl 8 - 1, 4) + '</MAX_ADDR>');
+      AStringList.Add('		<MIN_ADDR>0x' + IntToHex(i shl BankDiv, 4) + '</MIN_ADDR>');
+      AStringList.Add('		<MAX_ADDR>0x' + IntToHex((i + 1) shl BankDiv - 1, 4) + '</MAX_ADDR>');
       AStringList.Add('		<NUMBER>' + IntToStr(i) + '</NUMBER>');
       AStringList.Add('	</BANK>');
     end;
@@ -841,6 +881,8 @@ var
   BadRAM: string;
   Interrupts: string;
   AccessBankInfo: string;
+  SeriesNumber: string;
+  AddUnmarkedEndpoints: Boolean;
 begin
   AInDefPlugin^.LoadCFGBits;
   try
@@ -853,10 +895,12 @@ begin
     GenerateVDDSectionAsXML(AStringList, AInDefPlugin^.GetVoltages);
     AStringList.Add('	<SOCKET>1</SOCKET>'); //////////////////// this can also be 2 or 3.
 
+    SeriesNumber := GetDeviceSeriesNumber(ADeviceName);
+
     if ACurrentArchitecture = abs8bit then
     begin
       AStringList.Add('	<!-- RAM BANKS. -->');
-      Generate8bitRAMSectionAsXML(AStringList, MemoryInfo);
+      Generate8bitRAMSectionAsXML(AStringList, MemoryInfo, ADeviceName, SeriesNumber);
       AStringList.Add('	<!-- CALL stack limitations -->');
 
       Generate8bitMaxCallStackValueAsXML(AStringList, AInDefPlugin^.GetMaxCallStack);
@@ -866,7 +910,8 @@ begin
     if ACurrentArchitecture in [abs8bit, abs16bit]  then
     begin
       AStringList.Add('	<!-- badram limitations -->');
-      BadRAM := AInDefPlugin^.GetBadRAM;
+      AddUnmarkedEndpoints := (Length(SeriesNumber) = 2) or (Length(SeriesNumber) = 3);
+      BadRAM := AInDefPlugin^.GetBadRAM(AddUnmarkedEndpoints);
       GenerateBadRAMSectionAsXML(AStringList, BadRAM);
       //memLog.Lines.Add('Plugin log: ' + AInDefPlugin^.GetLogContent);
     end;
