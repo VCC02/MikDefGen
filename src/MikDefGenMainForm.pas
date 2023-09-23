@@ -54,6 +54,7 @@ type
     btnReloadPluginInfo: TButton;
     btnDetectBitSize: TButton;
     btnBrowseLibMatrix: TButton;
+    chkDefFullContent: TCheckBox;
     chkAutoDetectBitSize: TCheckBox;
     chkAskToOverwrite: TCheckBox;
     chkgrpOutputLanguages: TCheckGroup;
@@ -111,7 +112,7 @@ type
     function GetOutLangCheckedCount: Integer;
     function ResolvePathWithReplacements(APath: string): string;
     procedure UpdateGenericPluginInfo(APluginPath: string; APluginNameLabel: TLabel);
-    procedure GenerateDefinitionsFiles(AInDefPlugin: PInDefPlugin; AInPlugin: PInPlugin; ADevRAMInfo: TDevRAMInfo; ADeviceName, ADeviceNamePrefix: string; ACurrentArchitecture: TArcBitSizeType; ALanguage: TOutputLanguage; var ALibMatrix: TLibMatrixArr);
+    procedure GenerateDefinitionsFiles(AInDefPlugin: PInDefPlugin; AInPlugin: PInPlugin; ADevRAMInfo: TDevRAMInfo; ADeviceName, ADeviceNamePrefix: string; ACurrentArchitecture: TArcBitSizeType; ALanguage: TOutputLanguage; var ALibMatrix: TLibMatrixArr; AGenFullContent: Boolean);
     procedure SaveLibrary(APlugin: PModOutPlugin; AFileName, ADeviceName: string);
     procedure SaveLibraryByLanguage(var OutPlugins: TPModOutPluginWithLangArr; ALanguage: TOutputLanguage; ADeviceName: string);
     procedure GetListOfModOutPlugins(AListOfModOutPlugins: TStringList);
@@ -185,6 +186,7 @@ begin
       chkgrpOutputLanguages.Checked[i] := Ini.ReadBool('Settings', 'OutputLanguage_' + chkgrpOutputLanguages.Items.Strings[i], chkgrpOutputLanguages.Checked[i]);
 
     chkAskToOverwrite.Checked := Ini.ReadBool('Settings', 'AskToOverwrite', chkAskToOverwrite.Checked);
+    chkDefFullContent.Checked := Ini.ReadBool('Settings', 'DefFullContent', chkDefFullContent.Checked);
     lbePathToLibMatrix.Text := Ini.ReadString('Settings', 'LibMatrix', CAppDirReplacement + '\Tools\LibMatrix\LibMatrix.ini');
   finally
     Ini.Free;
@@ -221,6 +223,7 @@ begin
       Ini.WriteBool('Settings', 'OutputLanguage_' + chkgrpOutputLanguages.Items.Strings[i], chkgrpOutputLanguages.Checked[i]);
 
     Ini.WriteBool('Settings', 'AskToOverwrite', chkAskToOverwrite.Checked);
+    Ini.WriteBool('Settings', 'DefFullContent', chkDefFullContent.Checked);
     Ini.WriteString('Settings', 'LibMatrix', lbePathToLibMatrix.Text);
 
     Ini.UpdateFile;
@@ -329,20 +332,20 @@ begin
 end;
 
 
-procedure TfrmMikDefGen.GenerateDefinitionsFiles(AInDefPlugin: PInDefPlugin; AInPlugin: PInPlugin; ADevRAMInfo: TDevRAMInfo; ADeviceName, ADeviceNamePrefix: string; ACurrentArchitecture: TArcBitSizeType; ALanguage: TOutputLanguage; var ALibMatrix: TLibMatrixArr);
+procedure TfrmMikDefGen.GenerateDefinitionsFiles(AInDefPlugin: PInDefPlugin; AInPlugin: PInPlugin; ADevRAMInfo: TDevRAMInfo; ADeviceName, ADeviceNamePrefix: string; ACurrentArchitecture: TArcBitSizeType; ALanguage: TOutputLanguage; var ALibMatrix: TLibMatrixArr; AGenFullContent: Boolean);
 {$IFNDEF OutPreview}
   const
     COutDirByLanguage: array[TOutputLanguage] of string = ('def_pas', 'def_bas', 'def_c');
 {$ENDIF}
 var
-  Mlk: TStringList;
+  Mlk, Stat: TStringList;
   {$IFNDEF OutPreview}
     FileName: string;
   {$ENDIF}
 begin
   Mlk := TStringList.Create;
   try
-    GenerateMlk(Mlk, AInDefPlugin, AInPlugin, ADevRAMInfo, ADeviceName, ADeviceNamePrefix, ACurrentArchitecture, ALanguage, ALibMatrix);
+    GenerateMlk(Mlk, AInDefPlugin, AInPlugin, ADevRAMInfo, ADeviceName, ADeviceNamePrefix, ACurrentArchitecture, ALanguage, ALibMatrix, AGenFullContent);
     {$IFDEF OutPreview}
       PreviewGeneratedMlk(Mlk, ALanguage);
     {$ELSE}
@@ -363,6 +366,31 @@ begin
     {$ENDIF}
   finally
     Mlk.Free;
+  end;
+
+  Stat := TStringList.Create;
+  try
+    GenerateStat(Stat, AInDefPlugin, AInPlugin, ADevRAMInfo, ADeviceName, ADeviceNamePrefix, ACurrentArchitecture, ALanguage, ALibMatrix, AGenFullContent);
+    {$IFDEF OutPreview}
+      PreviewGeneratedStat(Stat);
+    {$ELSE}
+      if chkgrpOutputLanguages.Checked[chkgrpOutputLanguages.Items.IndexOf('Stat')] then
+      begin
+        FileName := GetOutputFileName(lbeOutputDir.Text, 'def_stat', ADeviceName, '.stat');
+
+        if not DirectoryExists(ExtractFileDir(FileName)) then
+          CreateDir(ExtractFileDir(FileName));
+
+        if FileExists(FileName) then
+          if chkAskToOverwrite.Checked then
+            if MessageDlg('File already exists: ' + LineEnding + FileName + LineEnding + 'Do you want to overwrite it?', mtWarning, mbYesNo, 0) = mrNo then
+              Exit;
+
+        Stat.SaveToFile(FileName);
+      end;
+    {$ENDIF}
+  finally
+    Stat.Free;
   end;
 end;
 
@@ -506,6 +534,8 @@ var
   ErrorsFound: Boolean;
   DeviceContent: TDevLibContent;
   DevRAMInfo: TDevRAMInfo;
+  GenFullContent: Boolean;
+  tk: QWord;
 begin
   btnGenerateFromPIC.Enabled := False;
   try
@@ -529,6 +559,9 @@ begin
       Exit;
     end;
 
+    GenFullContent := chkDefFullContent.Checked;
+
+    tk := GetTickCount64;
     memLog.Lines.Add('Starting..');
     ErrorsFound := False;
 
@@ -619,19 +652,24 @@ begin
                 CreateStringLists([@SFRNames, @Addresses, @RegExtensions, @RegionIDs]);
               try
                 DeviceContent.CurrentArchitecture := CurrentArchitecture;
-                DeviceContentLog := GetDeviceContent(InPlugin, DeviceContent);
+                DeviceContentLog := GetDeviceContent(InPlugin, DeviceContent, GenFullContent);
                 memLog.Lines.Add(DeviceContentLog);
 
-                GenLib := GenerateLibrary(DeviceContent, OutPlugins, lbe__CONST_FAR_PREFIX.Text);
+                if Length(OutPlugins) > 0 then
+                begin
+                  GenLib := GenerateLibrary(DeviceContent, OutPlugins, lbe__CONST_FAR_PREFIX.Text);
+                  GenerateLibraries(OutPlugins, DeviceName);
+                end;
 
-                GenerateLibraries(OutPlugins, DeviceName);
                 GetDevRAMInfoFromDevLibContent(DeviceContent, DevRAMInfo);
                 if CurrentArchitecture = abs32bit then
                   AddDevRAMInfoFromPlugin(InDefPlugin, DevRAMInfo);
 
-                for i := 0 to Length(OutPlugins) - 1 do
-                  GenerateDefinitionsFiles(InDefPlugin, InPlugin, DevRAMInfo, DeviceName, DeviceNamePrefix, CurrentArchitecture, OutPlugins[i].Language, FLibMatrix);
-
+                if Length(OutPlugins) = 0 then
+                  GenerateDefinitionsFiles(InDefPlugin, InPlugin, DevRAMInfo, DeviceName, DeviceNamePrefix, CurrentArchitecture, olPas, FLibMatrix, GenFullContent)
+                else
+                  for i := 0 to Length(OutPlugins) - 1 do
+                    GenerateDefinitionsFiles(InDefPlugin, InPlugin, DevRAMInfo, DeviceName, DeviceNamePrefix, CurrentArchitecture, OutPlugins[i].Language, FLibMatrix, GenFullContent);
               finally
                 with DeviceContent do
                   FreeStringLists([@SFRNames, @Sizes, @BitAvailabilities, @Addresses, @BitNames, @RegExtensions]);
@@ -652,7 +690,7 @@ begin
 
         memLog.Lines.Add('Generating files...');
         memLog.Lines.Add(GenLib);
-        memLog.Lines.Add('Done');
+        memLog.Lines.Add('Done in ' + IntToStr(GetTickCount64 - tk) + 'ms   (' + IntToStr((GetTickCount64 - tk) div 1000) + 's)');
       finally
         UnloadInPlugins;
         UnloadInDefPlugins;

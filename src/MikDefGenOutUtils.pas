@@ -71,7 +71,7 @@ type
 
 procedure Get16bitRAMEntries(var ARAMEntries: T16bitRAMEntries; AListOfMemoryInfo: TStringList);
 function GetOscPerCycle(ACurrentInstructionSet: string): string;
-function GetDeviceContent(AInPlugin: PInPlugin; var ADeviceContent: TDevLibContent): string;
+function GetDeviceContent(AInPlugin: PInPlugin; var ADeviceContent: TDevLibContent; AGenerateFullContent: Boolean = True): string;
 procedure GetDevRAMInfoFromDevLibContent(var ADeviceContent: TDevLibContent; var ADevRAMInfo: TDevRAMInfo);
 procedure AddDevRAMInfoFromPlugin(AInDefPlugin: PInDefPlugin; var ADevRAMInfo: TDevRAMInfo);
 
@@ -99,7 +99,7 @@ begin
 end;
 
 
-function GetDeviceContent(AInPlugin: PInPlugin; var ADeviceContent: TDevLibContent): string;
+function GetDeviceContent(AInPlugin: PInPlugin; var ADeviceContent: TDevLibContent; AGenerateFullContent: Boolean = True): string;
 var
   TickCnt: QWord;
   MemoryInfo: TStringList;
@@ -112,8 +112,9 @@ begin
 
       ADeviceContent.DeviceName := AInPlugin^.GetDeviceName;
 
-      with ADeviceContent do
-        AInPlugin^.GetListOfSFRs(SFRNames, Sizes, BitAvailabilities, Addresses, BitNames, RegExtensions);
+      if AGenerateFullContent then
+        with ADeviceContent do
+          AInPlugin^.GetListOfSFRs(SFRNames, Sizes, BitAvailabilities, Addresses, BitNames, RegExtensions);
 
       MemoryInfo.Text := AInPlugin^.GetMemoryInfo;
       ADeviceContent.FlashConstants.FlashSize := MemoryInfo.Values['__FLASH_SIZE'];

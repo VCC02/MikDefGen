@@ -9,10 +9,11 @@
         <Filename Value="MikDefGenInDefPIC.ppr"/>
         <FRMtype Value="0"/>
         <IsPartOfProject Value="True"/>
+        <IsVisibleTab Value="True"/>
         <EditorIndex Value="0"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="94"/>
-        <CursorPos X="8" Y="112"/>
+        <TopLine Value="55"/>
+        <CursorPos X="34" Y="69"/>
         <UsageCount Value="200"/>
         <Loaded Value="True"/>
       </Unit>
@@ -47,11 +48,10 @@
       <Unit>
         <Filename Value="..\PIC\PICDeviceInfo.pas"/>
         <IsPartOfProject Value="True"/>
-        <IsVisibleTab Value="True"/>
         <EditorIndex Value="5"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="1060"/>
-        <CursorPos X="42" Y="1068"/>
+        <TopLine Value="909"/>
+        <CursorPos X="13" Y="1068"/>
         <UsageCount Value="200"/>
         <Loaded Value="True"/>
       </Unit>
@@ -70,7 +70,7 @@
         <IsPartOfProject Value="True"/>
         <EditorIndex Value="6"/>
         <WindowIndex Value="0"/>
-        <CursorPos X="17"/>
+        <CursorPos X="2"/>
         <UsageCount Value="200"/>
         <Loaded Value="True"/>
       </Unit>
@@ -80,7 +80,7 @@
         <EditorIndex Value="3"/>
         <WindowIndex Value="0"/>
         <TopLine Value="57"/>
-        <CursorPos X="28" Y="79"/>
+        <CursorPos Y="79"/>
         <UsageCount Value="200"/>
         <Loaded Value="True"/>
       </Unit>
@@ -90,8 +90,8 @@
         <EditorIndex Value="1"/>
         <WindowIndex Value="0"/>
         <TopLine Value="637"/>
-        <CursorPos X="57" Y="655"/>
-        <UsageCount Value="42"/>
+        <CursorPos X="4" Y="655"/>
+        <UsageCount Value="43"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
@@ -106,10 +106,6 @@
       </Unit>
     </Units>
     <JumpHistory HistoryIndex="29">
-      <Position>
-        <Filename Value="..\PIC\PICDeviceInfo.pas"/>
-        <Caret Line="892" TopLine="874"/>
-      </Position>
       <Position>
         <Filename Value="MikDefGenInDefPIC.ppr"/>
         <Caret Line="44" Column="68" TopLine="30"/>
@@ -225,6 +221,10 @@
       <Position>
         <Filename Value="..\PIC\PICDeviceInfo.pas"/>
         <Caret Line="1042" Column="12" TopLine="1026"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenInDefPIC.ppr"/>
+        <Caret Line="103" Column="8" TopLine="94"/>
       </Position>
     </JumpHistory>
     <RunParams>

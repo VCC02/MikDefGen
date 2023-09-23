@@ -9,10 +9,10 @@ object frmLibSelMatrixMain: TfrmLibSelMatrixMain
   ClientWidth = 616
   Constraints.MinHeight = 303
   Constraints.MinWidth = 616
+  ShowHint = True
+  LCLVersion = '8.4'
   OnCreate = FormCreate
   OnDestroy = FormDestroy
-  ShowHint = True
-  LCLVersion = '7.5'
   object vstLibMatrix: TVirtualStringTree
     Left = 8
     Height = 208
@@ -60,8 +60,8 @@ object frmLibSelMatrixMain: TfrmLibSelMatrixMain
     Width = 112
     Anchors = [akRight, akBottom]
     Caption = 'Open LibMatrix...'
-    OnClick = btnOpenLibMatrixClick
     TabOrder = 1
+    OnClick = btnOpenLibMatrixClick
   end
   object btnSaveLibMatrix: TButton
     Left = 496
@@ -70,8 +70,8 @@ object frmLibSelMatrixMain: TfrmLibSelMatrixMain
     Width = 115
     Anchors = [akRight, akBottom]
     Caption = 'Save LibMatrix...'
-    OnClick = btnSaveLibMatrixClick
     TabOrder = 2
+    OnClick = btnSaveLibMatrixClick
   end
   object btnAddTable: TButton
     Left = 496
@@ -80,8 +80,8 @@ object frmLibSelMatrixMain: TfrmLibSelMatrixMain
     Width = 112
     Anchors = [akTop, akRight]
     Caption = 'Add table'
-    OnClick = btnAddTableClick
     TabOrder = 3
+    OnClick = btnAddTableClick
   end
   object btnUpdateTable: TButton
     Left = 496
@@ -90,8 +90,8 @@ object frmLibSelMatrixMain: TfrmLibSelMatrixMain
     Width = 112
     Anchors = [akTop, akRight]
     Caption = 'Update table'
-    OnClick = btnUpdateTableClick
     TabOrder = 4
+    OnClick = btnUpdateTableClick
   end
   object btnRemoveTable: TButton
     Left = 496
@@ -100,8 +100,8 @@ object frmLibSelMatrixMain: TfrmLibSelMatrixMain
     Width = 112
     Anchors = [akTop, akRight]
     Caption = 'Remove table'
-    OnClick = btnRemoveTableClick
     TabOrder = 5
+    OnClick = btnRemoveTableClick
   end
   object grpTable: TGroupBox
     Left = 8
@@ -174,6 +174,7 @@ object frmLibSelMatrixMain: TfrmLibSelMatrixMain
       Height = 15
       Top = 6
       Width = 101
+      Anchors = [akTop, akRight]
       Caption = 'Architecture bitsize'
     end
     object btnBrowseMdgLib: TButton
@@ -183,8 +184,8 @@ object frmLibSelMatrixMain: TfrmLibSelMatrixMain
       Width = 27
       Anchors = [akTop, akRight]
       Caption = '...'
-      OnClick = btnBrowseMdgLibClick
       TabOrder = 3
+      OnClick = btnBrowseMdgLibClick
     end
   end
 end

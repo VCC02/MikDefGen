@@ -28,7 +28,7 @@ object frmMikDefGen: TfrmMikDefGen
       object btnGenerateFromPIC: TButton
         Left = 611
         Height = 25
-        Top = 112
+        Top = 110
         Width = 131
         Caption = 'Generate From PIC'
         OnClick = btnGenerateFromPICClick
@@ -47,8 +47,8 @@ object frmMikDefGen: TfrmMikDefGen
       end
       object chkgrpOutputLanguages: TCheckGroup
         Left = 469
-        Height = 124
-        Top = 112
+        Height = 128
+        Top = 110
         Width = 131
         AutoFill = True
         Caption = 'Outputs'
@@ -60,7 +60,7 @@ object frmMikDefGen: TfrmMikDefGen
         ChildSizing.ShrinkVertical = crsScaleChilds
         ChildSizing.Layout = cclLeftToRightThenTopToBottom
         ChildSizing.ControlsPerLine = 1
-        ClientHeight = 104
+        ClientHeight = 108
         ClientWidth = 127
         Items.Strings = (
           'Pascal'
@@ -68,10 +68,11 @@ object frmMikDefGen: TfrmMikDefGen
           'C'
           'Mlk'
           'Json'
+          'Stat'
         )
         TabOrder = 2
         Data = {
-          050000000202020202
+          06000000020202020202
         }
       end
       object lbeInputPICFile: TLabeledEdit
@@ -115,7 +116,7 @@ object frmMikDefGen: TfrmMikDefGen
       object grpManualEntries: TGroupBox
         Left = 8
         Height = 128
-        Top = 112
+        Top = 110
         Width = 160
         Caption = 'Manual Entries'
         ClientHeight = 108
@@ -156,7 +157,7 @@ object frmMikDefGen: TfrmMikDefGen
       object rdgrpArchBitSize: TRadioGroup
         Left = 176
         Height = 128
-        Top = 112
+        Top = 110
         Width = 131
         AutoFill = True
         Caption = 'Architecture bitsize'
@@ -205,7 +206,7 @@ object frmMikDefGen: TfrmMikDefGen
         Left = 616
         Height = 40
         Hint = 'The application is in work. The generated files are incomplete.'
-        Top = 176
+        Top = 192
         Width = 104
         Caption = 'In work'
         Font.CharSet = ANSI_CHARSET
@@ -217,6 +218,19 @@ object frmMikDefGen: TfrmMikDefGen
         ParentFont = False
         ParentShowHint = False
         ShowHint = True
+      end
+      object chkDefFullContent: TCheckBox
+        Left = 632
+        Height = 19
+        Hint = 'When checked, the application generates the full content of a definition file.'#13#10'Otherwise, only the memory info is generated.'
+        Top = 167
+        Width = 102
+        Caption = 'Def full content'
+        Checked = True
+        ParentShowHint = False
+        ShowHint = True
+        State = cbChecked
+        TabOrder = 10
       end
     end
     object TabSheet2: TTabSheet

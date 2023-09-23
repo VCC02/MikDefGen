@@ -9,10 +9,11 @@
         <Filename Value="MikDefGenInPIC.ppr"/>
         <FRMtype Value="0"/>
         <IsPartOfProject Value="True"/>
+        <IsVisibleTab Value="True"/>
         <EditorIndex Value="0"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="88"/>
-        <CursorPos X="15" Y="110"/>
+        <TopLine Value="49"/>
+        <CursorPos X="33" Y="66"/>
         <UsageCount Value="203"/>
         <Loaded Value="True"/>
       </Unit>
@@ -27,58 +28,57 @@
       <Unit>
         <Filename Value="..\..\Common\PluginUtils.pas"/>
         <IsPartOfProject Value="True"/>
-        <EditorIndex Value="5"/>
+        <EditorIndex Value="6"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="43"/>
-        <CursorPos X="26" Y="60"/>
+        <TopLine Value="47"/>
+        <CursorPos X="10" Y="68"/>
         <UsageCount Value="200"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
         <Filename Value="PICSFRs.pas"/>
         <IsPartOfProject Value="True"/>
-        <IsVisibleTab Value="True"/>
-        <EditorIndex Value="3"/>
+        <EditorIndex Value="4"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="25"/>
-        <CursorPos X="56" Y="41"/>
+        <TopLine Value="121"/>
+        <CursorPos X="35" Y="114"/>
         <UsageCount Value="213"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
         <Filename Value="PICUtils.pas"/>
         <IsPartOfProject Value="True"/>
-        <EditorIndex Value="4"/>
+        <EditorIndex Value="5"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="34"/>
-        <CursorPos X="10" Y="42"/>
+        <TopLine Value="24"/>
+        <CursorPos X="24" Y="39"/>
         <UsageCount Value="213"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
         <Filename Value="PICDeviceInfo.pas"/>
         <IsPartOfProject Value="True"/>
-        <EditorIndex Value="1"/>
+        <EditorIndex Value="2"/>
         <WindowIndex Value="0"/>
         <TopLine Value="176"/>
-        <CursorPos X="41" Y="201"/>
+        <CursorPos Y="201"/>
         <UsageCount Value="202"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
         <Filename Value="PICInterrupts.pas"/>
         <IsPartOfProject Value="True"/>
-        <EditorIndex Value="2"/>
+        <EditorIndex Value="3"/>
         <WindowIndex Value="0"/>
         <TopLine Value="27"/>
-        <CursorPos X="43" Y="61"/>
+        <CursorPos X="34" Y="61"/>
         <UsageCount Value="201"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
         <Filename Value="..\..\Common\PluginInternals.pas"/>
         <IsPartOfProject Value="True"/>
-        <EditorIndex Value="7"/>
+        <EditorIndex Value="8"/>
         <WindowIndex Value="0"/>
         <CursorPos X="17" Y="22"/>
         <UsageCount Value="202"/>
@@ -87,7 +87,7 @@
       <Unit>
         <Filename Value="..\..\Common\PICSFRTypes.pas"/>
         <IsPartOfProject Value="True"/>
-        <EditorIndex Value="6"/>
+        <EditorIndex Value="7"/>
         <WindowIndex Value="0"/>
         <TopLine Value="43"/>
         <CursorPos X="3" Y="71"/>
@@ -113,11 +113,12 @@
         <Filename Value="C:\codetyphon\fpcsrc\packages\fcl-xml\src\xmlread.pp"/>
         <FRMtype Value="0"/>
         <UnitName Value="XMLRead"/>
-        <EditorIndex Value="-1"/>
+        <EditorIndex Value="1"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="21"/>
-        <CursorPos X="26" Y="43"/>
-        <UsageCount Value="6"/>
+        <TopLine Value="36"/>
+        <CursorPos X="11" Y="45"/>
+        <UsageCount Value="11"/>
+        <Loaded Value="True"/>
       </Unit>
       <Unit>
         <Filename Value="C:\codetyphon\fpcsrc\packages\fv\src\dialogs.pas"/>
@@ -210,36 +211,18 @@
         <CursorPos X="59" Y="208"/>
         <UsageCount Value="10"/>
       </Unit>
+      <Unit>
+        <Filename Value="C:\codetyphon\fpcsrc\packages\fcl-xml\src\dom.pp"/>
+        <FRMtype Value="0"/>
+        <UnitName Value="DOM"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="448"/>
+        <CursorPos X="30" Y="532"/>
+        <UsageCount Value="10"/>
+      </Unit>
     </Units>
     <JumpHistory HistoryIndex="29">
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="47" Column="60" TopLine="35"/>
-      </Position>
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="527" Column="17" TopLine="515"/>
-      </Position>
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="649" Column="43" TopLine="633"/>
-      </Position>
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="493" Column="17" TopLine="475"/>
-      </Position>
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="540" Column="13" TopLine="518"/>
-      </Position>
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="483" Column="11" TopLine="467"/>
-      </Position>
-      <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="605" Column="16" TopLine="576"/>
-      </Position>
       <Position>
         <Filename Value="PICSFRs.pas"/>
         <Caret Line="31" Column="39" TopLine="16"/>
@@ -328,8 +311,36 @@
         <Caret Line="347" Column="35" TopLine="330"/>
       </Position>
       <Position>
-        <Filename Value="PICSFRs.pas"/>
-        <Caret Line="701" TopLine="763"/>
+        <Filename Value="MikDefGenInPIC.ppr"/>
+        <Caret Line="68" Column="19" TopLine="58"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenInPIC.ppr"/>
+        <Caret Line="87" Column="19" TopLine="66"/>
+      </Position>
+      <Position>
+        <Filename Value="MikDefGenInPIC.ppr"/>
+        <Caret Line="51" Column="44" TopLine="45"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\PluginUtils.pas"/>
+        <Caret Line="61" Column="73" TopLine="49"/>
+      </Position>
+      <Position>
+        <Filename Value="C:\codetyphon\fpcsrc\packages\fcl-xml\src\xmlread.pp"/>
+        <Caret Line="45" Column="11" TopLine="36"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\PluginUtils.pas"/>
+        <Caret Line="35" Column="25" TopLine="31"/>
+      </Position>
+      <Position>
+        <Filename Value="C:\codetyphon\fpcsrc\packages\fcl-xml\src\xmlread.pp"/>
+        <Caret Line="45" Column="11" TopLine="36"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\Common\PluginUtils.pas"/>
+        <Caret Line="69" TopLine="47"/>
       </Position>
     </JumpHistory>
     <RunParams>

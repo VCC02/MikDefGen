@@ -32,7 +32,7 @@ unit PluginUtils;
 interface
 
 uses
-  Classes, SysUtils;
+  Classes, SysUtils, DOM;
 
 const
   //this separator is used on bitnames, which are eventually separated by CRLF or LF
@@ -58,9 +58,14 @@ function FastReplaceCRLFToBitNameSeparator(ASFRBits: string): string;
 
 procedure CreateStringLists(const ALists: array of PStringList);
 procedure FreeStringLists(const ALists: array of PStringList);
+procedure ReadAsTestFile(var APICFile: TXMLDocument; AFileName: string);
 
 
 implementation
+
+
+uses
+  XMLRead;
 
 
 function GenBlanks(ACount: Integer): string;
@@ -156,6 +161,39 @@ var
 begin
   for i := 0 to Length(ALists) - 1 do
     ALists[i]^.Free;
+end;
+
+
+procedure ReadAsTestFile(var APICFile: TXMLDocument; AFileName: string);
+var
+  Content: TMemoryStream;
+  s, sc: string;
+  i: Integer;
+begin
+  Content := TMemoryStream.Create;
+  try
+    Content.LoadFromFile(AFileName);
+    SetLength(s, 1);
+    Move(Content.Memory^, s[1], 1);
+
+    if s = '^' then
+    begin
+      SetLength(s, Content.Size);
+      Move(Content.Memory^, s[1], Length(s));
+      SetLength(sc, Length(s) shr 1);
+
+      for i := 1 to Length(sc) do
+        sc[i] := s[i shl 1];         //discard test data
+
+      Content.SetSize(Length(sc));
+      Content.Write(sc[1], Length(sc));
+    end;
+
+    Content.Position := 0;
+    ReadXMLFile(APICFile, Content);
+  finally
+    Content.Free;
+  end;
 end;
 
 end.

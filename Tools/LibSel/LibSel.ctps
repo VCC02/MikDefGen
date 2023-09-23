@@ -56,7 +56,7 @@
         <EditorIndex Value="2"/>
         <WindowIndex Value="0"/>
         <TopLine Value="22"/>
-        <CursorPos X="28" Y="42"/>
+        <CursorPos Y="42"/>
         <UsageCount Value="145"/>
         <Loaded Value="True"/>
         <LoadedDesigner Value="True"/>
@@ -193,7 +193,7 @@
         <UsageCount Value="5"/>
       </Unit>
     </Units>
-    <JumpHistory HistoryIndex="29">
+    <JumpHistory HistoryIndex="26">
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
         <Caret Line="1854" Column="40" TopLine="1842"/>
@@ -268,19 +268,7 @@
       </Position>
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="900" Column="3" TopLine="902"/>
-      </Position>
-      <Position>
-        <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="947" Column="3" TopLine="957"/>
-      </Position>
-      <Position>
-        <Filename Value="LibSelMainForm.pas"/>
         <Caret Line="760" Column="3" TopLine="758"/>
-      </Position>
-      <Position>
-        <Filename Value="LibSelMainForm.pas"/>
-        <Caret Line="995" Column="21" TopLine="1045"/>
       </Position>
       <Position>
         <Filename Value="LibSelMainForm.pas"/>
@@ -333,7 +321,6 @@
     <Watches>
       <Item>
         <Expression Value="ListOfLibraries.Strings[i]"/>
-        <DisplayStyle Value="wdfString"/>
       </Item>
       <Item>
         <Expression Value="LibFileNode.NodeValue"/>

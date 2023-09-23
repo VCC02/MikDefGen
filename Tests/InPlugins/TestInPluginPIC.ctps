@@ -19,8 +19,8 @@
         <IsPartOfProject Value="True"/>
         <EditorIndex Value="2"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="136"/>
-        <CursorPos X="12" Y="150"/>
+        <TopLine Value="97"/>
+        <CursorPos X="97" Y="109"/>
         <UsageCount Value="210"/>
         <Loaded Value="True"/>
       </Unit>
@@ -36,9 +36,10 @@
       <Unit>
         <Filename Value="..\..\src\Common\PluginUtils.pas"/>
         <IsPartOfProject Value="True"/>
-        <EditorIndex Value="12"/>
+        <IsVisibleTab Value="True"/>
+        <EditorIndex Value="13"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="128"/>
+        <TopLine Value="14"/>
         <CursorPos X="7" Y="159"/>
         <UsageCount Value="210"/>
         <Loaded Value="True"/>
@@ -46,19 +47,19 @@
       <Unit>
         <Filename Value="ExpectedTestDataPIC.pas"/>
         <IsPartOfProject Value="True"/>
-        <EditorIndex Value="7"/>
+        <EditorIndex Value="8"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="79"/>
-        <CursorPos X="46" Y="81"/>
+        <TopLine Value="25"/>
+        <CursorPos X="32" Y="36"/>
         <UsageCount Value="210"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
         <Filename Value="..\Common\MikDefGenTestUtils.pas"/>
         <IsPartOfProject Value="True"/>
-        <EditorIndex Value="11"/>
+        <EditorIndex Value="12"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="65"/>
+        <TopLine Value="245"/>
         <CursorPos X="6" Y="72"/>
         <UsageCount Value="210"/>
         <Loaded Value="True"/>
@@ -68,8 +69,8 @@
         <IsPartOfProject Value="True"/>
         <EditorIndex Value="0"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="51"/>
-        <CursorPos X="45" Y="69"/>
+        <TopLine Value="56"/>
+        <CursorPos X="21" Y="126"/>
         <UsageCount Value="207"/>
         <Loaded Value="True"/>
       </Unit>
@@ -78,48 +79,47 @@
         <IsPartOfProject Value="True"/>
         <EditorIndex Value="1"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="36"/>
-        <CursorPos X="18" Y="41"/>
+        <TopLine Value="60"/>
+        <CursorPos X="34" Y="52"/>
         <UsageCount Value="202"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
         <Filename Value="TestCaseInPlugindsPIC.pas"/>
         <IsPartOfProject Value="True"/>
-        <EditorIndex Value="4"/>
+        <EditorIndex Value="5"/>
         <WindowIndex Value="0"/>
         <TopLine Value="95"/>
-        <CursorPos X="137" Y="102"/>
+        <CursorPos Y="102"/>
         <UsageCount Value="200"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
         <Filename Value="ExpectedTestDatadsPIC.pas"/>
         <IsPartOfProject Value="True"/>
-        <IsVisibleTab Value="True"/>
-        <EditorIndex Value="9"/>
+        <EditorIndex Value="10"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="81"/>
-        <CursorPos X="62" Y="101"/>
+        <TopLine Value="3"/>
+        <CursorPos X="70" Y="62"/>
         <UsageCount Value="200"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
         <Filename Value="TestCaseInPluginPIC32.pas"/>
         <IsPartOfProject Value="True"/>
-        <EditorIndex Value="6"/>
+        <EditorIndex Value="7"/>
         <WindowIndex Value="0"/>
         <TopLine Value="87"/>
-        <CursorPos X="137" Y="102"/>
+        <CursorPos X="36" Y="92"/>
         <UsageCount Value="200"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
         <Filename Value="ExpectedTestDataPIC32.pas"/>
         <IsPartOfProject Value="True"/>
-        <EditorIndex Value="10"/>
+        <EditorIndex Value="11"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="67"/>
+        <TopLine Value="94"/>
         <CursorPos X="30" Y="74"/>
         <UsageCount Value="200"/>
         <Loaded Value="True"/>
@@ -127,31 +127,30 @@
       <Unit>
         <Filename Value="TestCaseInPlugindsPICMisc.pas"/>
         <IsPartOfProject Value="True"/>
-        <EditorIndex Value="5"/>
+        <EditorIndex Value="6"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="88"/>
-        <CursorPos X="137" Y="107"/>
-        <UsageCount Value="153"/>
+        <TopLine Value="92"/>
+        <CursorPos X="73" Y="98"/>
+        <UsageCount Value="154"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
         <Filename Value="ExpectedTestDataPICDup.pas"/>
         <IsPartOfProject Value="True"/>
-        <EditorIndex Value="8"/>
+        <EditorIndex Value="9"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="40"/>
         <CursorPos X="19" Y="59"/>
-        <UsageCount Value="47"/>
+        <UsageCount Value="48"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
         <Filename Value="TestCaseInPluginPICDup.pas"/>
         <IsPartOfProject Value="True"/>
-        <EditorIndex Value="3"/>
+        <EditorIndex Value="4"/>
         <WindowIndex Value="0"/>
-        <TopLine Value="25"/>
-        <CursorPos Y="42"/>
-        <UsageCount Value="47"/>
+        <TopLine Value="56"/>
+        <CursorPos X="94" Y="89"/>
+        <UsageCount Value="48"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
@@ -188,24 +187,18 @@
         <CursorPos X="24" Y="1234"/>
         <UsageCount Value="7"/>
       </Unit>
+      <Unit>
+        <Filename Value="..\..\src\MikDefGenInPluginsAPI.pas"/>
+        <FRMtype Value="0"/>
+        <EditorIndex Value="3"/>
+        <WindowIndex Value="0"/>
+        <TopLine Value="206"/>
+        <CursorPos X="15" Y="98"/>
+        <UsageCount Value="11"/>
+        <Loaded Value="True"/>
+      </Unit>
     </Units>
-    <JumpHistory HistoryIndex="29">
-      <Position>
-        <Filename Value="ExpectedTestDatadsPIC.pas"/>
-        <Caret Line="93" Column="71" TopLine="79"/>
-      </Position>
-      <Position>
-        <Filename Value="TestCaseInPlugindsPICMisc.pas"/>
-        <Caret Line="14" Column="14"/>
-      </Position>
-      <Position>
-        <Filename Value="TestCaseInPlugindsPICMisc.pas"/>
-        <Caret Line="118" Column="64" TopLine="104"/>
-      </Position>
-      <Position>
-        <Filename Value="TestCaseInPlugindsPICMisc.pas"/>
-        <Caret Line="26" Column="21" TopLine="8"/>
-      </Position>
+    <JumpHistory HistoryIndex="27">
       <Position>
         <Filename Value="TestCaseInPlugindsPICMisc.pas"/>
         <Caret Line="134" Column="41" TopLine="114"/>
@@ -309,6 +302,22 @@
       <Position>
         <Filename Value="..\..\src\Common\PluginUtils.pas"/>
         <Caret Line="159" Column="7" TopLine="128"/>
+      </Position>
+      <Position>
+        <Filename Value="TestCaseInPlugindsPICMisc.pas"/>
+        <Caret Line="107" TopLine="88"/>
+      </Position>
+      <Position>
+        <Filename Value="TestCaseInPluginPIC.pas"/>
+        <Caret Line="79" Column="16" TopLine="70"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\src\MikDefGenInPluginsAPI.pas"/>
+        <Caret Line="98" Column="15" TopLine="176"/>
+      </Position>
+      <Position>
+        <Filename Value="..\..\src\MikDefGenInPluginsAPI.pas"/>
+        <Caret Line="71" Column="5" TopLine="253"/>
       </Position>
     </JumpHistory>
     <RunParams>

@@ -34,7 +34,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ComCtrls,
   SynHighlighterPas, SynHighlighterVB, SynHighlighterCpp, SynHighlighterXML,
-  SynEdit, PluginUtils;
+  SynEdit, SynHighlighterIni, PluginUtils;
 
 type
 
@@ -48,10 +48,13 @@ type
     synedtGeneratedMlkPas: TSynEdit;
     synedtGeneratedMlkBas: TSynEdit;
     synedtGeneratedMlkC: TSynEdit;
+    synedtGeneratedStat: TSynEdit;
     synedtGeneratedPas: TSynEdit;
+    SynIniSyn1: TSynIniSyn;
     SynPasSyn1: TSynPasSyn;
     SynVBSyn1: TSynVBSyn;
     SynXMLSyn1: TSynXMLSyn;
+    tsStat: TTabSheet;
     tsMlkBas: TTabSheet;
     tsMlkC: TTabSheet;
     tsMpas: TTabSheet;
@@ -71,6 +74,7 @@ procedure PreviewGeneratedPas(AStringList: TStringList);
 procedure PreviewGeneratedBas(AStringList: TStringList);
 procedure PreviewGeneratedC(AStringList: TStringList);
 procedure PreviewGeneratedMlk(AStringList: TStringList; ALanguage: TOutputLanguage);
+procedure PreviewGeneratedStat(AStringList: TStringList);
 
 
 implementation
@@ -129,6 +133,13 @@ begin
   CMlkSynEdits[olC] := @frmMikDefGenOutPreview.synedtGeneratedMlkC;
 
   PreviewContent(AStringList, CMlkSynEdits[ALanguage]^);
+  frmMikDefGenOutPreview.Show;
+end;
+
+
+procedure PreviewGeneratedStat(AStringList: TStringList);
+begin
+  PreviewContent(AStringList, frmMikDefGenOutPreview.synedtGeneratedStat);
   frmMikDefGenOutPreview.Show;
 end;
 

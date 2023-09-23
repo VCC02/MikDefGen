@@ -68,7 +68,7 @@
     <Version Value="11"/>
     <PathDelim Value="\"/>
     <Target>
-      <Filename Value="..\bin\MikDefGenPreview"/>
+      <Filename Value="..\..\MikDefGenBinaries\bin\MikDefGenPreview"/>
     </Target>
     <SearchPaths>
       <IncludeFiles Value="$(ProjOutDir)"/>

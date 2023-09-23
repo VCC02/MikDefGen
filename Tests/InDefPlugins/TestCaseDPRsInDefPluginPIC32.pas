@@ -91,7 +91,7 @@ end;
 procedure TInDefPluginsPIC32DPRs.BeforeAll_EnabledRequired;
 begin
   FListOfPlugins := TStringList.Create;
-  FListOfPlugins.Add(ExtractFilePath(ParamStr(0)) + '..' + PathDelim + '..' + PathDelim + 'bin' + PathDelim + 'InPlugins' + PathDelim + 'MikDefGenInDefPIC.dll');
+  FListOfPlugins.Add(ExtractFilePath(ParamStr(0)) + '..' + PathDelim + '..' + PathDelim + '..' + PathDelim + 'MikDefGenBinaries' + PathDelim + 'bin' + PathDelim + 'InPlugins' + PathDelim + 'MikDefGenInDefPIC.dll');
   LoadInDefPlugins(FListOfPlugins);
 
   FPlugin := GetInDefPluginByIndex(0);

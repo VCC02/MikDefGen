@@ -65,7 +65,7 @@ begin
   end;
 
   try
-    ReadXMLFile(PICFile, FileName);
+    ReadAsTestFile(PICFile, FileName);
   except
     on E: Exception do
     begin
